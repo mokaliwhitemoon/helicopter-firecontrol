@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "package": "com.helicopter.firecontrol.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": [
+    "GyroTargetMixin",
+    "GyroDiscTiltMixin",
+    "create.AllArmInteractionPointTypesMixin"
+  ],
+  "client": [
+    "DrivingKeyGuardMixin",
+    "client.CameraMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

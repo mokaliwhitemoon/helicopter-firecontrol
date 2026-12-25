@@ -1,0 +1,22 @@
+{
+  "block.helicopter_firecontrol.fire_control": "直升机火控核心",
+  "itemGroup.helicopter_firecontrol.fire_control": "现代飞行火控",
+  "key.categories.helicopter_firecontrol": "直升机火控",
+  "key.helicopter_firecontrol.toggle_mode": "切换操控模式",
+  "key.helicopter_firecontrol.free_look": "自由视角（按住）",
+  "key.helicopter_firecontrol.limit_override": "解除限制（切换）",
+  "key.helicopter_firecontrol.tilt_preset": "倾角档位（切换 12°/22.5°）",
+  "key.helicopter_firecontrol.camera_mode": "镜头模式（跟随机头 / 自由视角）",
+  "key.helicopter_firecontrol.yaw_left": "左偏航",
+  "key.helicopter_firecontrol.yaw_right": "右偏航",
+  "helicopter_firecontrol.ponder.fire_control_usage.header": "直升机火控核心",
+  "helicopter_firecontrol.ponder.fire_control_usage.text_1": "这是火控核心，整个飞行器的控制中枢",
+  "helicopter_firecontrol.ponder.fire_control_usage.text_2": "手持扳手右键火控核心，开启绑定模式",
+  "helicopter_firecontrol.ponder.fire_control_usage.text_3": "再右键要绑定的部件：螺旋桨、陀螺仪、驾驶座",
+  "helicopter_firecontrol.ponder.fire_control_usage.text_4": "绑定时会显示蓝框（可绑定）和红框（已绑定）",
+  "helicopter_firecontrol.ponder.fire_control_usage.text_5": "坐下后：头瞄模式鼠标控制俯仰；W/S/A/D 前后左右，Q/E 手动偏航",
+  "helicopter_firecontrol.ponder.fire_control_usage.text_6": "Shift 上升 / Ctrl 下降（不自动锁高）；V 切倾角档位；H 切头瞄/自动驾驶；G 切镜头（需 ACS）",
+  "block.helicopter_firecontrol.hfc_gyro_bearing": "陀螺仪螺旋桨轴承（火控）",
+  "block.helicopter_firecontrol.hfc_propeller_bearing": "螺旋桨轴承（火控）",
+  "block.helicopter_firecontrol.nose_control": "机头控制器"
+}

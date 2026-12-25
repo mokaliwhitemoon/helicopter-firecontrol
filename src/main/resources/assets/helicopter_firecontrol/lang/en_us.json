@@ -1,0 +1,22 @@
+{
+  "block.helicopter_firecontrol.fire_control": "Helicopter Fire Control Core",
+  "itemGroup.helicopter_firecontrol.fire_control": "Modern Flight Fire Control",
+  "key.categories.helicopter_firecontrol": "Helicopter Fire Control",
+  "key.helicopter_firecontrol.toggle_mode": "Toggle Control Mode",
+  "key.helicopter_firecontrol.free_look": "Free Look (Hold)",
+  "key.helicopter_firecontrol.limit_override": "Limit Override (Toggle)",
+  "key.helicopter_firecontrol.tilt_preset": "Tilt Preset (12°/22.5°)",
+  "key.helicopter_firecontrol.camera_mode": "Camera Mode (Follow Nose / Free Look)",
+  "key.helicopter_firecontrol.yaw_left": "Yaw Left",
+  "key.helicopter_firecontrol.yaw_right": "Yaw Right",
+  "helicopter_firecontrol.ponder.fire_control_usage.header": "Helicopter Fire Control Core",
+  "helicopter_firecontrol.ponder.fire_control_usage.text_1": "This is the fire control core, the brain of the whole aircraft",
+  "helicopter_firecontrol.ponder.fire_control_usage.text_2": "Right-click the core with a wrench to enter binding mode",
+  "helicopter_firecontrol.ponder.fire_control_usage.text_3": "Then right-click parts to bind: propellers, gyroscopes, seats",
+  "helicopter_firecontrol.ponder.fire_control_usage.text_4": "Blue outline = bindable, red outline = already bound",
+  "helicopter_firecontrol.ponder.fire_control_usage.text_5": "Once seated: in head-aim mode the mouse controls pitch; W/S/A/D move, Q/E yaw manually",
+  "helicopter_firecontrol.ponder.fire_control_usage.text_6": "Shift climb / Ctrl descend (no auto altitude hold); V tilt preset; H head-aim/WT-autopilot; G camera (needs ACS)",
+  "block.helicopter_firecontrol.hfc_gyro_bearing": "Gyroscopic Propeller Bearing (FC)",
+  "block.helicopter_firecontrol.hfc_propeller_bearing": "Propeller Bearing (FC)",
+  "block.helicopter_firecontrol.nose_control": "Nose Control Marker"
+}

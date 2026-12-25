@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "helicopter_firecontrol:block/nose_control"
+    },
+    "facing=east": {
+      "model": "helicopter_firecontrol:block/nose_control",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "helicopter_firecontrol:block/nose_control",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "helicopter_firecontrol:block/nose_control",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "helicopter_firecontrol:block/nose_control"
+  }
+}
