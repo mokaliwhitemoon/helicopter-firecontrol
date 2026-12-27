@@ -53,4 +53,4 @@ gradle build
 
 ## 许可
 
-本项目采用 **PolyForm Shield License 1.0.0**；完整条款见 [LICENSE.md](LICENSE.md)（官方文本：<https://polyformproject.org/licenses/shield/1.0.0>）。第三方模组（Create、Create: Aeronautics、Sable 等）归各自作者所有。
+本项目采用 **PolyForm Noncommercial License 1.0.0**（禁止商业用途）；完整条款见 [LICENSE.md](LICENSE.md)（官方文本：<https://polyformproject.org/licenses/noncommercial/1.0.0>）。第三方模组（Create、Create: Aeronautics、Sable 等）归各自作者所有。
