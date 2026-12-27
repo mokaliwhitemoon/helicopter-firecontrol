@@ -11,17 +11,47 @@ import java.lang.reflect.Method;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+
+
+
+
+
+
+
+
+
+
+
+
 public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
 
+    
     private static final String IFCC_THRUSTER = "ace.flight.api.IFCCThruster";
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public record ApplyResult(boolean attempted, boolean forceSet, boolean throttleSet,
                               String reason) {
 
+        
         public boolean forceApplied() {
             return attempted && forceSet;
         }
 
+        
         public boolean fullyApplied() {
             return attempted && forceSet && throttleSet;
         }
@@ -35,19 +65,21 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
         }
     }
 
+    
     private static final Map<Class<?>, Method> FORCE_METHOD_CACHE = new ConcurrentHashMap<>();
     private static final Map<Class<?>, Method> THROTTLE_METHOD_CACHE = new ConcurrentHashMap<>();
     private static final Map<Class<?>, Method> ZERO_METHOD_CACHE = new ConcurrentHashMap<>();
     private static final Map<Class<?>, Method> LINK_METHOD_CACHE = new ConcurrentHashMap<>();
-
+    
     private static final Map<Class<?>, Method> LINK_POS_METHOD_CACHE = new ConcurrentHashMap<>();
     private static final Map<Class<?>, Method> UNLINK_METHOD_CACHE = new ConcurrentHashMap<>();
     private static final Map<Class<?>, Method> MAX_THRUST_METHOD_CACHE = new ConcurrentHashMap<>();
     private static final Map<Class<?>, Method> HALF_ANGLE_METHOD_CACHE = new ConcurrentHashMap<>();
     private static final Map<Class<?>, Method> OFFSET_METHOD_CACHE = new ConcurrentHashMap<>();
-
+    
     private static final Map<Class<?>, Method> ALLOC_ARRAY_METHOD_CACHE = new ConcurrentHashMap<>();
 
+    
     private static Boolean interfacePresent = null;
 
     private final Level level;
@@ -56,6 +88,7 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
         this.level = level;
     }
 
+    
     public static boolean isFlightControlPresent() {
         if (interfacePresent == null) {
             try {
@@ -72,9 +105,21 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
 
     @Override
     public void apply(BlockPos thrusterPos, double[] force, ServerSubLevel subLevel) {
-
+        
+        
         applyReporting(thrusterPos, force, subLevel);
     }
+
+    
+
+
+
+
+
+
+
+
+
 
     public ApplyResult applyReporting(BlockPos thrusterPos, double[] force, ServerSubLevel subLevel) {
         if (!isFlightControlPresent()) {
@@ -95,15 +140,21 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
             return ApplyResult.notAttempted("不是IFCCThruster");
         }
 
+        
+        
+        
         org.joml.Vector3d safeForce = com.helicopter.firecontrol.control.ForceSanitizer
                 .toSafeVector(force);
         if (safeForce == null) {
-
+            
+            
+            
             return ApplyResult.notAttempted("力被安全阀拒绝");
         }
 
         double magnitude = safeForce.length();
 
+        
         Method forceMethod = FORCE_METHOD_CACHE.computeIfAbsent(be.getClass(), cls -> {
             try {
                 return cls.getMethod("setFCCAllocatedForce", double[].class);
@@ -118,7 +169,7 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
         }
 
         try {
-
+            
             forceMethod.invoke(be, (Object) new double[]{
                     safeForce.x, safeForce.y, safeForce.z});
         } catch (Exception e) {
@@ -126,17 +177,19 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
             return ApplyResult.failed("setFCCAllocatedForce抛异常:" + e.getClass().getSimpleName());
         }
 
+        
+        
         boolean throttleSet = false;
         String throttleWhy = "";
         Method throttleMethod = THROTTLE_METHOD_CACHE.computeIfAbsent(be.getClass(), cls -> {
             try {
                 return cls.getMethod("setFCCThrottle", float.class);
             } catch (NoSuchMethodException e) {
-                return null;
+                return null;   
             }
         });
         if (throttleMethod == null) {
-            throttleSet = true;
+            throttleSet = true;   
         } else {
             try {
                 float throttle = computeThrottle(be, magnitude);
@@ -148,8 +201,30 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
             }
         }
 
+        
         return new ApplyResult(true, true, throttleSet, throttleWhy);
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static boolean setThrottle(Level level, BlockPos pos, float throttle) {
         if (!isFlightControlPresent() || level == null || pos == null || !level.isLoaded(pos)) {
@@ -179,6 +254,12 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
         }
     }
 
+    
+
+
+
+
+
     private static float computeThrottle(BlockEntity be, double magnitude) {
         if (magnitude <= 1.0e-9) {
             return 0.0f;
@@ -202,15 +283,28 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
                 }
             }
         } catch (Throwable ignored) {
-
+            
         }
         return 1.0f;
     }
 
     @Override
     public void cutAll() {
-
+        
+        
     }
+
+    
+
+
+
+
+
+
+
+
+
+
 
     @Override
     public double[] readThrusterParams(BlockPos worldPos) {
@@ -243,6 +337,9 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
                 }
             }
 
+            
+            
+            
             double[] forceDir = readForceDirection(be);
             if (forceDir == null) {
                 forceDir = new double[]{0, 0, 0};
@@ -254,6 +351,24 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
             return null;
         }
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private static double[] readForceDirection(BlockEntity be) {
         try {
@@ -271,19 +386,21 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
             if (result instanceof double[] arr && arr.length >= 3) {
                 double len = Math.sqrt(arr[0] * arr[0] + arr[1] * arr[1] + arr[2] * arr[2]);
                 if (len < 1e-6) {
-                    return null;
+                    return null;   
                 }
                 return new double[]{arr[0] / len, arr[1] / len, arr[2] / len};
             }
         } catch (Throwable ignored) {
-
+            
         }
         return null;
     }
 
+    
     private static final Map<Class<?>, Method> FORCE_DIR_METHOD_CACHE =
             new java.util.concurrent.ConcurrentHashMap<>();
 
+    
     private static float invokeFloat(BlockEntity be, String methodName,
                                      Map<Class<?>, Method> cache, float fallback) {
         Method m = cache.computeIfAbsent(be.getClass(), cls -> {
@@ -303,6 +420,20 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
             return fallback;
         }
     }
+
+    
+
+    
+
+
+
+
+
+
+
+
+
+
 
     public static boolean linkThruster(Level level, BlockPos thrusterPos, BlockPos controllerPos) {
         if (!isFlightControlPresent()) {
@@ -334,20 +465,60 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
         }
     }
 
+    
+
+
+
+
+
+
+
+
     public enum LinkState {
-
+        
         LINKED,
-
+        
         UNLINKED,
-
+        
         UNKNOWN
     }
+
+    
+
+
+
+
 
     public record LinkCheck(LinkState state, String detail) {
         public boolean linked() {
             return state == LinkState.LINKED;
         }
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static LinkCheck linkState(Level level, BlockPos thrusterPos, BlockPos controllerPos) {
         if (!isFlightControlPresent()) {
@@ -396,6 +567,10 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
             }
         }
 
+        
+        
+        
+        
         boolean linkedFlag = invokeBoolean(be, "isFCCLinked");
         if (!linkedFlag) {
             return new LinkCheck(LinkState.UNLINKED, "isFCCLinked=false（无getFCCLinkedComputerPos）");
@@ -404,6 +579,21 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
         return new LinkCheck(LinkState.UNKNOWN,
                 "只有isFCCLinked=true(无法确认归属)，已重调setFCCLinked=" + (relink ? "成功" : "失败"));
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static String debugState(Level level, BlockPos pos) {
         if (!isFlightControlPresent() || level == null || pos == null || !level.isLoaded(pos)) {
@@ -435,6 +625,21 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static com.helicopter.firecontrol.control.ZeroVerify.ReadResult allocatedRead(
             Level level, BlockPos pos) {
         if (!isFlightControlPresent()) {
@@ -453,7 +658,11 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
         if (!isThruster(be)) {
             return readFail("不是IFCCThruster");
         }
-
+        
+        
+        
+        
+        
         try {
             Method m = ALLOC_ARRAY_METHOD_CACHE.computeIfAbsent(be.getClass(), cls -> {
                 try {
@@ -475,7 +684,7 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
             if (arr.length < 3) {
                 return readFail("分配力数组长度" + arr.length + "<3");
             }
-
+            
             return new com.helicopter.firecontrol.control.ZeroVerify.ReadResult(
                     true, arr[0], arr[1], arr[2], "");
         } catch (Throwable t) {
@@ -486,7 +695,7 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
     private static com.helicopter.firecontrol.control.ZeroVerify.ReadResult readFail(String reason) {
         return com.helicopter.firecontrol.control.ZeroVerify.ReadResult.failed(reason);
     }
-
+    
     private static double invokeDouble(BlockEntity be, String name, double fallback) {
         try {
             Method m = be.getClass().getMethod(name);
@@ -495,11 +704,12 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
                 return n.doubleValue();
             }
         } catch (Throwable ignored) {
-
+            
         }
         return fallback;
     }
 
+    
     private static boolean invokeBoolean(BlockEntity be, String name) {
         try {
             Method m = be.getClass().getMethod(name);
@@ -509,6 +719,9 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
             return false;
         }
     }
+
+    
+
 
     public static boolean unlinkThruster(Level level, BlockPos thrusterPos) {
         if (!isFlightControlPresent()) {
@@ -537,6 +750,15 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
         }
     }
 
+    
+    
+
+
+
+
+
+
+
     public static boolean isThruster(BlockEntity be) {
         if (be == null) {
             return false;
@@ -548,6 +770,7 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
         }
     }
 
+    
     @Override
     public boolean canDrive(BlockPos worldPos) {
         if (!isFlightControlPresent() || level == null || !level.isLoaded(worldPos)) {
@@ -556,11 +779,41 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
         return isThruster(level.getBlockEntity(worldPos));
     }
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     private static final java.util.Map<Class<?>, Method> GYRO_PERCENT_METHOD_CACHE =
             new java.util.concurrent.ConcurrentHashMap<>();
 
+    
+
+
+
+
+
+
     private static final java.util.Map<BlockEntity, Integer> lastGyroPercentByBE =
             new java.util.IdentityHashMap<>();
+
+    
+
+
+
+
+
 
     public static boolean setStabilizedPercent(BlockEntity be, int percent) {
         if (be == null) {
@@ -571,7 +824,7 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
             try {
                 return cls.getMethod("setStabilizedPercent", int.class);
             } catch (NoSuchMethodException e) {
-                return null;
+                return null;   
             }
         });
         if (m == null) {
@@ -586,17 +839,44 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
     public static void applyGyroMode(boolean isKeyboardMode, java.util.List<BlockEntity> stabilizers) {
         if (stabilizers == null || stabilizers.isEmpty()) {
             return;
         }
         int percent = isKeyboardMode ? 100 : 0;
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         int ok = 0;
         for (BlockEntity be : stabilizers) {
             Integer last = lastGyroPercentByBE.get(be);
             if (last != null && last == percent) {
-                continue;
+                continue;   
             }
             if (setStabilizedPercent(be, percent)) {
                 lastGyroPercentByBE.put(be, percent);
@@ -609,9 +889,25 @@ public final class NeoForgeThrustSink implements FlightRuntime.ThrustSink {
         }
     }
 
+    
     public static void resetGyroCache() {
         lastGyroPercentByBE.clear();
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static int applyGyroMode(int percent, java.util.List<BlockEntity> stabilizers) {
         if (stabilizers == null || stabilizers.isEmpty()) {

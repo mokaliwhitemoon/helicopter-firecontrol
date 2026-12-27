@@ -9,12 +9,26 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import org.lwjgl.glfw.GLFW;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 @EventBusSubscriber(modid = HelicopterFireControl.MOD_ID, value = Dist.CLIENT)
 public final class KeyBindings {
 
     private KeyBindings() {
     }
 
+    
     public static final KeyMapping TOGGLE_MODE = new KeyMapping(
             "key.helicopter_firecontrol.toggle_mode",
             InputConstants.Type.KEYSYM,
@@ -22,6 +36,7 @@ public final class KeyBindings {
             "key.categories.helicopter_firecontrol"
     );
 
+    
     public static final KeyMapping FREE_LOOK = new KeyMapping(
             "key.helicopter_firecontrol.free_look",
             InputConstants.Type.KEYSYM,
@@ -29,12 +44,35 @@ public final class KeyBindings {
             "key.categories.helicopter_firecontrol"
     );
 
+    
     public static final KeyMapping LIMIT_OVERRIDE = new KeyMapping(
             "key.helicopter_firecontrol.limit_override",
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_X,
             "key.categories.helicopter_firecontrol"
     );
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static final KeyMapping TILT_PRESET = new KeyMapping(
             "key.helicopter_firecontrol.tilt_preset",
@@ -43,6 +81,13 @@ public final class KeyBindings {
             "key.categories.helicopter_firecontrol"
     );
 
+    
+
+
+
+
+
+
     public static final KeyMapping YAW_LEFT = new KeyMapping(
             "key.helicopter_firecontrol.yaw_left",
             InputConstants.Type.KEYSYM,
@@ -50,12 +95,30 @@ public final class KeyBindings {
             "key.categories.helicopter_firecontrol"
     );
 
+    
     public static final KeyMapping YAW_RIGHT = new KeyMapping(
             "key.helicopter_firecontrol.yaw_right",
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_E,
             "key.categories.helicopter_firecontrol"
     );
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static final KeyMapping CAMERA_MODE = new KeyMapping(
             "key.helicopter_firecontrol.camera_mode",

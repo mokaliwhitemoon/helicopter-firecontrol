@@ -14,21 +14,64 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @EventBusSubscriber(modid = HelicopterFireControl.MOD_ID)
 public final class FireControlLifecycleHandler {
 
     private FireControlLifecycleHandler() {
     }
 
+    
+
+
+
+
+
+
+
+
+
+
     @SubscribeEvent
     public static void onServerTickPre(ServerTickEvent.Pre event) {
         try {
             RotorTopology.buildSnapshots(event.getServer());
         } catch (Throwable t) {
-
+            
             HelicopterFireControl.LOGGER.warn("[拓扑] ServerTickEvent.Pre 全局收集异常（本 tick fail-closed）", t);
         }
     }
+
+    
+
+
+    
+
 
     @SubscribeEvent
     public static void onLevelUnload(LevelEvent.Unload event) {
@@ -41,6 +84,7 @@ public final class FireControlLifecycleHandler {
         }
     }
 
+    
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         try {
@@ -62,6 +106,9 @@ public final class FireControlLifecycleHandler {
         releaseAllRotors(fc, level);
     }
 
+    
+
+
     private static void releaseAllRotors(FireControlBlockEntity fc, ServerLevel level) {
         int released = 0;
         for (var target : fc.getBindings()) {
@@ -72,10 +119,10 @@ public final class FireControlLifecycleHandler {
                     released++;
                 }
             } catch (Throwable ignored) {
-
+                
             }
         }
-
+        
         try {
             RotorTopology.unregisterController(fc);
             fc.clearShapedCollectiveMemoryOnRemove();

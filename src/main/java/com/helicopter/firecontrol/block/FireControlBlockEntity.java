@@ -29,79 +29,471 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 public class FireControlBlockEntity extends BlockEntity {
 
     private static final String TAG_BINDINGS = "Bindings";
+    
+
+
+
 
     private static final String TAG_WEAPON_BINDINGS = "WeaponBindings";
-
+    
     private static final String TAG_CONTROLLER_ID = "ControllerId";
+    
+
+
+
+
 
     private static final String TAG_DIRECTOR_BINDINGS = "DirectorBindings";
     private static final String TAG_MODE = "BindingMode";
     private static final String TAG_CONTROL_MODE = "ControlMode";
     private static final String TAG_LIMIT_OVERRIDE = "LimitOverride";
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static final boolean ENABLE_FORCE_VECTOR_THRUST = false;
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static final boolean ENABLE_GYRO_DISC_TILT = true;
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static final boolean ENABLE_GYRO_DISC_LEAD = false;
 
-    public static final boolean ENABLE_PSEUDO_SWASHPLATE = false;
+    
 
-    public static final boolean ENABLE_SWASHLATE_V2 = false;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    public static final boolean ENABLE_PSEUDO_SWASHPLATE = false;   
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    public static final boolean ENABLE_SWASHLATE_V2 = false;   
+
+    
     private static final boolean SWASHLATE_V2_SANDBOX_LOG = true;
 
+    
+    
+    
     public static final boolean ENABLE_SELF_STABILIZER = false;
 
+    
+    
     public static final boolean ENABLE_BALANCE_CENTER = false;
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public static final boolean ENABLE_MAGIC_FLIGHT = false;
 
+    
     private static final double MAGIC_DT_SEC = 0.05;
 
+    
     private static final double MAGIC_YAW_ALPHA = 1.5;
 
+    
     private long lastMagicLogMs = 0L;
     private com.helicopter.firecontrol.control.WtHeliController.Controller wtAutoController;
     private boolean wtAutoEngaged = false;
     private double lastWtYawIn = 0.0;
 
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     public static final boolean ENABLE_VERTICAL_SMOOTHING = true;
 
+    
+    
+    
+    
+    
+    
+    
+
+    
     public static final boolean LANDING_ASSIST_ENABLE = true;
 
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     public static final double LANDING_SINK_FILTER_TAU_SEC = 0.30;
 
+    
     public static final double LANDING_ASSIST_TAU_SEC = 0.5;
 
+    
     public static final double LANDING_TOUCHDOWN_HEIGHT = 2.0;
 
+    
     public static final double LANDING_TOUCHDOWN_SINK = 0.5;
 
+    
     public static final double LANDING_TOUCHDOWN_TILT_DEG = 30.0;
 
+    
     public static final int LANDING_TOUCHDOWN_CONFIRM_TICKS = 15;
+
+    
+
+
+
+
+
 
     private static final long HOVER_ESTIMATE_CACHE_MS = 2000L;
 
+    
+
+
+
+
+
+
     public static final boolean LANDING_IGE_ENABLE = true;
 
+    
+    
+    
+
+    
     public static final double LANDING_ROTOR_HEIGHT_ABOVE_PILOT = 1.5;
 
+    
     public static final double LANDING_IGE_FADE_DIAMETERS = 1.5;
+
+    
+
+
+
+
+
 
     private static final double VERTICAL_TICK_SECONDS = 0.05;
 
+    
     private static final double VERTICAL_CAP_COLLECTIVE_SLEW_PER_SEC = 0.9;
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
+
+
+
+
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public static final boolean ENABLE_VERTICAL_SPEED_LOOP = false;
+
+    
+
+
+
+
+
 
     public static final boolean ENABLE_ENVELOPE_LIMITER = true;
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     public static final double VERTICAL_SPEED_LOOP_KI_LIMIT = 0.10;
+
+    
+
+
+
+
+
+
+
+
 
     private static volatile HandlingTuning.Snapshot verticalParamsSnapshot;
     private static volatile com.helicopter.firecontrol.control.VerticalSpeedLoop.Params
@@ -124,44 +516,107 @@ public class FireControlBlockEntity extends BlockEntity {
         return built;
     }
 
+    
     private static final double[] DISC_FOLLOW_BODY = new double[]{0.0, 1.0, 0.0};
 
+    
     private final List<BindTarget> bindings = new ArrayList<>();
+
+    
+
+
+
+
+
+
+
+
+
+
 
     private final List<BindTarget> weaponBindings = new ArrayList<>();
 
+    
+
+
+
+
+
+
+
+
+
     private final List<BindTarget> directorBindings = new ArrayList<>();
 
+    
     private long lastDirectorLogMs = 0L;
 
+    
     private long lastWeaponLogMs = 0L;
+
+    
+
+
+
+
+
+
+
+
+
+
 
     private final java.util.Map<BlockPos, Long> lastWeaponFireMs = new java.util.HashMap<>();
 
+    
     private boolean bindingMode = false;
 
+    
     private final FlightController flightController = new FlightController();
+
+    
+
+
+
+
+
 
     private final com.helicopter.firecontrol.control.FlightKeyConfig flightKeyConfig =
             new com.helicopter.firecontrol.control.FlightKeyConfig();
 
+    
     public com.helicopter.firecontrol.control.FlightKeyConfig flightKeyConfig() {
         return flightKeyConfig;
     }
 
+    
+
+
+
+
+
+
     private final com.helicopter.firecontrol.control.RemoteKeyConfig remoteKeys =
             new com.helicopter.firecontrol.control.RemoteKeyConfig();
 
+    
     public com.helicopter.firecontrol.control.RemoteKeyConfig remoteKeys() {
         return remoteKeys;
     }
 
+    
     @Nullable
     private com.helicopter.firecontrol.control.FlightRuntime runtime;
+
+    
+
+
+
 
     private final com.helicopter.firecontrol.control.PilotSession pilotSession =
             new com.helicopter.firecontrol.control.PilotSession();
 
+    
     private final com.helicopter.firecontrol.control.GyroArbiter gyroArbiter =
             new com.helicopter.firecontrol.control.GyroArbiter();
 
@@ -173,38 +628,82 @@ public class FireControlBlockEntity extends BlockEntity {
         return gyroArbiter;
     }
 
+    
     private boolean lastPilotActive = false;
 
     public boolean isPilotActive() {
         return lastPilotActive;
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
     private int emergencyThrottleDownTicks = 0;
+
+    
+
+
+
+
 
     private boolean emergencyThrottleDownPending = false;
 
+    
     private static final int EMERGENCY_CONFIRM_TICKS = 10;
+
+    
+
+
+
+
+
+
 
     private long emergencyThrottleLastTick = Long.MIN_VALUE;
 
+    
     @Nullable
     private ServerSubLevel lastSubLevel;
 
+    
     private final com.helicopter.firecontrol.control.PhysicsWatchdog watchdog =
             new com.helicopter.firecontrol.control.PhysicsWatchdog();
 
+    
     private static Boolean probeFlagCache;
 
     public FireControlBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityRegistry.FIRE_CONTROL.get(), pos, state);
     }
 
+    
     public com.helicopter.firecontrol.control.FlightRuntime runtime() {
         if (this.runtime == null) {
             this.runtime = new com.helicopter.firecontrol.control.FlightRuntime(this);
         }
         return this.runtime;
     }
+
+    
+
+
+
+
+
+
+
+
+
 
     public void tickServer() {
         if (level == null || level.isClientSide) {
@@ -213,6 +712,15 @@ public class FireControlBlockEntity extends BlockEntity {
         tickServer(resolvePilot());
     }
 
+    
+
+
+
+
+
+
+
+
     @Nullable
     private Player resolvePilot() {
         if (!(level instanceof net.minecraft.server.level.ServerLevel sl)) {
@@ -220,7 +728,8 @@ public class FireControlBlockEntity extends BlockEntity {
         }
         java.util.UUID id = pilotSession.user();
         if (id == null) {
-
+            
+            
             if (emergencyThrottleDownPending && confirmEmergencyThrottleDown()) {
                 emergencyThrottleDownPending = false;
                 emergencyThrottleDown();
@@ -230,20 +739,62 @@ public class FireControlBlockEntity extends BlockEntity {
         }
         Player p = sl.getPlayerByUUID(id);
         if (p == null) {
-
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             if (!confirmEmergencyThrottleDown()) {
-                return null;
+                return null;   
             }
             pilotSession.disconnect();
             emergencyThrottleDown();
             broadcastPilotCleared();
             return null;
         }
-
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         double distSq = 0.0;
         boolean sameSubLevel = false;
         try {
-
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             var playerSub = dev.ryanhcode.sable.Sable.HELPER
                     .getContaining(level, p.blockPosition());
             var blockSub = dev.ryanhcode.sable.Sable.HELPER
@@ -259,17 +810,39 @@ public class FireControlBlockEntity extends BlockEntity {
                 distSq = p.distanceToSqr(worldCenter.x, worldCenter.y, worldCenter.z);
             }
         } catch (Throwable t) {
-
+            
             if (!sameSubLevel) {
                 distSq = p.distanceToSqr(
                         worldPosition.getX() + 0.5, worldPosition.getY() + 0.5,
                         worldPosition.getZ() + 0.5);
             }
         }
-
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         if (!p.isPassenger()) {
             if (!confirmEmergencyThrottleDown()) {
-                return null;
+                return null;   
             }
             pilotSession.disconnect();
             emergencyThrottleDown();
@@ -280,7 +853,18 @@ public class FireControlBlockEntity extends BlockEntity {
         boolean kept = pilotSession.heartbeatUuid(
                 id, distSq, level.getGameTime(), true, p.isAlive() && !p.isSpectator());
         if (!kept) {
-
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             if (!confirmEmergencyThrottleDown()) {
                 emergencyThrottleDownPending = true;
                 return null;
@@ -290,11 +874,25 @@ public class FireControlBlockEntity extends BlockEntity {
             broadcastPilotCleared();
             return null;
         }
-
+        
         emergencyThrottleDownTicks = 0;
         emergencyThrottleDownPending = false;
         return p;
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
 
     private boolean confirmEmergencyThrottleDown() {
         long now = level == null ? 0L : level.getGameTime();
@@ -311,12 +909,32 @@ public class FireControlBlockEntity extends BlockEntity {
         return true;
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     private void emergencyThrottleDown() {
         try {
             com.helicopter.firecontrol.control.RotorThrottle.set(controllerId, 0.0);
-
+            
+            
+            
+            
             this.verticalShapedCollective = Double.NaN;
-
+            
+            
             this.throttleShapedCollective = Double.NaN;
             HelicopterFireControl.LOGGER.info(
                     "[火控] 停止驾驶（未乘坐载具）→ 总距归零 @ {}", worldPosition);
@@ -324,6 +942,10 @@ public class FireControlBlockEntity extends BlockEntity {
             HelicopterFireControl.LOGGER.warn("[火控] 停止驾驶时总距归零失败", t);
         }
     }
+
+    
+
+
 
     private void broadcastPilotCleared() {
         if (!(level instanceof net.minecraft.server.level.ServerLevel sl)) {
@@ -343,6 +965,12 @@ public class FireControlBlockEntity extends BlockEntity {
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, payload);
         }
     }
+
+    
+
+
+
+
 
     @Nullable
     public Player findPilotOnSeat() {
@@ -368,38 +996,129 @@ public class FireControlBlockEntity extends BlockEntity {
         return null;
     }
 
+    
+
+
+
+
     public void tickServer(@Nullable Player pilot) {
         if (level == null || level.isClientSide) return;
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         try {
-
+            
+            
+            
             pruneInvalidBindings();
             tickServerInternal(pilot);
             consecutiveTickFailures = 0;
         } catch (StackOverflowError e) {
-
+            
             handleTickFailure(pilot, "StackOverflowError（物理子系统状态异常）", e);
         } catch (Throwable t) {
             handleTickFailure(pilot, t.getClass().getSimpleName(), t);
         }
+
+        
+        try {
+            broadcastAcousticToNearby();
+        } catch (Throwable ignored) {
+            
+        }
     }
 
+    
+
+
+
+
+
+    private void broadcastAcousticToNearby() {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel sl)) {
+            return;
+        }
+        long now = level.getGameTime();
+        if (lastAcousticTick != Long.MIN_VALUE
+                && now - lastAcousticTick < ACOUSTIC_INTERVAL_TICKS) {
+            return;
+        }
+        lastAcousticTick = now;
+        net.minecraft.world.phys.Vec3 center;
+        try {
+            center = dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(
+                    level, net.minecraft.world.phys.Vec3.atCenterOf(worldPosition));
+        } catch (Throwable t) {
+            center = net.minecraft.world.phys.Vec3.atCenterOf(worldPosition);
+        }
+        final net.minecraft.world.phys.Vec3 c = center;
+        var nearby = sl.getPlayers(sp -> sp.distanceToSqr(c) < ACOUSTIC_RANGE * ACOUSTIC_RANGE);
+        if (nearby.isEmpty()) {
+            return;
+        }
+        var payload = new com.helicopter.firecontrol.network.HelicopterAcousticPayload(
+                worldPosition.immutable(), center.x, center.y, center.z,
+                rpmPercent(), collectivePercent());
+        for (net.minecraft.server.level.ServerPlayer p : nearby) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, payload);
+        }
+    }
+
+    
     private int consecutiveTickFailures = 0;
 
+    
     private static final int FAILURE_LIMIT = 20;
 
+    
     private boolean safeMode = false;
+
+    
+
+
+
 
     private FlightRuntime.ThrustSink lastThrustSink = null;
 
+    
     private long cleanupLogCounter = 0L;
+
+    
+
 
     private final com.helicopter.firecontrol.control.LeaveCycle leaveCycle =
             new com.helicopter.firecontrol.control.LeaveCycle();
 
+    
     private com.helicopter.firecontrol.runtime.NeoForgeThrustSink currentFccSink = null;
 
+    
+
+
+
+
+
+
     private CompositeThrustSink cachedCompositeSink = null;
+
+    
+
+
+
+
+
+
 
     private CompositeThrustSink sinkOrCreate() {
         if (cachedCompositeSink != null) {
@@ -417,6 +1136,12 @@ public class FireControlBlockEntity extends BlockEntity {
         return cachedCompositeSink;
     }
 
+    
+
+
+
+
+
     private final class CompositeThrustSink implements FlightRuntime.ThrustSink {
 
         private final net.minecraft.world.level.Level level;
@@ -430,7 +1155,12 @@ public class FireControlBlockEntity extends BlockEntity {
 
         @Override
         public void apply(BlockPos blockPos, double[] force, ServerSubLevel sl) {
-
+            
+            
+            
+            
+            
+            
             if (isForceVectorTarget(blockPos)) {
                 return;
             }
@@ -438,7 +1168,13 @@ public class FireControlBlockEntity extends BlockEntity {
                 fccSink.apply(blockPos, force, sl);
                 return;
             }
-
+            
+            
+            
+            
+            
+            
+            
             var be = level == null ? null : level.getBlockEntity(blockPos);
             if (HfcRotors.isOurRotor(be)) {
                 return;
@@ -480,13 +1216,19 @@ public class FireControlBlockEntity extends BlockEntity {
             }
         }
 
+        
+
+
+
+
+
         @Override
         public com.helicopter.firecontrol.control.FlightRuntime.ThrustSink.ClearVerify
                 clearAndVerifyZeroed() {
             java.util.List<com.helicopter.firecontrol.control.ZeroVerify.TargetVerify> out =
                     new java.util.ArrayList<>();
             try {
-
+                
                 java.util.List<BlockPos> targets = new java.util.ArrayList<>();
                 java.util.List<String> ids = new java.util.ArrayList<>();
                 java.util.List<Boolean> attempteds = new java.util.ArrayList<>();
@@ -513,7 +1255,8 @@ public class FireControlBlockEntity extends BlockEntity {
                             com.helicopter.firecontrol.runtime.NeoForgeThrustSink.ApplyResult ar =
                                     fccSink.applyReporting(p, new double[]{0.0, 0.0, 0.0},
                                             lastSubLevel);
-
+                            
+                            
                             final boolean forceSet = ar.forceApplied();
                             cutOk = forceSet && ar.throttleSet();
                             if (!forceSet) {
@@ -532,6 +1275,7 @@ public class FireControlBlockEntity extends BlockEntity {
                     cutWhys.add(cutWhy);
                 }
 
+                
                 for (int i = 0; i < targets.size(); i++) {
                     BlockPos p = targets.get(i);
                     double fx = Double.NaN;
@@ -575,6 +1319,7 @@ public class FireControlBlockEntity extends BlockEntity {
             }
         }
 
+        
         private com.helicopter.firecontrol.control.FlightRuntime.ThrustSink.ClearVerify
                 toClearVerify(
                         java.util.List<com.helicopter.firecontrol.control.ZeroVerify.TargetVerify> src,
@@ -594,11 +1339,23 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
     private long lastFailureLogTick = Long.MIN_VALUE;
+
+    
+
+
+
+
+
+
+
+
 
     private void handleTickFailure(@Nullable Player pilot, String what, Throwable t) {
         consecutiveTickFailures++;
 
+        
         long now = level != null ? level.getGameTime() : 0;
         if (lastFailureLogTick == Long.MIN_VALUE || now - lastFailureLogTick >= 100) {
             lastFailureLogTick = now;
@@ -614,6 +1371,10 @@ public class FireControlBlockEntity extends BlockEntity {
                             + "本火控不再输出推力，请检查飞行器结构或重建任务",
                     consecutiveTickFailures, worldPosition);
 
+            
+            
+            
+            
             cutAllPersistentAndVerify(lastSubLevel, "保护停机");
 
             if (pilot != null) {
@@ -624,12 +1385,21 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+
+
     public boolean isSafeMode() {
         return safeMode;
     }
 
+    
     private void tickServerInternal(@Nullable Player pilot) {
-
+        
+        
+        
+        
+        
+        
         if (!baselineRestoreAttempted) {
             baselineRestoreAttempted = true;
             if (!nbtHadConfig) {
@@ -642,25 +1412,44 @@ public class FireControlBlockEntity extends BlockEntity {
             }
         }
 
+        
+        
+        
+        
         if (safeMode) {
             cutAllPersistentAndVerify(lastSubLevel, "保护停机");
             clearGyroDiscTilt();
             return;
         }
 
+        
+        
         ensureCfcLinks();
 
         boolean isPilot = pilot != null;
         lastPilotActive = isPilot;
-
+        
+        
         if (isPilot) {
             com.helicopter.firecontrol.runtime.PilotingBlockLock.markPiloting(pilot);
         }
 
+        
+        
+        
+        
+        
         applyInputShaping(isPilot);
 
+        
         tickHoverAssist(pilot, isPilot);
 
+        
+        
+        
+        
+        
+        
         boolean gyroSwitched = gyroArbiter.update(
                 isPilot,
                 isPilot && flightController.hasAnyFlightInput(),
@@ -671,9 +1460,14 @@ public class FireControlBlockEntity extends BlockEntity {
                     gyroArbiter.displayName(), gyroArbiter.gyroPercent(), worldPosition);
         }
 
+        
         dev.ryanhcode.sable.sublevel.SubLevel raw = Sable.HELPER.getContaining(level, worldPosition);
         if (!(raw instanceof ServerSubLevel subLevel)) {
-
+            
+            
+            
+            
+            
             leaveCycle.enterCycle();
             if (leaveCycle.shouldAttemptCleanup()) {
                 leaveCycle.recordAttempt();
@@ -681,22 +1475,28 @@ public class FireControlBlockEntity extends BlockEntity {
                         && cutAllPersistentAndVerify(lastSubLevel, "离开子层级");
                 if (released) {
                     leaveCycle.recordResult(true);
-                    lastSubLevel = null;
+                    lastSubLevel = null;   
                 } else {
                     leaveCycle.recordResult(false);
                     HelicopterFireControl.LOGGER.warn(
                             "[火控] ★离开子层级：清理未验证通过，保留上下文继续重试 @ {}", worldPosition);
                 }
             }
-
+            
+            
             clearStatusOnClient();
             clearGyroDiscTilt();
             return;
         }
-
+        
         leaveCycle.enterSubLevel();
         lastSubLevel = subLevel;
 
+        
+        
+        
+        
+        
         if (isSubLevelUnusable(subLevel)) {
             cutAllPersistentAndVerify(lastSubLevel, "子层级/质量无效");
             clearStatusOnClient();
@@ -704,27 +1504,60 @@ public class FireControlBlockEntity extends BlockEntity {
             return;
         }
 
+        
+        
+        
         FlightRuntime.ThrustSink sink = sinkOrCreate();
         if (sink == null) {
-
+            
             return;
         }
 
+        
+        
+        
+        
+        
+        
         if (runWatchdog(subLevel, pilot)) {
             clearGyroDiscTilt();
             return;
         }
 
+        
         runTiltProbe(subLevel);
 
+        
+        
+        
+        
         forceVectorModeThisTick = computeForceVectorMode(isPilot);
 
+        
         org.joml.Vector3d lookDir = new org.joml.Vector3d(0, 0, -1);
         if (pilot != null) {
             net.minecraft.world.phys.Vec3 look = pilot.getLookAngle();
             lookDir.set(look.x, look.y, look.z);
         }
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+
+        
         double requiredLift = 0.0;
         try {
             var massData = subLevel.getMassTracker();
@@ -739,55 +1572,168 @@ public class FireControlBlockEntity extends BlockEntity {
                 requiredLift = mass * g;
             }
         } catch (Throwable t) {
-
+            
             requiredLift = 0.0;
         }
 
+        
+        
+        
+        
+        
+        
         if (ENABLE_BALANCE_CENTER) {
             publishBalanceCenter(isPilot);
         }
         runtime().tick(level, pilot, lookDir, sink, subLevel, requiredLift,
                 isPilot, gyroArbiter.fireControlOwnsAttitude());
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         tickAttitudeTarget(isPilot);
 
+        
+        
+        
+        
+        
+        
+        
         if (ENABLE_SELF_STABILIZER) {
             tickAttitudeStabilizer(isPilot);
         }
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
         tickRotorThrottle(pilot, isPilot);
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+
+        
+        
         lastRequiredLift = requiredLift;
 
+        
+        
+        
+        
+        
+        
+        
         tickForceVectorThrust(isPilot);
 
+        
+        
+        
+        
+        
+        
         tickGyroDiscTilt(isPilot);
 
+        
+        
+        
+        
+        
+        
         tickPseudoSwashplate(isPilot);
 
+        
+        
+        
+        
+        
+        
         tickSwashplateV2(isPilot);
 
+        
+        
         if (ENABLE_MAGIC_FLIGHT) {
             tickMagicFlight(isPilot);
         }
 
+        
+        
+        
+        
+        
+        
         applyGyroscopeMode();
 
+        
+        
+        
+        
+        
         applyRemoteInput(pilot, isPilot);
 
+        
+        
+        
+        
+        
+        
         sampleGyroInterference(subLevel);
 
+        
+        
         logQueuedForces(subLevel);
 
+        
+        
+        
         logThrustTiltLimit(isPilot);
 
+        
         sampleHandlingMeasure(isPilot);
 
+        
         logAttitudeDiag(isPilot);
 
+        
         sendStatusToPilot(pilot, isPilot);
     }
 
+    
+    
+    
+    
     private long lastAttDiagMs = 0L;
     private long attDiagSeq = 0L;
     private long lastAttDiagTick = Long.MIN_VALUE;
@@ -803,7 +1749,8 @@ public class FireControlBlockEntity extends BlockEntity {
             }
             lastAttDiagMs = now;
             final long cycle = level.getGameTime();
-
+            
+            
             final long tickGap = lastAttDiagTick == Long.MIN_VALUE
                     ? 0L : Math.max(0L, cycle - lastAttDiagTick - 1L);
             lastAttDiagTick = cycle;
@@ -813,7 +1760,7 @@ public class FireControlBlockEntity extends BlockEntity {
             try {
                 mode = flightController == null ? "unavailable" : flightController.getMode().name();
             } catch (Throwable ignored) {
-
+                
             }
             final String src = isPilot ? mode : "unmanned";
 
@@ -826,7 +1773,7 @@ public class FireControlBlockEntity extends BlockEntity {
             if (sl != null) {
                 double[] tup = null;
                 try {
-
+                    
                     com.helicopter.firecontrol.control.AttitudeTarget.PeekSnapshot pk =
                             com.helicopter.firecontrol.control.AttitudeTarget.peekCurrentUp(sl);
                     targetState = switch (pk.state) {
@@ -837,7 +1784,7 @@ public class FireControlBlockEntity extends BlockEntity {
                     };
                     tup = pk.up;
                 } catch (Throwable ignored) {
-
+                    
                 }
                 targetStr = tup == null ? "null" : fmtDiagVec(tup);
                 double[] cup = currentBodyUpVector();
@@ -856,10 +1803,11 @@ public class FireControlBlockEntity extends BlockEntity {
                                 w.x * 1000.0, w.y * 1000.0, w.z * 1000.0);
                     }
                 } catch (Throwable ignored) {
-
+                    
                 }
             }
 
+            
             int gyroBlocks = 0;
             double gyroRpm = 0.0;
             try {
@@ -888,7 +1836,7 @@ public class FireControlBlockEntity extends BlockEntity {
             try {
                 gyroAuthStr = String.format(java.util.Locale.ROOT, "%.0f%%", gyroArbiter.gyroPercent());
             } catch (Throwable ignored) {
-
+                
             }
             String legacyDispatch = "unavailable";
             String legacyAtt = "unavailable";
@@ -899,9 +1847,10 @@ public class FireControlBlockEntity extends BlockEntity {
                     legacyAtt = String.valueOf(rt.lastAttTorqueWritten());
                 }
             } catch (Throwable ignored) {
-
+                
             }
 
+            
             int thrusterCount = 0;
             int nonOur = 0;
             int unreadable = 0;
@@ -941,7 +1890,7 @@ public class FireControlBlockEntity extends BlockEntity {
                     reqLiftStr = String.format(java.util.Locale.ROOT, "%.1f", lastRequiredLift);
                 }
             } catch (Throwable ignored) {
-
+                
             }
 
             HelicopterFireControl.LOGGER.info(
@@ -952,11 +1901,11 @@ public class FireControlBlockEntity extends BlockEntity {
                     thrusterCount, allOur, classes.toString(),
                     reqLiftStr, safeMode);
         } catch (Throwable t) {
-
+            
             try {
                 com.helicopter.firecontrol.ControlFailureLog.warn("姿态诊断1A logAttitudeDiag（仅日志）", t);
             } catch (Throwable ignored) {
-
+                
             }
         }
     }
@@ -965,11 +1914,28 @@ public class FireControlBlockEntity extends BlockEntity {
         return String.format(java.util.Locale.ROOT, "(%.3f,%.3f,%.3f)", v[0], v[1], v[2]);
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     private void applyRemoteInput(@Nullable Player pilot, boolean isPilot) {
         if (!isPilot || pilot == null) {
             return;
         }
-
+        
         BlockPos terminalPos = null;
         for (BindTarget b : bindings) {
             if (b.kind() == BindTarget.Kind.REMOTE_TERMINAL && level.isLoaded(b.pos())) {
@@ -980,7 +1946,7 @@ public class FireControlBlockEntity extends BlockEntity {
         if (terminalPos == null) {
             return;
         }
-
+        
         if (!com.helicopter.firecontrol.runtime.ControllerSignalReader.isAvailable()) {
             return;
         }
@@ -994,12 +1960,18 @@ public class FireControlBlockEntity extends BlockEntity {
 
         boolean[] actions = remoteKeys.decode(signals);
 
+        
         if (actions[com.helicopter.firecontrol.control.RemoteKeyConfig.UP]) {
             flightController.setVerticalInput(1.0);
         } else if (actions[com.helicopter.firecontrol.control.RemoteKeyConfig.DOWN]) {
             flightController.setVerticalInput(-1.0);
         }
 
+        
+        
+        
+        
+        
         double yawDelta = 0;
         double pitchDelta = 0;
         if (actions[com.helicopter.firecontrol.control.RemoteKeyConfig.LEFT]) {
@@ -1009,7 +1981,7 @@ public class FireControlBlockEntity extends BlockEntity {
             yawDelta += REMOTE_TURN_RATE;
         }
         if (actions[com.helicopter.firecontrol.control.RemoteKeyConfig.FORWARD]) {
-            pitchDelta += REMOTE_TURN_RATE;
+            pitchDelta += REMOTE_TURN_RATE;   
         }
         if (actions[com.helicopter.firecontrol.control.RemoteKeyConfig.BACK]) {
             pitchDelta -= REMOTE_TURN_RATE;
@@ -1021,6 +1993,18 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     public static final boolean ENABLE_HOVER_ASSIST = false;
 
     private final com.helicopter.firecontrol.control.HoverAssist.HeadingPid
@@ -1034,13 +2018,22 @@ public class FireControlBlockEntity extends BlockEntity {
     private double hoverPrevRight = Double.NaN;
     private long hoverLastTick = Long.MIN_VALUE;
 
+    
+
+
+
+
+
     private void tickHoverAssist(@Nullable Player pilot, boolean isPilot) {
         if (!ENABLE_HOVER_ASSIST || !isPilot || pilot == null || level == null) {
             return;
         }
-
+        
+        
+        
+        
         if (flightController.getMode() != ControlMode.KEYBOARD) {
-
+            
             hoverHeadingPid.reset();
             hoverHeadingTargetDeg = Double.NaN;
             return;
@@ -1056,7 +2049,10 @@ public class FireControlBlockEntity extends BlockEntity {
             if (!Double.isFinite(altNow) || !Double.isFinite(vy)) {
                 return;
             }
-
+            
+            
+            
+            
             if (Math.abs(flightController.getVerticalInput()) < 1.0e-6) {
                 double curLever = com.helicopter.firecontrol.control.RotorThrottle
                         .getOrInitial(controllerId);
@@ -1076,6 +2072,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 }
             }
 
+            
             double nose[] = noseDirection();
             double yawNow = nose != null && nose.length >= 3
                     ? java.lang.Math.toDegrees(java.lang.Math.atan2(-nose[0], -nose[2]))
@@ -1085,18 +2082,39 @@ public class FireControlBlockEntity extends BlockEntity {
             }
             if (Double.isFinite(yawNow) && Double.isFinite(hoverHeadingTargetDeg)
                     && Math.abs(flightController.getYawInput()) < 1.0e-6) {
-
+                
+                
+                
                 double yawOut = hoverHeadingPid.step(hoverHeadingTargetDeg, yawNow, dt);
                 flightController.setYawInput(-yawOut);
             }
         } catch (Throwable t) {
-
+            
+            
             com.helicopter.firecontrol.ControlFailureLog.warn(
                     "悬停辅助 tickHoverAssist（本 tick 跳过）", t);
         }
     }
 
+
+    
     private static final double REMOTE_TURN_RATE = 3.0;
+
+    
+
+
+
+
+
+
+
+
+
+
+    
+
+
+
 
     private boolean runWatchdog(ServerSubLevel subLevel, @Nullable Player pilot) {
         double mass = 0.0;
@@ -1125,7 +2143,10 @@ public class FireControlBlockEntity extends BlockEntity {
         }
 
         if (!watchdog.allowsForce()) {
-
+            
+            
+            
+            
             cutAllPersistentAndVerify(lastSubLevel, "看门狗拒绝出力");
             clearStatusOnClient();
             return true;
@@ -1141,6 +2162,13 @@ public class FireControlBlockEntity extends BlockEntity {
         return q != null && Double.isFinite(q.x()) && Double.isFinite(q.y())
                 && Double.isFinite(q.z()) && Double.isFinite(q.w());
     }
+
+    
+
+
+
+
+
 
     private void runTiltProbe(ServerSubLevel subLevel) {
         if (probeFlagCache == null) {
@@ -1161,7 +2189,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 pose = p.orientation();
             }
         } catch (Throwable ignored) {
-
+            
         }
         long now = level == null ? 0L : level.getGameTime();
         for (BindTarget b : bindings) {
@@ -1176,7 +2204,24 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+    
     private final java.util.Set<BlockPos> selfForceWarned = new java.util.HashSet<>();
+
+    
+
+
+
 
     private void warnSelfForceDisabledOnce(BlockPos pos) {
         if (selfForceWarned.add(pos)) {
@@ -1192,7 +2237,7 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
     private void applyGyroscopeMode() {
-
+        
         boolean hasStabilizer = false;
         for (BindTarget b : bindings) {
             if (BindTarget.isStabilizerKind(b.kind())) {
@@ -1218,9 +2263,29 @@ public class FireControlBlockEntity extends BlockEntity {
                 list.add(be);
             }
         }
-
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         int authorityPercent = gyroArbiter.gyroPercent();
 
+        
+        
+        
         if (authorityPercent != lastGyroPercent) {
             lastGyroPercent = authorityPercent;
             HelicopterFireControl.LOGGER.info("[火控] 陀螺仪授权 {}%（{} 个稳定器）",
@@ -1228,6 +2293,7 @@ public class FireControlBlockEntity extends BlockEntity {
         }
         com.helicopter.firecontrol.runtime.NeoForgeThrustSink.applyGyroMode(authorityPercent, list);
 
+        
         double authority = authorityPercent / 100.0;
         for (var be : list) {
             try {
@@ -1238,6 +2304,32 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     private void applyGyroSpeed(net.minecraft.world.level.block.entity.BlockEntity be,
                                 double authority) {
         if (!(be instanceof com.simibubi.create.content.kinetics.base.KineticBlockEntity kinetic)) {
@@ -1245,17 +2337,62 @@ public class FireControlBlockEntity extends BlockEntity {
         }
         try {
             double a = Math.max(0.0, Math.min(1.0, authority));
-
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             float current = kinetic.getSpeed();
             logGyroSpeedThrottled(kinetic, current, current, a);
         } catch (Throwable ignored) {
-
+            
         }
     }
+
+    
+
+
+
+
 
     private static final double GYRO_REFERENCE_RPM = 256.0;
 
     private static long lastGyroSpeedLog = 0L;
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private void logGyroSpeedThrottled(
             com.simibubi.create.content.kinetics.base.KineticBlockEntity kinetic,
@@ -1266,6 +2403,7 @@ public class FireControlBlockEntity extends BlockEntity {
         }
         lastGyroSpeedLog = now;
 
+        
         String collectiveTarget = "不适用（非本模组桨）";
         try {
             Float base = RotorSpeedControl.baselineOf(kinetic);
@@ -1276,7 +2414,7 @@ public class FireControlBlockEntity extends BlockEntity {
                         "%.1f", Math.abs(base) * p);
             }
         } catch (Throwable ignored) {
-
+            
         }
 
         HelicopterFireControl.LOGGER.info(
@@ -1289,110 +2427,229 @@ public class FireControlBlockEntity extends BlockEntity {
                 collectiveTarget);
     }
 
+    
     private int lastGyroPercent = Integer.MIN_VALUE;
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     private java.util.UUID controllerId = java.util.UUID.randomUUID();
 
+    
     private double lastLoggedThrottle = -1.0;
+    
+
+
+
+
+
 
     private double lastLoggedVerticalInput = Double.NaN;
-
+    
     private boolean verticalUnlockLogged = false;
-
+    
     private int powerLimitLoggedCount = 0;
 
+    
     private int diagCounter = 0;
 
+    
+
+
+
+
+
+
     private final java.util.Map<BlockPos, Double> lateralCoeffs = new java.util.HashMap<>();
+
+    
+
+
+
+
+
+
+
 
     private final java.util.Map<BlockPos, com.helicopter.firecontrol.control.YawThrust.SideSignLatch>
             yawSignLatches = new java.util.HashMap<>();
 
+    
+
+
+
+
+
+
     @Nullable
     private double[] clientLookDir = null;
 
+    
     private long clientLookGameTime = Long.MIN_VALUE;
 
+    
     private static final long CLIENT_LOOK_FRESH_TICKS = 20L;
 
+    
     private boolean loggedHeadAimLookFallback = false;
 
+    
     private boolean loggedHeadAimNoseFallback = false;
 
+    
     private boolean loggedHeadAimFrameAdoption = false;
+
+    
+
+
+
+
+
+
+
+
+
 
     private volatile boolean clientLookIsWorld = false;
 
+    
     private long lastHeadAimWorldLookLogMs = 0L;
 
+    
     private long lastHeadAimLogMs = 0L;
 
+    
     private long lastHeadAimWsBlendLogMs = 0L;
 
+    
     private long lastHeadAimHighTiltLogMs = 0L;
 
+    
     private long lastHeadAimHardClampLogMs = 0L;
 
+    
     private double lastWsPriorityWeight = 0.0;
 
+    
     private long lastAttitudeLogMs = 0L;
 
+    
     private boolean loggedHeadAimOff = false;
 
+    
     private long lastYawLogMs = 0L;
-
+    
     private double lastAutoYawRateDegS = Double.NaN;
     private long lastAutoYawHoldLogMs = 0L;
     private long lastAutoYawTick = Long.MIN_VALUE;
 
+    
+
+    
+
+
+
+
+
     private double verticalShapedCollective = Double.NaN;
 
+    
     private double verticalLastPilotY = Double.NaN;
 
+    
     private long verticalLastPilotTick = Long.MIN_VALUE;
 
+    
     private double verticalSinkFiltered = Double.NaN;
 
+    
     private int verticalTouchdownTicks = 0;
 
+    
     private double verticalHoverCached = Double.NaN;
 
+    
     private double verticalHoverFiltered = Double.NaN;
 
+    
     private long lastComDiagMs = 0L;
     private long verticalHoverCachedMs = 0L;
 
+    
     private long lastVerticalLogMs = 0L;
 
+    
     private long lastVerticalCapLogMs = 0L;
 
+    
     private double verticalCapPressThisTick = 0.0;
     private double verticalCapRawCollectiveThisTick = Double.NaN;
 
+    
+
+
+
     private double verticalCapEnvelopeVy = Double.NaN;
+
+    
+
+
+
+
+
+
 
     private double verticalCapSlewedCollective = Double.NaN;
 
+    
     private double verticalHoldFiltered = Double.NaN;
 
+    
+
+    
     private double twDerivedAccelLimitMps2 = Double.NaN;
 
+    
     private double twDerivedCapUpMps = Double.NaN;
     private double twDerivedCapDownMps = Double.NaN;
 
+    
     private double twMeasuredRaw = Double.NaN;
     private double twEffectiveLast = Double.NaN;
 
+    
     private double twAgilityLast = 1.0;
 
+    
     private long lastTwDeriveLogMs = 0L;
 
+    
+    
+    
+    
+    
+    
+
+    
     private double attitudePriorityErrDeg = Double.NaN;
 
+    
     private boolean attitudePriorityActiveTick = false;
 
+    
     private double attitudePriorityScaleTick = 1.0;
 
+    
     private double thrustBudgetAmax = Double.NaN;
     private double thrustBudgetHover = Double.NaN;
     private double thrustBudgetCeiling = Double.NaN;
@@ -1400,32 +2657,56 @@ public class FireControlBlockEntity extends BlockEntity {
     private double thrustBudgetFinalCollective = Double.NaN;
     private String thrustBudgetGiveWay = "否";
 
+    
     private long lastThrustBudgetLogMs = 0L;
 
+    
+    
+    
+    
+    
+    
+
+    
     private double inputShapeTargetWS;
 
+    
     private double inputShapeTargetAD;
 
+    
     private double inputShapeTargetQE;
 
+    
     private double throttleShapedCollective = Double.NaN;
 
+    
     private long lastLateralYawShapeLogMs = 0L;
+
+    
+
+    
+
+
+
+
 
     private final com.helicopter.firecontrol.control.VerticalSpeedLoop verticalSpeedLoop =
             new com.helicopter.firecontrol.control.VerticalSpeedLoop();
 
+    
     private long lastVerticalSpeedLoopLogMs = 0L;
 
+    
+    
     private double envVertCorr = 0.0;
-
+    
     private double envVertPrevVy = Double.NaN;
     private long envVertLastTick = Long.MIN_VALUE;
-
+    
     private double envTiltPitchPrev = 0.0;
     private double envTiltRollPrev = 0.0;
     private long lastEnvVertLogMs = 0L;
-
+    
     private double envVertRequestedCorr = 0.0;
     private double envVertRequestedColl = 0.0;
     private double envVertAppliedCorr = 0.0;
@@ -1435,53 +2716,85 @@ public class FireControlBlockEntity extends BlockEntity {
     private boolean envVertActive = false;
     private double envVertVy = Double.NaN;
     private double envVertExcess = 0.0;
-
+    
     private double envVertDescentLimit = 2.0;
-
+    
     private int wtProfileLoggedState = -1;
     private long lastEnvTiltLogMs = 0L;
 
+    
     private double verticalLogLastShaped = Double.NaN;
     private long verticalLogLastMs = 0L;
 
+    
     private String verticalAssistModeThisTick = "无";
     private double verticalHeightThisTick = Double.NaN;
     private double verticalSinkThisTick = Double.NaN;
     private double verticalTargetThisTick = Double.NaN;
     private double verticalSinkLimitThisTick = Double.NaN;
 
+    
     public java.util.UUID controllerId() {
         return controllerId;
     }
 
+    
     public double rotorThrottlePercent() {
         return com.helicopter.firecontrol.control.RotorThrottle.get(controllerId);
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private void applyInputShaping(boolean isPilot) {
         HandlingTuning.Snapshot tune = HandlingTuning.get();
         final boolean fullShaping = tune.enableInputShaping;
         final boolean latYawShaping = tune.enableLateralYawShaping;
         if (!fullShaping && !latYawShaping) {
-
+            
             throttleShapedCollective = Double.NaN;
             return;
         }
         if (!isPilot) {
-
+            
+            
             inputShapeTargetWS = 0.0;
             inputShapeTargetAD = 0.0;
             inputShapeTargetQE = 0.0;
             return;
         }
         if (flightController.isFreeLookActive()) {
-
+            
             return;
         }
-        final double dt = VERTICAL_TICK_SECONDS;
+        final double dt = VERTICAL_TICK_SECONDS;   
         final double dz = tune.inputDeadzone;
         if (fullShaping) {
-
+            
             double ws = com.helicopter.firecontrol.control.InputShaper.shape(
                     flightController.getForwardInput(),
                     com.helicopter.firecontrol.control.InputShaper.deadzone(inputShapeTargetWS, dz),
@@ -1490,7 +2803,8 @@ public class FireControlBlockEntity extends BlockEntity {
                     flightController.getLateralInput(),
                     com.helicopter.firecontrol.control.InputShaper.deadzone(inputShapeTargetAD, dz),
                     dt, tune.inputRiseSec, tune.inputReturnSec);
-
+            
+            
             double qe = com.helicopter.firecontrol.control.InputShaper.shape(
                     -flightController.getYawInput(),
                     com.helicopter.firecontrol.control.InputShaper.deadzone(inputShapeTargetQE, dz),
@@ -1500,7 +2814,8 @@ public class FireControlBlockEntity extends BlockEntity {
             flightController.setYawInput(qe);
             return;
         }
-
+        
+        
         double ad = com.helicopter.firecontrol.control.InputShaper.shape(
                 flightController.getLateralInput(),
                 com.helicopter.firecontrol.control.InputShaper.deadzone(inputShapeTargetAD, dz),
@@ -1524,13 +2839,35 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
     private long lastRebindFixLogMs = 0L;
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private void ensureBindingsBoundToController() {
         try {
             net.minecraft.world.level.Level lvl = this.getLevel();
             if (!(lvl instanceof net.minecraft.server.level.ServerLevel sl) || lvl.isClientSide) {
-                return;
+                return;   
             }
             int n = 0;
             for (BindTarget t : bindings) {
@@ -1560,7 +2897,7 @@ public class FireControlBlockEntity extends BlockEntity {
                         bound[i] = controllerId.equals(old);
                         if (!bound[i]) {
                             boolean ok = HfcRotors.bind(be, controllerId);
-
+                            
                             success[i] = ok && controllerId.equals(HfcRotors.boundControllerOf(be));
                         }
                     }
@@ -1578,7 +2915,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 }
             }
         } catch (Throwable t) {
-
+            
             com.helicopter.firecontrol.HelicopterFireControl.LOGGER.warn("[绑定] 重进修复异常（下一 tick 重试；本 tick 拓扑 fail-closed）", t);
         }
     }
@@ -1591,24 +2928,57 @@ public class FireControlBlockEntity extends BlockEntity {
 
     private void tickRotorThrottle(@Nullable net.minecraft.world.entity.player.Player pilot,
                                    boolean isPilot) {
-
+        
+        
+        
+        
         ensureBindingsBoundToController();
-
+        
         RotorTopology.registerController(this);
         try {
-
+            
+            
+            
+            
             updateAttitudePriority(isPilot);
 
+            
+            
+            
+            
+            
+            
             double verticalInput = 0.0;
             if (isPilot && pilot != null) {
-
+                
                 verticalInput = flightController.getVerticalInput();
             }
-
+            
             com.helicopter.firecontrol.control.RotorThrottle.register(controllerId);
             double next = com.helicopter.firecontrol.control.RotorThrottle
                     .update(controllerId, verticalInput, 0.05);
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             double nextForGovernor = next;
             if (HandlingTuning.get().enableInputShaping) {
                 double cur = Double.isFinite(throttleShapedCollective)
@@ -1617,31 +2987,81 @@ public class FireControlBlockEntity extends BlockEntity {
                         cur, next, 0.05, HandlingTuning.get().throttleSlewPerSec);
                 throttleShapedCollective = nextForGovernor;
             }
-
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             double nextAfterCap = applyVerticalSpeedCap(nextForGovernor, pilot, isPilot);
 
             double shaped = shapeVerticalOutput(nextAfterCap, pilot, isPilot);
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             shaped = applyWeightThrustCap(shaped);
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             shaped = applyThrustBudgetCeiling(shaped, isPilot);
 
+            
+            
+            
+            
             if (ENABLE_ENVELOPE_LIMITER) {
                 double preEnv = shaped;
                 envVertBudgetUnverified = false;
-                shaped = applyEnvelopeVertical(shaped, pilot, isPilot);
+                shaped = applyEnvelopeVertical(shaped, pilot, isPilot);   
                 double envRequested = shaped;
                 double finalShaped = envRequested;
                 double appliedCorr = 0.0;
                 double clippedAmt = 0.0;
                 if (!isPilot || !Double.isFinite(envRequested)) {
                     envVertCorr = 0.0;
-                    finalShaped = preEnv;
+                    finalShaped = preEnv;   
                 } else if (Math.abs(envRequested - preEnv) > 1.0e-12) {
-
+                    
                     double capped = enforceHardBudgetAfterEnvelope(envRequested, isPilot);
                     if (Double.isFinite(capped)) {
-                        capped = Math.min(envRequested, Math.max(0.0, capped));
+                        capped = Math.min(envRequested, Math.max(0.0, capped));   
                         clippedAmt = Math.max(0.0, envRequested - capped);
                         finalShaped = capped;
                     } else {
@@ -1649,7 +3069,7 @@ public class FireControlBlockEntity extends BlockEntity {
                         finalShaped = envRequested;
                     }
                     appliedCorr = finalShaped - preEnv;
-                    envVertCorr = appliedCorr;
+                    envVertCorr = appliedCorr;   
                 } else {
                     envVertCorr = 0.0;
                     appliedCorr = 0.0;
@@ -1684,9 +3104,17 @@ public class FireControlBlockEntity extends BlockEntity {
                 }
                 shaped = finalShaped;
             }
-
+            
+            
             verticalShapedCollective = shaped;
 
+            
+            
+            
+            
+            
+            
+            
             if (Double.isNaN(lastLoggedVerticalInput)
                     || Math.abs(verticalInput - lastLoggedVerticalInput) > 1.0e-6) {
                 lastLoggedVerticalInput = verticalInput;
@@ -1701,6 +3129,13 @@ public class FireControlBlockEntity extends BlockEntity {
                         worldPosition);
             }
 
+            
+            
+            
+            
+            
+            
+            
             if (powerLimitLoggedCount++ % 400 == 0) {
                 double maxP = com.helicopter.firecontrol.control.PowerLimitAccess.maxPercent();
                 String src = com.helicopter.firecontrol.control.PowerLimitAccess.sourcePath();
@@ -1717,17 +3152,64 @@ public class FireControlBlockEntity extends BlockEntity {
                 }
             }
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             double lateralInput = isPilot ? flightController.getLateralInput() : 0.0;
             double lateralTarget = com.helicopter.firecontrol.control.LateralThrust
                     .targetFor(lateralInput);
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
         double manualYawInput = isPilot ? flightController.getYawInput() : 0.0;
         double aimYawAuto = isPilot ? aimYawCommand : 0.0;
-
+        
+        
+        
+        
         double headAimCmdForHold = isPilot ? lastHeadAimYawCmd : 0.0;
         double headAimErrForHold = isPilot && Double.isFinite(headAimYawErrDeg) ? headAimYawErrDeg : 0.0;
         long nowHoldMs = System.currentTimeMillis();
-
+        
+        
+        
+        
+        
         boolean headAimYawActiveForHold = isPilot && (Math.abs(aimYawAuto) > 0.05
                 || (Double.isFinite(headAimCmdForHold) && Math.abs(headAimCmdForHold) > 0.05)
                 || Math.abs(headAimErrForHold) > 2.0);
@@ -1748,7 +3230,10 @@ public class FireControlBlockEntity extends BlockEntity {
                 || Math.abs(yawInput) > 0.05
                 || Math.abs(headAimErrForHold) > 2.0
                 || nowHoldMs < autoYawSuppressUntilMs;
-
+        
+        
+        
+        
         HandlingTuning.Snapshot autoYawTune = HandlingTuning.get();
         double autoYawRate = Double.NaN;
         double autoYawFf = 0.0;
@@ -1760,7 +3245,7 @@ public class FireControlBlockEntity extends BlockEntity {
             double prevRate = Double.isFinite(lastAutoYawRateDegS) ? lastAutoYawRateDegS : autoYawRate;
             double coll01 = Double.isFinite(verticalShapedCollective) ? verticalShapedCollective : 0.0;
             autoYawIdle = coll01 <= 0.08;
-
+            
             long tickNowAuto = level == null ? 0L : level.getGameTime();
             double dtAuto = 0.05;
             if (lastAutoYawTick != Long.MIN_VALUE && tickNowAuto > lastAutoYawTick) {
@@ -1768,7 +3253,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 if (dtAuto < 0.02) {
                     dtAuto = 0.02;
                 } else if (dtAuto > 0.2) {
-                    prevRate = autoYawRate;
+                    prevRate = autoYawRate;   
                     dtAuto = 0.05;
                 }
             }
@@ -1785,7 +3270,7 @@ public class FireControlBlockEntity extends BlockEntity {
             autoYawOut = hr.out();
             lastAutoYawRateDegS = Double.isFinite(autoYawRate) ? autoYawRate : Double.NaN;
             yawInput = Math.max(-1.0, Math.min(1.0, yawInput + autoYawOut));
-
+            
             String autoYawTailState = autoYawTailStateForLog();
             long nowAutoYaw = nowHoldMs;
             if (nowAutoYaw - lastAutoYawHoldLogMs >= 1000L) {
@@ -1808,7 +3293,7 @@ public class FireControlBlockEntity extends BlockEntity {
         } else {
             lastAutoYawRateDegS = Double.NaN;
             lastAutoYawTick = Long.MIN_VALUE;
-
+            
             if (autoYawTune.autoYawHold && nowHoldMs - lastAutoYawHoldLogMs >= 1000L) {
                 lastAutoYawHoldLogMs = nowHoldMs;
                 double rateForLog = currentBodyYawRateDegPerSec();
@@ -1823,19 +3308,49 @@ public class FireControlBlockEntity extends BlockEntity {
                         Math.max(0L, autoYawSuppressUntilMs - nowHoldMs));
             }
         }
-
+        
         this.lastManualYawInput = manualYawInput;
         this.lastYawInputTotal = yawInput;
         boolean yawActive = com.helicopter.firecontrol.control.YawThrust.hasInput(yawInput);
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             double[] noseForYaw = yawActive ? noseDirectionRaw() : null;
             double yawNoseX = noseForYaw != null ? noseForYaw[0] : 0.0;
-            double yawNoseZ = noseForYaw != null ? noseForYaw[2] : -1.0;
+            double yawNoseZ = noseForYaw != null ? noseForYaw[2] : -1.0;   
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             final boolean tailRotorAutoSign = HandlingTuning.get().tailRotorAutoSign;
             int tiltedRotorCount = 0;
             int meaningfulSideCount = 0;
-
+            
             java.util.Map<BlockPos, Double> yawMomentArms = new java.util.HashMap<>();
             if (yawActive) {
                 for (BindTarget t : bindings) {
@@ -1854,19 +3369,20 @@ public class FireControlBlockEntity extends BlockEntity {
                     if (com.helicopter.firecontrol.control.YawThrust.hasMeaningfulSide(side)) {
                         meaningfulSideCount++;
                     }
-
+                    
+                    
                     var facing = t.facing();
                     try {
                         if (level != null) {
                             facing = BindTarget.readDirection(level.getBlockState(t.pos()));
                         }
                     } catch (Throwable ignored) {
-
+                        
                     }
                     double thrustX = facing == null ? 0.0 : facing.getStepX();
                     double thrustZ = facing == null ? 0.0 : facing.getStepZ();
                     if (thrustX == 0.0 && thrustZ == 0.0) {
-
+                        
                         thrustX = side >= 0.0 ? 1.0 : -1.0;
                         thrustZ = 0.0;
                     }
@@ -1874,9 +3390,10 @@ public class FireControlBlockEntity extends BlockEntity {
                             .yawMomentArm(relX, relZ, thrustX, thrustZ));
                 }
             }
-
+            
             boolean singleRotorMode = tiltedRotorCount <= 1 || meaningfulSideCount <= 1;
 
+            
             java.util.List<Double> yawLogArms = new java.util.ArrayList<>();
             java.util.List<Double> yawLogCoeffs = new java.util.ArrayList<>();
 
@@ -1893,7 +3410,8 @@ public class FireControlBlockEntity extends BlockEntity {
                     var be = level == null ? null : level.getBlockEntity(t.pos());
                     if (!HfcRotors.isOurRotor(be)) {
                         if (notRotorReason == null) {
-
+                            
+                            
                             notRotorReason = t.pos() + " 的方块实体 = "
                                     + (be == null ? "null(区块未加载?)" : be.getClass().getName())
                                     + "，不是我们的螺旋桨";
@@ -1902,25 +3420,41 @@ public class FireControlBlockEntity extends BlockEntity {
                     }
 
                     if (t.kind() == BindTarget.Kind.PROPELLER_TILTED) {
-
+                        
+                        
                         double current = lateralCoeffs.getOrDefault(t.pos(), 0.0);
 
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
                         double yawCoeff = 0.0;
                         double yawArm = 0.0;
                         if (yawActive) {
                             yawArm = yawMomentArms.getOrDefault(t.pos(), 0.0);
                             if (singleRotorMode) {
-
+                                
+                                
+                                
                                 yawCoeff = com.helicopter.firecontrol.control.YawThrust
                                         .normalizedCoeff(yawInput, tiltedRotorCount);
                             } else if (tailRotorAutoSign) {
-
+                                
+                                
+                                
                                 yawCoeff = com.helicopter.firecontrol.control.YawThrust
                                         .autoSignedCoeff(yawInput, yawArm, tiltedRotorCount);
                             } else if (Math.abs(yawArm)
                                     >= com.helicopter.firecontrol.control.YawThrust
                                             .MOMENT_ARM_DEADZONE) {
-
+                                
+                                
+                                
                                 yawCoeff = com.helicopter.firecontrol.control.YawThrust
                                         .normalizedCoeff(yawInput, tiltedRotorCount);
                             }
@@ -1928,7 +3462,7 @@ public class FireControlBlockEntity extends BlockEntity {
                         yawLogArms.add(yawArm);
                         yawLogCoeffs.add(yawCoeff);
                         double sideTarget = com.helicopter.firecontrol.control.YawThrust
-                                .combineWithStrafe(0.0, yawCoeff);
+                                .combineWithStrafe(0.0, yawCoeff);   
 
                         double nextCoeff = com.helicopter.firecontrol.control.LateralThrust
                                 .approach(current, sideTarget, 0.05);
@@ -1941,7 +3475,20 @@ public class FireControlBlockEntity extends BlockEntity {
                                 .applySigned(be, nextCoeff, controllerId);
                         pushed++;
                     } else {
-
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
                         HfcRotors.push(be, controllerId, shaped);
                         pushed++;
                     }
@@ -1952,8 +3499,13 @@ public class FireControlBlockEntity extends BlockEntity {
                 }
             }
 
+            
+            
+            
+            
+            
             if (!yawActive) {
-
+                
                 if (!yawSignLatches.isEmpty()) {
                     yawSignLatches.clear();
                 }
@@ -1975,14 +3527,14 @@ public class FireControlBlockEntity extends BlockEntity {
                     StringBuilder signText = new StringBuilder();
                     StringBuilder armText = new StringBuilder();
                     if (singleRotorMode) {
-
+                        
                         signText.append("无(单桨)");
                     } else {
                         for (int i = 0; i < n; i++) {
                             if (signText.length() > 0) {
                                 signText.append(',');
                             }
-
+                            
                             signText.append(String.format(java.util.Locale.ROOT, "%+d",
                                     (int) Math.signum(coeffs[i])));
                         }
@@ -2008,7 +3560,9 @@ public class FireControlBlockEntity extends BlockEntity {
                             tailRotorAutoSign ? "是" : "否");
                     if (!singleRotorMode && com.helicopter.firecontrol.control.YawThrust
                             .isSymmetricCancellation(tiltedRotorCount, net, absSum)) {
-
+                        
+                        
+                        
                         HelicopterFireControl.LOGGER.info(
                                 "[偏航] 对称尾桨互消：尾桨数={} 每桨 m={} 符号={} 净力矩≈0"
                                         + "（各桨力矩互相抵消）。自动定向={}：true 时已按力臂定向、"
@@ -2021,8 +3575,17 @@ public class FireControlBlockEntity extends BlockEntity {
                 }
             }
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
             boolean changed = Math.abs(shaped - lastLoggedThrottle) >= 0.05;
-            boolean shouldReportStatus = (++diagCounter % 100) == 0;
+            boolean shouldReportStatus = (++diagCounter % 100) == 0;   
 
             if (changed || shouldReportStatus) {
                 if (changed) {
@@ -2038,7 +3601,7 @@ public class FireControlBlockEntity extends BlockEntity {
                         pushed,
                         lateralIdle,
                         worldPosition);
-
+                
                 if (notRotorReason != null) {
                     HelicopterFireControl.LOGGER.warn(
                             "[火控] ★ 转速控制未生效：{}。"
@@ -2047,17 +3610,55 @@ public class FireControlBlockEntity extends BlockEntity {
                 }
             }
         } catch (Throwable t) {
-
+            
             HelicopterFireControl.LOGGER.debug("[火控] 总距更新失败（本 tick 跳过）", t);
         }
     }
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private double applyVerticalSpeedCap(double collective,
                                         @Nullable net.minecraft.world.entity.player.Player pilot,
                                         boolean isPilot) {
         verticalCapPressThisTick = 0.0;
         verticalCapRawCollectiveThisTick = collective;
-
+        
+        
+        
+        
+        
         if (ENABLE_VERTICAL_SPEED_LOOP) {
             verticalCapEnvelopeVy = Double.NaN;
             verticalCapSlewedCollective = Double.NaN;
@@ -2070,21 +3671,25 @@ public class FireControlBlockEntity extends BlockEntity {
         try {
             final HandlingTuning.Snapshot tune = HandlingTuning.get();
             if (!tune.enableVerticalCap) {
-                verticalCapEnvelopeVy = Double.NaN;
+                verticalCapEnvelopeVy = Double.NaN;   
                 verticalCapSlewedCollective = Double.NaN;
                 return collective;
             }
             final double vy = sampleVerticalVelocityMps(pilot, isPilot);
             if (!Double.isFinite(vy) || !isPilot) {
-                verticalCapEnvelopeVy = Double.NaN;
+                verticalCapEnvelopeVy = Double.NaN;   
                 verticalCapSlewedCollective = Double.NaN;
                 return collective;
             }
-
+            
+            
+            
+            
             final boolean useTwDerived = tune.enableTwDerivedVertical;
             final double accelLimit = useTwDerived && Double.isFinite(twDerivedAccelLimitMps2)
                     ? twDerivedAccelLimitMps2 : tune.verticalAccelLimitMps2;
-
+            
+            
             final double priorityScale = attitudePriorityScaleTick;
             final double capUp = (useTwDerived && Double.isFinite(twDerivedCapUpMps)
                     ? twDerivedCapUpMps : tune.verticalCapUpMps) * priorityScale;
@@ -2096,7 +3701,11 @@ public class FireControlBlockEntity extends BlockEntity {
             verticalCapEnvelopeVy = envelope;
 
             final double maxP = com.helicopter.firecontrol.control.PowerLimitAccess.maxPercent();
-
+            
+            
+            
+            
+            
             final double rawPress = HandlingTuning.verticalCapPressEnvelope(
                     vy, envelope, tune.verticalCapSoftness);
             double targetCapped;
@@ -2113,7 +3722,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 return collective;
             }
             if (!Double.isFinite(verticalCapSlewedCollective)) {
-                verticalCapSlewedCollective = collective;
+                verticalCapSlewedCollective = collective;   
             }
             final double step = VERTICAL_CAP_COLLECTIVE_SLEW_PER_SEC * VERTICAL_TICK_SECONDS;
             double capped = verticalCapSlewedCollective;
@@ -2125,18 +3734,32 @@ public class FireControlBlockEntity extends BlockEntity {
             verticalCapSlewedCollective = capped;
             verticalCapPressThisTick = rawPress;
             if (rawPress > 0.0 && Math.abs(targetCapped - collective) > 1.0e-6) {
-
+                
                 logVerticalCap(tune, vy, capped, accelLimit, envelope, capUp, capDown);
             }
             return capped;
         } catch (Throwable t) {
-
+            
             verticalCapPressThisTick = 0.0;
             verticalCapEnvelopeVy = Double.NaN;
             verticalCapSlewedCollective = Double.NaN;
             return collective;
         }
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
 
     private double sampleVerticalVelocityMps(
             @Nullable net.minecraft.world.entity.player.Player pilot, boolean isPilot) {
@@ -2150,14 +3773,18 @@ public class FireControlBlockEntity extends BlockEntity {
                 return sub.latestLinearVelocity.y;
             }
         } catch (Throwable t) {
-
+            
         }
         return Double.isFinite(verticalSinkFiltered) ? verticalSinkFiltered : Double.NaN;
     }
 
+    
+
+
+
     private double applyEnvelopeVertical(double shapedCmd, @Nullable Player pilot, boolean isPilot) {
         try {
-
+            
             try {
                 boolean wtOn = HandlingTuning.get().enableWtProfile;
                 int wtSt = wtOn ? 1 : 0;
@@ -2173,7 +3800,7 @@ public class FireControlBlockEntity extends BlockEntity {
             } catch (Throwable ignored) {
             }
             double vy = sampleVerticalVelocityMps(pilot, isPilot);
-
+            
             envVertActive = false;
             envVertVy = vy;
             envVertExcess = 0.0;
@@ -2185,7 +3812,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 envVertCorr = 0.0;
                 return shapedCmd;
             }
-
+            
             double descLimit = com.helicopter.firecontrol.control.EnvelopeLimiter.MAX_DESCENT_MPS;
             try {
                 if (HandlingTuning.get().enableWtProfile) {
@@ -2199,14 +3826,14 @@ public class FireControlBlockEntity extends BlockEntity {
                 descLimit = com.helicopter.firecontrol.control.EnvelopeLimiter.MAX_DESCENT_MPS;
             }
             envVertDescentLimit = descLimit;
-
+            
             long tickNowEnv = level == null ? 0L : level.getGameTime();
             double dtEnv = 0.05;
             double prevVyForEnv = envVertPrevVy;
             if (envVertLastTick != Long.MIN_VALUE && tickNowEnv > envVertLastTick) {
                 dtEnv = (tickNowEnv - envVertLastTick) / 20.0;
                 if (!(dtEnv >= 0.02 && dtEnv <= 0.2)) {
-                    prevVyForEnv = Double.NaN;
+                    prevVyForEnv = Double.NaN;   
                     dtEnv = 0.05;
                 }
             }
@@ -2215,7 +3842,7 @@ public class FireControlBlockEntity extends BlockEntity {
                     com.helicopter.firecontrol.control.EnvelopeLimiter.stepVertical(
                             shapedCmd, vy, envVertCorr, descLimit, prevVyForEnv, dtEnv);
             envVertPrevVy = vy;
-            envVertCorr = vr.corr;
+            envVertCorr = vr.corr;   
             envVertActive = vr.active;
             envVertVy = vr.vy;
             envVertExcess = vr.excess;
@@ -2231,9 +3858,19 @@ public class FireControlBlockEntity extends BlockEntity {
             envVertExcess = 0.0;
             envVertRequestedCorr = 0.0;
             envVertRequestedColl = shapedCmd;
-            return shapedCmd;
+            return shapedCmd;   
         }
     }
+
+    
+
+
+
+
+
+
+
+
 
     private double enforceHardBudgetAfterEnvelope(double envOut, boolean isPilot) {
         double out = envOut;
@@ -2246,6 +3883,7 @@ public class FireControlBlockEntity extends BlockEntity {
             final double maxP = com.helicopter.firecontrol.control.PowerLimitAccess.maxPercent();
             final double hi = (Double.isFinite(maxP) && maxP > 0.0) ? Math.max(0.0, maxP) : 1.0;
 
+            
             if (tune.enableWeightThrustCap) {
                 if (!Double.isFinite(weightCapWeightN) || !Double.isFinite(weightCapFullThrustN)
                         || !Double.isFinite(weightCapTwrMax) || weightCapWeightN <= 1.0e-9
@@ -2258,12 +3896,12 @@ public class FireControlBlockEntity extends BlockEntity {
                         double capped = out * scale;
                         capped = Math.min(hi, Math.max(0.0, capped));
                         if (Double.isFinite(capped)) {
-                            out = Math.min(out, capped);
+                            out = Math.min(out, capped);   
                         }
                     }
                 }
             }
-
+            
             if (tune.enableCollectiveCeiling) {
                 if (!Double.isFinite(twEffectiveLast) || !Double.isFinite(thrustBudgetCeiling)
                         || !Double.isFinite(thrustBudgetScaleTick)) {
@@ -2271,7 +3909,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 } else {
                     double capped = HandlingTuning.thrustBudgetCollective(out, thrustBudgetScaleTick, hi);
                     if (Double.isFinite(capped)) {
-                        out = Math.min(out, Math.max(0.0, capped));
+                        out = Math.min(out, Math.max(0.0, capped));   
                     } else {
                         unverified = true;
                     }
@@ -2285,10 +3923,15 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
     private void resetEnvelopeTiltState() {
         this.envTiltPitchPrev = 0.0;
         this.envTiltRollPrev = 0.0;
     }
+
+    
+
+
 
     private double[] applyEnvelopeTilt(double pitchTilt, double rollTilt, double nx, double nz) {
         try {
@@ -2333,11 +3976,17 @@ public class FireControlBlockEntity extends BlockEntity {
             }
             return new double[]{tl.pitch, tl.roll};
         } catch (Throwable t) {
-
+            
             resetEnvelopeTiltState();
-            return new double[]{pitchTilt, rollTilt};
+            return new double[]{pitchTilt, rollTilt};   
         }
     }
+
+    
+
+
+
+
 
     private void logVerticalCap(HandlingTuning.Snapshot tune, double vy, double capped,
                                 double accelLimit, double envelope,
@@ -2359,34 +4008,88 @@ public class FireControlBlockEntity extends BlockEntity {
                 Math.round(capped * 100.0));
     }
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     private static final int WEIGHT_CAP_SAMPLE_INTERVAL_TICKS = 10;
 
+    
     private static final double WEIGHT_CAP_GRAVITY_FALLBACK = 11.0;
 
+    
     private static final int WEIGHT_CAP_STALE_LIMIT_TICKS = 100;
 
+    
     private static final double WEIGHT_CAP_MIN_P_ACTUAL = 0.02;
 
+    
     private static final long WEIGHT_CAP_WARN_INTERVAL_MS = 10000L;
 
+    
     private long weightCapNextSampleTick = Long.MIN_VALUE;
 
+    
     private int weightCapStaleTicks = 0;
 
+    
     private double weightCapMassKg = Double.NaN;
 
+    
     private double weightCapWeightN = Double.NaN;
 
+    
     private double weightCapFullThrustN = Double.NaN;
 
+    
     private boolean weightCapLocked = false;
     private double weightCapLockCandidate = Double.NaN;
     private int weightCapLockStable = 0;
+
+    
+
+
+
+
+
+
+
 
     private final double[] thrustMidBuf = new double[3];
     private int thrustMidCount = 0;
     private int thrustMidNext = 0;
 
+    
     private void midFilterPush(double value) {
         if (!Double.isFinite(value) || value <= 0.0) {
             return;
@@ -2398,6 +4101,7 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
     private double midFilterMedian() {
         if (thrustMidCount == 0) {
             return Double.NaN;
@@ -2411,28 +4115,43 @@ public class FireControlBlockEntity extends BlockEntity {
         double a = thrustMidBuf[0];
         double b = thrustMidBuf[1];
         double c = thrustMidBuf[2];
-
+        
         return a + b + c - Math.min(a, Math.min(b, c)) - Math.max(a, Math.max(b, c));
     }
 
+    
     private double weightCapTwrMax = Double.NaN;
 
+    
     private String weightCapSource = "回退";
 
+    
     private double weightCapScaleThisTick = 1.0;
 
+    
     private double weightCapThrustBeforeN = Double.NaN;
 
+    
     private long lastWeightCapLogMs = 0L;
 
+    
     private long lastWeightCapWarnMs = 0L;
+
+    
+
+
+
+
+
+
+
 
     private void refreshWeightCapMeasurement(boolean active) {
         if (level == null) {
             return;
         }
         if (!active) {
-            weightCapStaleTicks = 0;
+            weightCapStaleTicks = 0;      
             return;
         }
         long now = level.getGameTime();
@@ -2443,17 +4162,22 @@ public class FireControlBlockEntity extends BlockEntity {
         try {
             ServerSubLevel sl = lastSubLevel;
 
+            
             double mass = currentMassKg(sl);
-            double g = gravityMagnitude(null);
+            double g = gravityMagnitude(null);      
             if (!Double.isFinite(g) || g <= 1.0e-6) {
                 g = WEIGHT_CAP_GRAVITY_FALLBACK;
             }
             double weight = (Double.isFinite(mass) && mass > 1.0e-6) ? mass * g : Double.NaN;
 
+            
             double total = totalScaledThrustN();
             double pActual = liftAuthorityOrNaN();
             double fullThrust = Double.NaN;
-
+            
+            
+            
+            
             if (Double.isFinite(total) && total > 1.0e-6
                     && Double.isFinite(pActual) && pActual >= 0.5) {
                 fullThrust = total / pActual;
@@ -2462,6 +4186,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 }
             }
 
+            
             HandlingTuning.Snapshot tune = HandlingTuning.get();
             java.util.UUID subId = null;
             try {
@@ -2469,19 +4194,39 @@ public class FireControlBlockEntity extends BlockEntity {
                     subId = sl.getUniqueId();
                 }
             } catch (Throwable ignored) {
-
+                
             }
             double twrMax = HandlingTuning.effectiveThrustToWeightMax(subId, tune.thrustToWeightMax);
             boolean perAircraft = HandlingTuning.hasAircraftThrustToWeightMax(subId);
 
+            
+            
+            
+            
             boolean sampleFinite = Double.isFinite(weight) && Double.isFinite(fullThrust)
                     && weight > 0.0 && fullThrust > 0.0;
             if (sampleFinite) {
                 weightCapMassKg = mass;
                 weightCapWeightN = weight;
-
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
                 boolean accept = true;
-
+                
                 if (Double.isFinite(weight) && weight > 1.0e-6) {
                     double twrSample = fullThrust / weight;
                     if (!(twrSample >= 1.2 && twrSample <= 20.0)) {
@@ -2495,7 +4240,11 @@ public class FireControlBlockEntity extends BlockEntity {
                         accept = false;
                     }
                 }
-
+                
+                
+                
+                
+                
                 if (accept && Double.isFinite(pActual) && pActual >= 0.9) {
                     if (!weightCapLocked) {
                         if (Double.isFinite(weightCapLockCandidate)
@@ -2513,25 +4262,25 @@ public class FireControlBlockEntity extends BlockEntity {
                     }
                 }
                 if (!weightCapLocked && accept) {
-
+                    
                     midFilterPush(fullThrust);
                     weightCapFullThrustN = midFilterMedian();
                 }
                 weightCapTwrMax = twrMax;
                 weightCapStaleTicks = 0;
                 weightCapSource = perAircraft ? "per-aircraft" : "实测";
-
+                
                 deriveTwHandling(tune, twrMax);
             } else {
                 weightCapStaleTicks += WEIGHT_CAP_SAMPLE_INTERVAL_TICKS;
                 if (weightCapStaleTicks >= WEIGHT_CAP_STALE_LIMIT_TICKS) {
-
+                    
                     weightCapMassKg = Double.NaN;
                     weightCapWeightN = Double.NaN;
                     weightCapFullThrustN = Double.NaN;
                     weightCapTwrMax = Double.NaN;
                     weightCapSource = "回退";
-
+                    
                     twDerivedAccelLimitMps2 = Double.NaN;
                     twDerivedCapUpMps = Double.NaN;
                     twDerivedCapDownMps = Double.NaN;
@@ -2549,6 +4298,16 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
     private double applyWeightThrustCap(double collective) {
         weightCapScaleThisTick = 1.0;
         weightCapThrustBeforeN = Double.NaN;
@@ -2560,12 +4319,12 @@ public class FireControlBlockEntity extends BlockEntity {
             refreshWeightCapMeasurement(active);
             final HandlingTuning.Snapshot tune = HandlingTuning.get();
             if (!tune.enableWeightThrustCap) {
-                return collective;
+                return collective;          
             }
             if (!Double.isFinite(weightCapWeightN) || !Double.isFinite(weightCapFullThrustN)
                     || !Double.isFinite(weightCapTwrMax)) {
                 if (active) {
-                    warnWeightCapFallback();
+                    warnWeightCapFallback();    
                 }
                 return collective;
             }
@@ -2575,7 +4334,7 @@ public class FireControlBlockEntity extends BlockEntity {
             weightCapScaleThisTick = scale;
             weightCapThrustBeforeN = weightCapFullThrustN * collective;
             if (scale >= 1.0) {
-                return collective;
+                return collective;          
             }
             double out = collective * scale;
             double maxP = com.helicopter.firecontrol.control.PowerLimitAccess.maxPercent();
@@ -2585,16 +4344,53 @@ public class FireControlBlockEntity extends BlockEntity {
                 weightCapScaleThisTick = 1.0;
                 return collective;
             }
-
+            
             verticalShapedCollective = out;
             logWeightCap(collective, out);
             return out;
         } catch (Throwable t) {
-
+            
             weightCapScaleThisTick = 1.0;
             return collective;
         }
     }
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
 
     private void updateAttitudePriority(boolean isPilot) {
         attitudePriorityErrDeg = Double.NaN;
@@ -2608,7 +4404,8 @@ public class FireControlBlockEntity extends BlockEntity {
             final double err = com.helicopter.firecontrol.control.TiltLead.angleDeg(
                     currentBodyUpVector(), lastDesiredAttitudeUp);
             attitudePriorityErrDeg = err;
-
+            
+            
             boolean bigTilt = err >= 60.0;
             attitudePriorityActiveTick = !bigTilt && HandlingTuning.attitudePriorityActive(
                     attitudePriorityActiveTick, err, true,
@@ -2616,12 +4413,32 @@ public class FireControlBlockEntity extends BlockEntity {
             attitudePriorityScaleTick = HandlingTuning.attitudePriorityScale(
                     attitudePriorityActiveTick, true, tune.attitudePriorityScale);
         } catch (Throwable t) {
-
+            
             attitudePriorityErrDeg = Double.NaN;
             attitudePriorityActiveTick = false;
             attitudePriorityScaleTick = 1.0;
         }
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private double applyThrustBudgetCeiling(double collective, boolean isPilot) {
         thrustBudgetAmax = Double.NaN;
@@ -2636,9 +4453,9 @@ public class FireControlBlockEntity extends BlockEntity {
         try {
             final HandlingTuning.Snapshot tune = HandlingTuning.get();
             if (!tune.enableCollectiveCeiling) {
-                return collective;
+                return collective;              
             }
-
+            
             if (!Double.isFinite(twEffectiveLast)) {
                 return collective;
             }
@@ -2646,7 +4463,7 @@ public class FireControlBlockEntity extends BlockEntity {
             if (!Double.isFinite(g) || g <= 1.0e-6) {
                 g = WEIGHT_CAP_GRAVITY_FALLBACK;
             }
-            final double hover = holdCollective01();
+            final double hover = holdCollective01();          
             final double aMax = HandlingTuning.thrustBudgetMaxAccel(twEffectiveLast, g);
             final double ceiling = HandlingTuning.collectiveCeiling(hover, aMax, g);
             final double scale = HandlingTuning.thrustBudgetScale(
@@ -2666,7 +4483,7 @@ public class FireControlBlockEntity extends BlockEntity {
             thrustBudgetFinalCollective = out;
             thrustBudgetGiveWay = (tune.enableAttitudePriority && attitudePriorityActiveTick)
                     ? "是" : "否";
-
+            
             if (out < collective - 1.0e-9) {
                 verticalShapedCollective = out;
             }
@@ -2675,12 +4492,17 @@ public class FireControlBlockEntity extends BlockEntity {
             }
             return out;
         } catch (Throwable t) {
-
+            
             thrustBudgetScaleTick = 1.0;
             thrustBudgetFinalCollective = collective;
             return collective;
         }
     }
+
+    
+
+
+
 
     private void logThrustBudget(double before, double after) {
         long now = System.currentTimeMillis();
@@ -2701,6 +4523,24 @@ public class FireControlBlockEntity extends BlockEntity {
                 Math.round(after * 100.0),
                 fmtTwr(thrustBudgetScaleTick, "%.3f"));
     }
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
+
+
+
+
+
 
     private void deriveTwHandling(HandlingTuning.Snapshot tune, double twrMax) {
         if (!Double.isFinite(weightCapWeightN) || !Double.isFinite(weightCapFullThrustN)
@@ -2726,6 +4566,24 @@ public class FireControlBlockEntity extends BlockEntity {
             twDerivedCapDownMps = capDown;
             twAgilityLast = agility;
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             double aimYawRate = tune.headAimYawRateMaxDegPerSec;
             double aimPitchRate = tune.headAimPitchRateMaxDegPerSec;
             if (tune.enableWtProfile) {
@@ -2744,9 +4602,13 @@ public class FireControlBlockEntity extends BlockEntity {
 
             logTwDerived(gUsed);
         } catch (Throwable t) {
-
+            
         }
     }
+
+    
+
+
 
     private void logTwDerived(double gravityUsed) {
         long now = System.currentTimeMillis();
@@ -2769,6 +4631,11 @@ public class FireControlBlockEntity extends BlockEntity {
                 String.format(java.util.Locale.ROOT, "%.1f",
                         HandlingTuning.get().twClimbRefHeightM));
     }
+
+    
+
+
+
 
     private void logWeightCap(double before, double after) {
         long now = System.currentTimeMillis();
@@ -2793,6 +4660,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 Math.round(after * 100.0));
     }
 
+    
     private void warnWeightCapFallback() {
         long now = System.currentTimeMillis();
         if (now - lastWeightCapWarnMs < WEIGHT_CAP_WARN_INTERVAL_MS) {
@@ -2809,21 +4677,55 @@ public class FireControlBlockEntity extends BlockEntity {
                 worldPosition);
     }
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
+
+
     private double shapeVerticalOutput(double rawTarget,
                                        @Nullable net.minecraft.world.entity.player.Player pilot,
                                        boolean isPilot) {
         final double dt = VERTICAL_TICK_SECONDS;
-
+        
         final HandlingTuning.Snapshot tune = HandlingTuning.get();
         double target = Double.isFinite(rawTarget) ? rawTarget : 0.0;
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         double sinkPre = Double.NaN;
         if (isPilot && pilot != null && level != null && !level.isClientSide) {
             sinkPre = sampleSinkRate(pilot, dt);
         }
         if (ENABLE_VERTICAL_SPEED_LOOP) {
             if (isPilot && pilot != null) {
-
+                
+                
+                
+                
                 double holdRaw = holdCollective01();
                 if (Double.isFinite(holdRaw)) {
                     if (!Double.isFinite(verticalHoldFiltered)) {
@@ -2838,21 +4740,32 @@ public class FireControlBlockEntity extends BlockEntity {
                         verticalSpeedLoop.step(
                                 target,
                                 holdForSpeedLoop,
-                                sinkPre,
+                                sinkPre,                    
                                 dt,
                                 verticalSpeedLoopParams(),
                                 com.helicopter.firecontrol.control.PowerLimitAccess.maxPercent());
                 if (vzLoop.engaged) {
-                    target = vzLoop.collective;
+                    target = vzLoop.collective;         
                 }
                 logVerticalSpeedLoop(vzLoop);
             } else {
-
+                
                 verticalSpeedLoop.reset();
                 verticalHoldFiltered = Double.NaN;
             }
         }
 
+
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         if (!tune.enableVerticalGovernor) {
             verticalShapedCollective = target;
             verticalAssistModeThisTick = "关(档位)";
@@ -2861,7 +4774,10 @@ public class FireControlBlockEntity extends BlockEntity {
             verticalTargetThisTick = target;
             verticalSinkLimitThisTick = Double.NaN;
             verticalTouchdownTicks = 0;
-
+            
+            
+            
+            
             if (!ENABLE_VERTICAL_SPEED_LOOP) {
                 verticalLastPilotY = Double.NaN;
                 verticalLastPilotTick = Long.MIN_VALUE;
@@ -2870,6 +4786,7 @@ public class FireControlBlockEntity extends BlockEntity {
             return target;
         }
 
+        
         double height = Double.NaN;
         double sink = Double.NaN;
         double tiltDeg = Double.NaN;
@@ -2880,13 +4797,16 @@ public class FireControlBlockEntity extends BlockEntity {
             tiltDeg = up == null ? Double.NaN
                     : com.helicopter.firecontrol.control.TiltLead.tiltFromUpDeg(up);
         } else {
-
+            
+            
             verticalLastPilotY = Double.NaN;
             verticalLastPilotTick = Long.MIN_VALUE;
             verticalSinkFiltered = Double.NaN;
             verticalTouchdownTicks = 0;
         }
 
+        
+        
         String assist = "无";
         double shapedTarget = target;
         double sinkLimitUsed = Double.NaN;
@@ -2895,7 +4815,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 && height > tune.minHeight && height < tune.landingRangeM) {
             double hover = holdCollective01();
             if (!Double.isFinite(hover)) {
-
+                
                 assist = "无(缺维持总距)";
             } else if (!Double.isFinite(tiltDeg)) {
                 assist = "无(姿态不可读)";
@@ -2905,6 +4825,7 @@ public class FireControlBlockEntity extends BlockEntity {
                                 tune.landingRangeM, tune.sinkMax);
                 sinkLimitUsed = limit;
 
+                
                 if (com.helicopter.firecontrol.control.VerticalGovernor.touchdownCandidate(
                         height, sink, tiltDeg, LANDING_TOUCHDOWN_HEIGHT,
                         LANDING_TOUCHDOWN_SINK, LANDING_TOUCHDOWN_TILT_DEG)) {
@@ -2914,10 +4835,11 @@ public class FireControlBlockEntity extends BlockEntity {
                 }
                 if (verticalTouchdownTicks >= LANDING_TOUCHDOWN_CONFIRM_TICKS
                         && hover > shapedTarget) {
-                    shapedTarget = hover;
+                    shapedTarget = hover;       
                     assist = "冻结下降";
                 }
 
+                
                 if (Double.isFinite(limit)
                         && com.helicopter.firecontrol.control.VerticalGovernor.sinkClampActive(
                                 height, sink, tune.minHeight, tune.landingRangeM, limit)) {
@@ -2932,6 +4854,7 @@ public class FireControlBlockEntity extends BlockEntity {
                     }
                 }
 
+                
                 if (LANDING_IGE_ENABLE) {
                     double ratio = com.helicopter.firecontrol.control.VerticalGovernor
                             .igeThrustRatio(height, tune.groundEffectRadius,
@@ -2951,6 +4874,9 @@ public class FireControlBlockEntity extends BlockEntity {
             verticalTouchdownTicks = 0;
         }
 
+        
+        
+        
         double current = Double.isFinite(verticalShapedCollective)
                 ? verticalShapedCollective : shapedTarget;
         double shaped;
@@ -2966,6 +4892,7 @@ public class FireControlBlockEntity extends BlockEntity {
         }
         verticalShapedCollective = shaped;
 
+        
         verticalAssistModeThisTick = assist;
         verticalHeightThisTick = height;
         verticalSinkThisTick = sink;
@@ -2975,6 +4902,11 @@ public class FireControlBlockEntity extends BlockEntity {
         return shaped;
     }
 
+    
+
+
+
+    
     private boolean hasBoundGyroscope() {
         for (BindTarget b : bindings) {
             if (BindTarget.isStabilizerKind(b.kind())) {
@@ -3003,6 +4935,18 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
     private double sampleHeightAboveGround(@Nullable net.minecraft.world.entity.player.Player pilot) {
         if (pilot == null || level == null) {
             return Double.NaN;
@@ -3019,6 +4963,23 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     private double sampleSinkRate(@Nullable net.minecraft.world.entity.player.Player pilot,
                                   double dtSec) {
         if (pilot == null || level == null) {
@@ -3033,7 +4994,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 double dtTicks = tick - verticalLastPilotTick;
                 dtReal = dtTicks * dtSec;
                 double dy = y - verticalLastPilotY;
-
+                
                 if (dtReal > 1.0e-6 && Math.abs(dy) <= 4.0 * dtTicks) {
                     inst = dy / dtReal;
                 }
@@ -3041,7 +5002,7 @@ public class FireControlBlockEntity extends BlockEntity {
             verticalLastPilotY = y;
             verticalLastPilotTick = tick;
             if (!Double.isFinite(inst) || !Double.isFinite(dtReal)) {
-                verticalSinkFiltered = Double.NaN;
+                verticalSinkFiltered = Double.NaN;   
                 return Double.NaN;
             }
             verticalSinkFiltered = com.helicopter.firecontrol.control.VerticalGovernor.lowPass(
@@ -3052,6 +5013,13 @@ public class FireControlBlockEntity extends BlockEntity {
             return Double.NaN;
         }
     }
+
+    
+
+
+
+
+
 
     private double gravityMagnitude(@Nullable net.minecraft.world.entity.player.Player pilot) {
         if (level == null) {
@@ -3075,12 +5043,35 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     private double holdCollective01() {
         double fresh = computeHoldCollective01();
         long now = System.currentTimeMillis();
-
+        
+        
+        
+        
+        
         if (Double.isFinite(fresh) && fresh > 0.0) {
-
+            
             double stable = Double.NaN;
             if (Double.isFinite(weightCapWeightN) && weightCapWeightN > 1.0e-6
                     && Double.isFinite(weightCapFullThrustN) && weightCapFullThrustN > 1.0e-6) {
@@ -3111,6 +5102,9 @@ public class FireControlBlockEntity extends BlockEntity {
         return Double.NaN;
     }
 
+    
+
+
     private double computeHoldCollective01() {
         if (level == null) {
             return Double.NaN;
@@ -3120,7 +5114,7 @@ public class FireControlBlockEntity extends BlockEntity {
             if (thrusters.isEmpty()) {
                 return Double.NaN;
             }
-            double need = lastRequiredLift;
+            double need = lastRequiredLift;   
             if (!(need > 1.0e-9)) {
                 return Double.NaN;
             }
@@ -3135,7 +5129,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 readable++;
             }
             if (readable != thrusters.size() || !(totalThrust > 1.0e-6)) {
-                return Double.NaN;
+                return Double.NaN;   
             }
             double pActual = liftAuthorityOrNaN();
             if (!Double.isFinite(pActual) || pActual <= 1.0e-6) {
@@ -3152,6 +5146,12 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+
+
+
+
+
     private double shapedCollective01() {
         if (Double.isFinite(verticalShapedCollective)) {
             return verticalShapedCollective;
@@ -3159,10 +5159,31 @@ public class FireControlBlockEntity extends BlockEntity {
         return com.helicopter.firecontrol.control.RotorThrottle.getOrInitial(controllerId);
     }
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
+
+
+
+    
     private boolean autoMeasureMine;
 
     private void sampleHandlingMeasure(boolean isPilot) {
-
+        
+        
+        
+        
         if (com.helicopter.firecontrol.config.HandlingTuning.get().autoMeasure) {
             if (isPilot && !autoMeasureMine
                     && !com.helicopter.firecontrol.runtime.HandlingLogger.isRunning()) {
@@ -3185,7 +5206,7 @@ public class FireControlBlockEntity extends BlockEntity {
             return;
         }
         final long tick = level.getGameTime();
-        final String mode = flightController.getMode().name();
+        final String mode = flightController.getMode().name();   
         final double ws = flightController.getForwardInput();
         final double ad = flightController.getLateralInput();
         final double qe = flightController.getYawInput();
@@ -3201,7 +5222,7 @@ public class FireControlBlockEntity extends BlockEntity {
             if (sub != null) {
                 org.joml.Vector3d lin = sub.latestLinearVelocity;
                 if (lin != null && Double.isFinite(lin.y)) {
-                    vyMps = lin.y;
+                    vyMps = lin.y;   
                 }
                 double[] up = currentBodyUpVector();
                 double[] quat = currentOrientationQuat();
@@ -3216,7 +5237,7 @@ public class FireControlBlockEntity extends BlockEntity {
                             .bankFromVectors(fwd.x, fwd.y, fwd.z, up[0], up[1], up[2]);
                     org.joml.Vector3d ang = sub.latestAngularVelocity;
                     if (ang != null) {
-
+                        
                         double p = ang.dot(fwd);
                         double qq = ang.dot(right);
                         double r = ang.dot(new org.joml.Vector3d(up[0], up[1], up[2]));
@@ -3227,7 +5248,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 }
             }
         } catch (Throwable t) {
-
+            
         }
 
         double collectivePct = Double.NaN;
@@ -3237,7 +5258,7 @@ public class FireControlBlockEntity extends BlockEntity {
                     .get(controllerId) * 100.0;
             shapedPct = shapedCollective01() * 100.0;
         } catch (Throwable t) {
-
+            
         }
 
         String note = isPilot
@@ -3248,6 +5269,16 @@ public class FireControlBlockEntity extends BlockEntity {
                 pitchDeg, rollDeg, yawRateDegS, pitchRateDegS, rollRateDegS,
                 vyMps, collectivePct, shapedPct, note);
     }
+
+    
+
+
+
+
+
+
+
+
 
     private void logVertical(double target, double shaped, double height, double sink,
                              double sinkLimit, String assist) {
@@ -3285,6 +5316,12 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+
+
+
+
+
     private void logVerticalSpeedLoop(
             com.helicopter.firecontrol.control.VerticalSpeedLoop.Result r) {
         long now = System.currentTimeMillis();
@@ -3293,7 +5330,7 @@ public class FireControlBlockEntity extends BlockEntity {
         }
         lastVerticalSpeedLoopLogMs = now;
         if (!r.engaged) {
-
+            
             HelicopterFireControl.LOGGER.info(
                     "[垂直速度环] 未介入（{}）杆位={}% 维持={}% 实际={}m/s",
                     r.reason,
@@ -3316,6 +5353,12 @@ public class FireControlBlockEntity extends BlockEntity {
                 Math.round(r.collective * 100.0));
     }
 
+    
+
+
+
+
+
     private static boolean isRotorKind(BindTarget.Kind kind) {
         return switch (kind) {
             case PROPELLER_UP, PROPELLER_TILTED, GYROSCOPE -> true;
@@ -3323,22 +5366,31 @@ public class FireControlBlockEntity extends BlockEntity {
         };
     }
 
+    
     private String lastLoggedAttitude = "";
 
-    private double[] diagNose = null;
-    private double[] diagNoseRawPlot = null;
-    private String diagNoseSubText = null;
-    private String diagNoseSubUuid = null;
+    
+    
+    private double[] diagNose = null;           
+    private double[] diagNoseRawPlot = null;    
+    private String diagNoseSubText = null;      
+    private String diagNoseSubUuid = null;      
     private boolean diagNoseSubNull = true;
-    private String diagCurSubUuid = null;
+    private String diagCurSubUuid = null;       
     private boolean diagCurSubNull = true;
-
+    
+    
     private double[] diagTargetNose = null;
     private double[] diagTargetRawPlot = null;
     private String diagTargetNoseSubUuid = null;
     private String diagTargetNoseSubText = null;
     private boolean diagTargetNoseSubNull = true;
     private long lastAttitudeDiagLogMs = 0L;
+
+    
+
+
+
 
     private void logAttitudeDiagnostic(double[] errs, double[] cur, double[] tgt) {
         try {
@@ -3353,7 +5405,7 @@ public class FireControlBlockEntity extends BlockEntity {
             double[] rawPlot = diagTargetRawPlot;
             boolean valid = nose != null && rawPlot != null;
             if (!valid) {
-                return;
+                return;   
             }
             double nl = Math.sqrt(nose[0]*nose[0] + nose[2]*nose[2]);
             double cl = Math.sqrt(cur[0]*cur[0] + cur[2]*cur[2]);
@@ -3370,7 +5422,7 @@ public class FireControlBlockEntity extends BlockEntity {
             if (nl3 > 1.0e-9 && cl3 > 1.0e-9) {
                 dot3D = (nose[0]*cur[0] + nose[1]*cur[1] + nose[2]*cur[2]) / (nl3 * cl3);
             }
-
+            
             String subSame;
             if (diagCurSubNull || diagTargetNoseSubNull) {
                 subSame = "unknown";
@@ -3389,7 +5441,7 @@ public class FireControlBlockEntity extends BlockEntity {
                     diagCurSubUuid == null ? "null" : diagCurSubUuid,
                     diagTargetNoseSubNull, diagCurSubNull);
         } catch (RuntimeException e) {
-
+            
             HelicopterFireControl.LOGGER.warn("[姿态诊断] 日志构造失败: {}", e.toString());
         }
     }
@@ -3413,6 +5465,7 @@ public class FireControlBlockEntity extends BlockEntity {
         return d;
     }
 
+    
     private void resetAttitudeDiagSnapshot() {
         diagNose = null;
         diagNoseRawPlot = null;
@@ -3428,50 +5481,205 @@ public class FireControlBlockEntity extends BlockEntity {
         diagTargetNoseSubNull = true;
     }
 
+    
+
+    
     private double lastProbePitch = Double.NaN;
 
+    
     private long lastPitchSignLog = 0L;
+
+    
+
+
+
+
+
+
 
     private double aimYawCommand = 0.0;
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     public static final boolean ENABLE_WT_HEAD_AIM = true;
 
-    public static final boolean ENABLE_HEAD_AIM_BANK = true;
+    
 
+
+
+
+
+
+
+    public static final boolean ENABLE_HEAD_AIM_BANK = false;
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     public static final boolean ENABLE_HEAD_AIM_HIGH_TILT = true;
 
+    
+    
+    
+    
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
+
+
+
+
+
+    
     public static final double ROLL_MAX_TILT_DEG = 50.0;
 
+    
+    
     public static final double WT_AIM_PITCH_LIM_DEG = 30.0;
+    
+
+
+
 
     public static final double WT_AIM_PITCH_DOWN_LIM_DEG = 40.0;
     public static final double WT_AIM_PITCH_UP_LIM_DEG = 30.0;
 
+    
     private static final double TAKEOFF_GATE_HEIGHT_M = 2.0;
     private static final double TAKEOFF_GATE_SPEED_MPS = 2.0;
 
+    
+
     public static final boolean GYRO_AUTONOMOUS_BALANCE = true;
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     public static final boolean MANUAL_INPUT_PRIORITY = true;
+
+    
+    
+
+    
+
+
+
+
 
     public static final boolean ENABLE_HEAD_AIM_VERTICAL_HOLD = true;
 
+    
+    
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     public static final boolean LOG_TWR_LIMIT = true;
 
+    
     private long lastTwrLimitLogMillis = 0L;
 
+    
     private static final double TWR_GRAVITY = 9.81;
 
+    
     private double headAimYawErrDeg = 0.0;
 
+    
     private double headAimSwitchErrOffsetDeg = 0.0;
     private boolean headAimModeWasOn = false;
 
+    
+
+
+
+
     private boolean headAimAwaitAligned = false;
     private int headAimAwaitTicks = 0;
-
+    
     private static final int HEAD_AIM_ALIGN_TIMEOUT_TICKS = 40;
 
+    
     private static double wrapDeg180(double deg) {
         if (!Double.isFinite(deg)) {
             return deg;
@@ -3482,40 +5690,121 @@ public class FireControlBlockEntity extends BlockEntity {
         return d;
     }
 
+    
     private double smoothedHeadAimYawErrDeg = 0.0;
 
+    
     private double lastHeadAimYawCmd = 0.0;
-
+    
     private long autoYawSuppressUntilMs = 0L;
+
+    
+
+    
+
+
+
+
+
 
     private final com.helicopter.firecontrol.control.HeadAimDirector.YawChannel
             headAimYawChannel = new com.helicopter.firecontrol.control.HeadAimDirector.YawChannel();
 
+    
+
+
+
+
+
+
+
     private final com.helicopter.firecontrol.control.HeadAimDirector.PitchChannel
             headAimPitchChannel = new com.helicopter.firecontrol.control.HeadAimDirector.PitchChannel();
 
+    
     private long lastHeadAimRateLogMs = 0L;
 
+    
     private boolean headAimVerticalFrozen = false;
+
+    
+
+
+
+
+
 
     private boolean headAimBankFrozen = false;
 
+    
+
+
+
+
+
+
     private double headAimBankDeg = Double.NaN;
 
+    
     private long lastHeadAimBankLogMs = 0L;
+
+    
+
+
+
 
     private double headAimLookNormY = 0.0;
 
+    
     private double lastManualYawInput = 0.0;
 
+    
     private double lastYawInputTotal = 0.0;
+
+    
+
+
+
+
+
 
     private Object attitudeOwner = null;
 
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     private double liftAuthority() {
         double best = liftAuthorityOrNaN();
-        return Double.isNaN(best) ? 1.0 : best;
+        return Double.isNaN(best) ? 1.0 : best;   
     }
+
+    
+
+
+
+
+
+
 
     private double liftAuthorityOrNaN() {
         if (level == null) {
@@ -3531,10 +5820,10 @@ public class FireControlBlockEntity extends BlockEntity {
             try {
                 be = level.getBlockEntity(b.pos());
             } catch (Throwable t) {
-                continue;
+                continue;   
             }
             if (!HfcRotors.isOurRotor(be)) {
-                continue;
+                continue;   
             }
             double authority = Double.NaN;
             if (be instanceof com.simibubi.create.content.kinetics.base.KineticBlockEntity kinetic) {
@@ -3555,8 +5844,21 @@ public class FireControlBlockEntity extends BlockEntity {
                 best = Double.isNaN(best) ? authority : Math.max(best, authority);
             }
         }
-        return best;
+        return best;   
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
 
     private double updateAttitudeLiftGate() {
         double authority = liftAuthority();
@@ -3567,13 +5869,13 @@ public class FireControlBlockEntity extends BlockEntity {
                 "升力=%.0f%% 缩放=%.2f 抑制=%s", pct, scale, suppressed ? "是" : "否");
 
         long now = System.currentTimeMillis();
-
+        
         if (!desc.equals(lastLiftGateLog) && now - lastLiftGateLogMs >= 1000L) {
             lastLiftGateLogMs = now;
             lastLiftGateLog = desc;
             HelicopterFireControl.LOGGER.info("[姿态] {}", desc);
             if (suppressed) {
-
+                
                 HelicopterFireControl.LOGGER.info(
                         "[姿态] 抑制：升力={}%（地面/未起转）",
                         String.format(java.util.Locale.ROOT, "%.0f", pct));
@@ -3581,6 +5883,14 @@ public class FireControlBlockEntity extends BlockEntity {
         }
         return scale;
     }
+
+    
+
+
+
+
+
+
 
     @Nullable
     private double[] clientLookPlotToWorld(double[] look) {
@@ -3600,6 +5910,7 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
     @Nullable
     private double[] serverLookVector() {
         try {
@@ -3618,46 +5929,64 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
     private static String f1(double v) {
         return Double.isFinite(v)
                 ? String.format(java.util.Locale.ROOT, "%.1f", v) : "--";
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
     private void tickAttitudeTarget(boolean isPilot) {
         resetAttitudeDiagSnapshot();
-
+        
+        
         lastDesiredAttitudeUp = null;
-
+        
         final HandlingTuning.Snapshot tune = HandlingTuning.get();
-
+        
+        
         Object owner = lastSubLevel != null ? (Object) lastSubLevel : attitudeOwner;
         if (lastSubLevel != null) {
             attitudeOwner = lastSubLevel;
         }
         try {
             if (!isPilot) {
-
+                
+                
+                
                 com.helicopter.firecontrol.control.AttitudeTarget.clearCurrentUp(owner);
                 attitudeTargetCleared = true;
-
+                
                 pitchAxis.reset();
                 rollAxis.reset();
-
+                
                 aimYawCommand = 0.0;
-
+                
                 lastHeadAimYawCmd = 0.0;
                 headAimYawErrDeg = 0.0;
                 autoYawSuppressUntilMs = 0L;
-
+                
                 this.headAimYawChannel.reset();
-
+                
                 this.headAimPitchChannel.reset();
                 this.keyAimPitchDeg = 0.0;
                 this.keyAimRollDeg = 0.0;
                 this.coordinatedTurnAssistDeg = 0.0;
                 this.headAimVerticalFrozen = false;
                 this.attitudeLiftScale = 1.0;
-
+                
                 this.envVertCorr = 0.0;
                 this.envVertPrevVy = Double.NaN;
                 this.envVertLastTick = Long.MIN_VALUE;
@@ -3668,44 +5997,81 @@ public class FireControlBlockEntity extends BlockEntity {
                 return;
             }
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             this.attitudeLiftScale = updateAttitudeLiftGate();
             if (this.attitudeLiftScale <= 0.0) {
-
+                
+                
+                
                 com.helicopter.firecontrol.control.AttitudeTarget.setCurrentUp(
                         owner, new double[]{0.0, 1.0, 0.0});
                 attitudeTargetCleared = false;
-                lastDesiredAttitudeUp = new double[]{0.0, 1.0, 0.0};
+                lastDesiredAttitudeUp = new double[]{0.0, 1.0, 0.0};   
                 aimYawCommand = 0.0;
-
+                
                 this.headAimYawChannel.reset();
-
+                
                 this.headAimPitchChannel.reset();
                 this.keyAimPitchDeg = 0.0;
                 this.keyAimRollDeg = 0.0;
                 this.coordinatedTurnAssistDeg = 0.0;
                 this.headAimVerticalFrozen = false;
-
+                
                 this.smoothedPitchTiltDeg = 0.0;
                 this.smoothedRollTiltDeg = 0.0;
-
+                
                 resetEnvelopeTiltState();
                 pitchAxis.reset();
                 rollAxis.reset();
                 return;
             }
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+
+            
             double[] current = currentForwardVector();
             diagCurSubUuid = lastSubLevel == null ? null : String.valueOf(lastSubLevel.getUniqueId());
             diagCurSubNull = lastSubLevel == null;
             if (current == null) {
-
+                
                 com.helicopter.firecontrol.control.AttitudeTarget.clearCurrentUp(owner);
                 attitudeTargetCleared = true;
-
+                
+                
                 aimYawCommand = 0.0;
-
+                
                 this.headAimYawChannel.reset();
-
+                
                 this.headAimPitchChannel.reset();
                 this.keyAimPitchDeg = 0.0;
                 this.keyAimRollDeg = 0.0;
@@ -3713,21 +6079,27 @@ public class FireControlBlockEntity extends BlockEntity {
                 this.headAimVerticalFrozen = false;
                 this.smoothedPitchTiltDeg = 0.0;
                 this.smoothedRollTiltDeg = 0.0;
-                resetEnvelopeTiltState();
+                resetEnvelopeTiltState();   
                 return;
             }
 
+            
             double[] target = desiredForwardVector();
             if (target == null) {
-
+                
+                
+                
                 com.helicopter.firecontrol.control.AttitudeTarget.clearCurrentUp(owner);
                 lastDesiredAttitudeUp = null;
                 attitudeTargetCleared = true;
-
+                
                 aimYawCommand = 0.0;
-
+                
                 this.headAimYawChannel.reset();
-
+                
+                
+                
+                
                 this.headAimPitchChannel.reset();
                 this.keyAimPitchDeg = 0.0;
                 this.keyAimRollDeg = 0.0;
@@ -3735,32 +6107,64 @@ public class FireControlBlockEntity extends BlockEntity {
                 this.headAimVerticalFrozen = false;
                 this.smoothedPitchTiltDeg = 0.0;
                 this.smoothedRollTiltDeg = 0.0;
-                resetEnvelopeTiltState();
+                resetEnvelopeTiltState();   
                 return;
             }
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             double[] errs = com.helicopter.firecontrol.control.AttitudeLoop
                     .errorsBetween(current[0], current[1], current[2],
                             target[0], target[1], target[2]);
             if (errs == null) {
-
+                
                 com.helicopter.firecontrol.control.AttitudeTarget.clearCurrentUp(owner);
                 attitudeTargetCleared = true;
-
+                
+                
                 aimYawCommand = 0.0;
                 this.headAimPitchChannel.reset();
-
+                
                 this.headAimYawChannel.reset();
                 this.headAimVerticalFrozen = false;
                 this.smoothedPitchTiltDeg = 0.0;
                 this.smoothedRollTiltDeg = 0.0;
-                resetEnvelopeTiltState();
+                resetEnvelopeTiltState();   
                 return;
             }
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             double maxTilt = currentMaxTiltDeg();
             boolean pointerMode = flightController.getMode() == ControlMode.POINTER;
 
+            
+            
+            
             if (this.lastAttitudePointerMode != null && this.lastAttitudePointerMode != pointerMode) {
                 this.keyAimPitchDeg = this.smoothedPitchTiltDeg;
                 this.keyAimRollDeg = this.smoothedRollTiltDeg;
@@ -3769,32 +6173,67 @@ public class FireControlBlockEntity extends BlockEntity {
             }
             this.lastAttitudePointerMode = pointerMode;
 
+            
+            
+            
+            
+            
+            
+            
             double tiltLimit = Math.min(
                     ENABLE_HEAD_AIM_HIGH_TILT ? tune.headAimMaxTilt : maxTilt,
                     WT_AIM_PITCH_LIM_DEG);
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
             double rollLimit = ENABLE_HEAD_AIM_HIGH_TILT
                     ? ROLL_MAX_TILT_DEG
                     : maxTilt;
 
             double pitchFeedForward;
             if (pointerMode) {
-
+                
                 pitchFeedForward = -Math.toDegrees(
                         Math.asin(Math.max(-1.0, Math.min(1.0, target[1]))));
-
+                
+                
+                
+                
+                
                 if (shouldHoldPitchOnGround()) {
                     pitchFeedForward = 0.0;
                 }
             } else {
-
+                
+                
                 this.keyAimPitchDeg = integrateKeyAim(this.keyAimPitchDeg,
                         flightController.getForwardInput(), tiltLimit, ATTITUDE_SMOOTH_DT_SECONDS);
                 pitchFeedForward = this.keyAimPitchDeg;
             }
-
+            
+            
+            
+            
             double pitchCorrection = -0.25 * errs[0];
-
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             final double pitchDownLimit = pointerMode
                     ? Math.min(tune.headAimMaxTilt, WT_AIM_PITCH_DOWN_LIM_DEG) : tiltLimit;
             final double pitchUpLimit = pointerMode
@@ -3802,18 +6241,54 @@ public class FireControlBlockEntity extends BlockEntity {
             double pitchTiltTarget = Math.max(-pitchUpLimit, Math.min(pitchDownLimit,
                     pitchFeedForward + pitchCorrection));
 
+            
+            
+            
+            
+            
+            
             if (pointerMode && ENABLE_WT_HEAD_AIM) {
                 this.headAimPitchChannel.step(pitchTiltTarget);
                 pitchTiltTarget = this.headAimPitchChannel.commandDeg();
             }
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             this.keyAimRollDeg = integrateKeyAim(this.keyAimRollDeg,
                     flightController.getLateralInput(), rollLimit, ATTITUDE_SMOOTH_DT_SECONDS);
             double rollTiltTarget = this.keyAimRollDeg;
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             double headAimYawCmd = 0.0;
             double autoBankDeg = 0.0;
-            double autoBankRawDeg = 0.0;
+            double autoBankRawDeg = 0.0;   
             double manualBankDeg = 0.0;
             double rollTotalLimit = rollLimit;
             this.headAimVerticalFrozen = false;
@@ -3821,16 +6296,24 @@ public class FireControlBlockEntity extends BlockEntity {
             this.headAimBankDeg = Double.NaN;
             this.headAimYawChannel.setHoldEnabled(ENABLE_HEAD_AIM_VERTICAL_HOLD);
             if (pointerMode && ENABLE_WT_HEAD_AIM) {
-
+                
+                
+                
+                
+                
+                
                 this.headAimBankDeg = currentBankDeg();
-
+                
+                
+                
                 this.headAimYawChannel.step(this.headAimYawErrDeg, this.headAimLookNormY,
                         this.headAimBankDeg, currentBodyYawRateDegPerSec());
                 this.smoothedHeadAimYawErrDeg = this.headAimYawChannel.smoothedErrDeg();
                 headAimYawCmd = this.headAimYawChannel.command();
                 this.headAimVerticalFrozen = this.headAimYawChannel.frozen();
                 this.headAimBankFrozen = this.headAimYawChannel.frozenByBank();
-
+                
+                
                 long nowBankMs = System.currentTimeMillis();
                 if (nowBankMs - this.lastHeadAimBankLogMs >= 1000L) {
                     this.lastHeadAimBankLogMs = nowBankMs;
@@ -3841,39 +6324,62 @@ public class FireControlBlockEntity extends BlockEntity {
                             f1(this.headAimYawErrDeg),
                             f2(headAimYawCmd));
                 }
-
+                
+                
+                
+                
+                
+                
                 if (ENABLE_HEAD_AIM_BANK) {
-                    double lateralInput = flightController.getLateralInput();
+                    double manualRollInput = rollLimit > 1.0e-9
+                            ? Math.max(-1.0, Math.min(1.0, this.keyAimRollDeg / rollLimit))
+                            : 0.0;
                     if (MANUAL_INPUT_PRIORITY) {
-
+                        
+                        
+                        
+                        
+                        
                         double rollMax = rollLimit;
                         rollTotalLimit = rollMax;
-
+                        
                         autoBankDeg = com.helicopter.firecontrol.control.HeadAimDirector
                                 .bankTiltDeg(this.smoothedHeadAimYawErrDeg, rollLimit, 0.0,
                                         rollLimit);
                         autoBankRawDeg = com.helicopter.firecontrol.control.HeadAimDirector
                                 .autoBankRawTargetDeg(this.smoothedHeadAimYawErrDeg, rollLimit);
-                        manualBankDeg = Math.max(-1.0, Math.min(1.0, lateralInput))
-                                * rollMax;
+                        manualBankDeg = manualRollInput * rollMax;
                         rollTiltTarget = com.helicopter.firecontrol.control.HeadAimDirector
                                 .bankTiltDeg(this.smoothedHeadAimYawErrDeg, rollLimit,
-                                        lateralInput, rollMax);
+                                        manualRollInput, rollMax);
                     } else {
-
+                        
                         autoBankDeg = com.helicopter.firecontrol.control.HeadAimDirector
                                 .bankTiltDeg(this.smoothedHeadAimYawErrDeg, rollLimit, 0.0);
                         autoBankRawDeg = com.helicopter.firecontrol.control.HeadAimDirector
                                 .autoBankRawTargetDeg(this.smoothedHeadAimYawErrDeg, rollLimit);
-                        manualBankDeg = Math.max(-1.0, Math.min(1.0, lateralInput)) * rollLimit;
+                        manualBankDeg = manualRollInput * rollLimit;
                         rollTiltTarget = com.helicopter.firecontrol.control.HeadAimDirector
                                 .bankTiltDeg(this.smoothedHeadAimYawErrDeg, rollLimit,
-                                        lateralInput);
+                                        manualRollInput);
                     }
+                } else {
+                    
+                    
+                    
+                    manualBankDeg = this.keyAimRollDeg;
+                    autoBankDeg = 0.0;
+                    autoBankRawDeg = 0.0;
+                    rollTiltTarget = this.keyAimRollDeg;
                 }
             }
             this.lastHeadAimYawCmd = headAimYawCmd;
 
+            
+            
+            
+            
+            
             if (pointerMode && ENABLE_WT_HEAD_AIM) {
                 long nowRateMs = System.currentTimeMillis();
                 if (nowRateMs - this.lastHeadAimRateLogMs >= 1000L) {
@@ -3887,6 +6393,9 @@ public class FireControlBlockEntity extends BlockEntity {
                 }
             }
 
+            
+            
+            
             double turnAssistBeforeDeg = rollTiltTarget;
             double latIn = flightController.getLateralInput();
             double yawIn = flightController.getYawInput();
@@ -3919,16 +6428,38 @@ public class FireControlBlockEntity extends BlockEntity {
                 }
             }
 
+            
+            
+            
+            
+            
+            
             this.smoothedPitchTiltDeg = com.helicopter.firecontrol.control.AttitudeTarget
                     .smoothTilt(this.smoothedPitchTiltDeg, pitchTiltTarget,
                             ATTITUDE_SMOOTH_DT_SECONDS);
             this.smoothedRollTiltDeg = com.helicopter.firecontrol.control.AttitudeTarget
                     .smoothTilt(this.smoothedRollTiltDeg, rollTiltTarget,
                             ATTITUDE_SMOOTH_DT_SECONDS);
-
+            
+            
+            
+            
+            
+            
+            
+            
             double pitchTilt = this.smoothedPitchTiltDeg * this.attitudeLiftScale;
             double rollTilt = this.smoothedRollTiltDeg * this.attitudeLiftScale;
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
             if (pointerMode) {
                 if (Math.abs(pitchTilt) > tune.headAimHardLimit) {
                     double rawPitchTilt = pitchTilt;
@@ -3941,7 +6472,8 @@ public class FireControlBlockEntity extends BlockEntity {
                                 f1(rawPitchTilt), f1(pitchTilt), f1(tune.headAimHardLimit));
                     }
                 }
-
+                
+                
                 if (Math.abs(pitchTilt) > 50.0) {
                     long nowHighMs = System.currentTimeMillis();
                     if (nowHighMs - lastHeadAimHighTiltLogMs >= 1000L) {
@@ -3953,20 +6485,37 @@ public class FireControlBlockEntity extends BlockEntity {
                 }
             }
 
+            
+            
+            
+            
             this.aimYawCommand = pointerMode ? headAimYawCmd : 0.0;
             if (!pointerMode) {
-
+                
                 this.headAimYawErrDeg = 0.0;
             }
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             long nowAttitudeLogMs = System.currentTimeMillis();
             if (nowAttitudeLogMs - lastAttitudeLogMs >= 1000L) {
                 lastAttitudeLogMs = nowAttitudeLogMs;
-
+                
+                
+                
+                
                 HelicopterFireControl.LOGGER.info(
                         "[姿态] 模式={} W/S优先级={} 俯仰={}° 偏航误差={}°(冻结={}) "
                                 + "偏航指令={} 自动坡度={}°(原始{}) 手动坡度={}° 最终滚转={}° 上限={}° "
-                                + "实际滚转={}° 手动Q/E={} 尾桨总指令={}",
+                                + "实际滚转={}° 手动Q/E={} 尾桨总指令={} 偏航率={}°/s",
                         pointerMode ? "头瞄" : "键盘",
                         f2(this.lastWsPriorityWeight), f1(pitchTilt),
                         f1(this.smoothedHeadAimYawErrDeg),
@@ -3974,20 +6523,55 @@ public class FireControlBlockEntity extends BlockEntity {
                         f2(this.lastHeadAimYawCmd),
                         f1(autoBankDeg), f1(autoBankRawDeg), f1(manualBankDeg), f1(rollTilt),
                         f1(rollTotalLimit),
-
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
                         f1(currentBankDeg()),
-                        f2(this.lastManualYawInput), f2(this.lastYawInputTotal));
+                        f2(this.lastManualYawInput), f2(this.lastYawInputTotal),
+                        f1(currentBodyYawRateDegPerSec()));
             }
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             double[] noseForTilt = noseDirection();
-            double nx = 0.0, nz = -1.0;
+            double nx = 0.0, nz = -1.0;   
             if (noseForTilt != null) {
                 nx = noseForTilt[0];
                 nz = noseForTilt[2];
             }
-
+            
+            
+            
+            
+            
+            
+            
+            
+            
             double composeTiltLimit = Math.max(tune.headAimHardLimit, ROLL_MAX_TILT_DEG);
 
+            
+            
             if (ENABLE_ENVELOPE_LIMITER && isPilot) {
                 double[] envTilt = applyEnvelopeTilt(pitchTilt, rollTilt, nx, nz);
                 pitchTilt = envTilt[0];
@@ -3998,18 +6582,20 @@ public class FireControlBlockEntity extends BlockEntity {
             }
             double[] up = com.helicopter.firecontrol.control.TiltFrame
                     .upVectorInNoseFrame(pitchTilt, rollTilt, nx, nz, composeTiltLimit);
-
+            
             lastDesiredAttitudeUp = up == null ? null : up.clone();
 
+            
             boolean level = Math.abs(pitchTilt) < 1.0e-6 && Math.abs(rollTilt) < 1.0e-6;
             if (level) {
-
+                
+                
                 com.helicopter.firecontrol.control.AttitudeTarget.clearCurrentUp(owner);
                 attitudeTargetCleared = true;
                 lastDesiredAttitudeUp = new double[]{0.0, 1.0, 0.0};
                 this.smoothedPitchTiltDeg = 0.0;
                 this.smoothedRollTiltDeg = 0.0;
-
+                
                 this.envTiltPitchPrev = 0.0;
                 this.envTiltRollPrev = 0.0;
                 return;
@@ -4018,12 +6604,15 @@ public class FireControlBlockEntity extends BlockEntity {
             com.helicopter.firecontrol.control.AttitudeTarget.setCurrentUp(owner, up);
             attitudeTargetCleared = false;
 
+            
             if (Math.abs(errs[1]) > 45.0) {
                 logAttitudeDiagnostic(errs, current, target);
             }
 
+            
             pitchSignProbe(errs[0], pitchTilt, current);
 
+            
             String desc = String.format(java.util.Locale.ROOT,
                     "PID 俯仰误差=%.0f° 偏航误差=%.0f° → 倾角(俯%.1f° 滚%.1f°)",
                     errs[0], errs[1], pitchTilt, rollTilt);
@@ -4032,24 +6621,53 @@ public class FireControlBlockEntity extends BlockEntity {
                 HelicopterFireControl.LOGGER.info("[火控] 姿态指令 {}", desc);
             }
         } catch (Throwable t) {
-
+            
+            
             com.helicopter.firecontrol.ControlFailureLog.warn(
                     "姿态指令 tickAttitudeTarget（本 tick 回退为清目标/世界向上）", t);
             com.helicopter.firecontrol.control.AttitudeTarget.clearCurrentUp(owner);
             attitudeTargetCleared = true;
-
+            
             this.aimYawCommand = 0.0;
-            resetEnvelopeTiltState();
+            resetEnvelopeTiltState();   
         }
     }
 
+    
+
+    
     private long lastStabilizerLogMs = 0L;
 
+    
+    
     private static volatile double[] lastApiTorqueArg = null;
-
+    
     private long lastStabGeomLogMs = 0L;
 
+    
     private double lastStabilizerImpulse = Double.NaN;
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private void tickAttitudeStabilizer(boolean isPilot) {
         try {
@@ -4058,13 +6676,16 @@ public class FireControlBlockEntity extends BlockEntity {
                 return;
             }
 
+            
             double[] targetUp = com.helicopter.firecontrol.control.AttitudeTarget
                     .currentUpVector(sl);
             if (targetUp == null) {
                 targetUp = new double[]{0.0, 1.0, 0.0};
             }
             double[] currentUp = currentBodyUpVector();
-
+            
+            
+            
             if (com.helicopter.firecontrol.control.AttitudeTarget.isExpired(sl)
                     && currentUp != null) {
                 targetUp = currentUp.clone();
@@ -4080,7 +6701,8 @@ public class FireControlBlockEntity extends BlockEntity {
             if (omega == null || !isFinite3(omega)) {
                 return;
             }
-
+            
+            
             try {
                 var mdDiag = sl.getMassTracker();
                 long nowDiag = System.currentTimeMillis();
@@ -4109,7 +6731,7 @@ public class FireControlBlockEntity extends BlockEntity {
                     }
                 }
             } catch (Throwable ignored) {
-
+                
             }
             double[] impulseLocal = com.helicopter.firecontrol.control.AttitudeStabilizer
                     .localTorqueImpulse(q[0], q[1], q[2], q[3], currentUp, targetUp,
@@ -4123,9 +6745,16 @@ public class FireControlBlockEntity extends BlockEntity {
                 return;
             }
             if (mag > 1.0e-9) {
-
+                
+                
+                
+                
+                
+                
+                
                 applyDirectImpulse(sl, new double[]{0.0, 0.0, 0.0}, impulseLocal);
-
+                
+                
                 logStabGeomDiag(q, impulseLocal, lastApiTorqueArg, omega, currentUp, targetUp, isPilot);
             }
             lastStabilizerImpulse = mag;
@@ -4133,7 +6762,8 @@ public class FireControlBlockEntity extends BlockEntity {
             if (now - lastStabilizerLogMs >= 1000L) {
                 lastStabilizerLogMs = now;
                 double errDeg = tiltErrorDeg(currentUp, targetUp);
-
+                
+                
                 double[] errAxis = new double[]{
                         currentUp[1] * targetUp[2] - currentUp[2] * targetUp[1],
                         currentUp[2] * targetUp[0] - currentUp[0] * targetUp[2],
@@ -4154,11 +6784,18 @@ public class FireControlBlockEntity extends BlockEntity {
                         f2(targetUp[0]), f2(targetUp[1]), f2(targetUp[2]));
             }
         } catch (Throwable ignored) {
-
+            
+            
             com.helicopter.firecontrol.ControlFailureLog.warn(
                     "稳定器 tickAttitudeStabilizer（本 tick 未施加稳定器角冲量）", ignored);
         }
     }
+
+    
+
+
+
+
 
     private void logStabGeomDiag(double[] q, double[] dLW, double[] actualTorque,
                                  org.joml.Vector3d omega, double[] currentUp, double[] targetUp,
@@ -4172,7 +6809,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 return;
             }
             lastStabGeomLogMs = now;
-
+            
             double[] expectedLocal = com.helicopter.firecontrol.control.SwashplateV2
                     .rotateWorldVectorToLocal(new double[]{dLW[0], dLW[1], dLW[2]}, q[0], q[1], q[2], q[3]);
             double errDeg = tiltErrorDeg(currentUp, targetUp);
@@ -4206,19 +6843,35 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     private void tickMagicFlight(boolean isPilot) {
         try {
             ServerSubLevel sl = lastSubLevel;
             if (sl == null) {
                 return;
             }
-
+            
             if (currentFccSink != null) {
                 for (BlockPos p : magicZeroTargets()) {
                     try {
                         currentFccSink.apply(p, new double[]{0.0, 0.0, 0.0}, sl);
                     } catch (Throwable ignored) {
-
+                        
                     }
                 }
             }
@@ -4238,7 +6891,7 @@ public class FireControlBlockEntity extends BlockEntity {
                     }
                 }
             }
-
+            
             double mass = 105.1;
             double gravity = 11.0;
             double twEff = 2.0;
@@ -4256,7 +6909,9 @@ public class FireControlBlockEntity extends BlockEntity {
             } catch (Throwable ignored) { }
             var tune = com.helicopter.firecontrol.config.HandlingTuning.get();
             try {
-
+                
+                
+                
                 double maxTw = tune.thrustToWeightMax;
                 twEff = (Double.isFinite(maxTw) && maxTw >= 1.0) ? maxTw : 2.0;
             } catch (Throwable ignored) { }
@@ -4265,7 +6920,9 @@ public class FireControlBlockEntity extends BlockEntity {
             double[] up = currentBodyUpVector();
             boolean wtAuto = flightController.getMode() == ControlMode.WT_AUTO;
             if (wtAuto) {
-
+                
+    
+                
                 try {
                     com.helicopter.firecontrol.control.WtHeliController.TelemetryState ts =
                             new com.helicopter.firecontrol.control.WtHeliController.TelemetryState();
@@ -4284,13 +6941,13 @@ public class FireControlBlockEntity extends BlockEntity {
                     ts.altitudeM = altM;
                     ts.verticalSpeed = sampleVerticalVelocityMps(pp, isPilot);
                     ts.throttle = collective;
-
+                    
                     if (quat != null && sl.latestAngularVelocity != null) {
                         var wv = sl.latestAngularVelocity;
-
+                        
                         double qx = quat[0], qy = quat[1], qz = quat[2], qw = quat[3];
                         double vx = wv.x, vy = wv.y, vz = wv.z;
-
+                        
                         double ix = -qx, iy = -qy, iz = -qz, iw = qw;
                         double tx = 2 * (iy * vz - iz * vy);
                         double ty = 2 * (iz * vx - ix * vz);
@@ -4316,7 +6973,7 @@ public class FireControlBlockEntity extends BlockEntity {
                     if (hc != null && hc.valid) {
                         thrustN = mass * gravity * twEff * Math.max(0.0, Math.min(1.0, hc.throttle));
                         collective = Math.max(0.0, Math.min(1.0, hc.throttle));
-
+                        
                         if (up != null && (Math.abs(hc.pitch) > 1e-4 || Math.abs(hc.roll) > 1e-4)) {
                             double nx = fwd != null ? fwd[0] : 0.0, nz = fwd != null ? fwd[2] : -1.0;
                             double tiltPitch = hc.pitch * 30.0;
@@ -4339,7 +6996,7 @@ public class FireControlBlockEntity extends BlockEntity {
                                 hc != null ? f2(hc.pitch) : "?", hc != null ? f2(hc.roll) : "?");
                     }
                 } catch (Throwable ignored) {
-
+                    
                     com.helicopter.firecontrol.ControlFailureLog.warn(
                             "WT 自动驾驶 tickMagicFlight（本 tick 跳过自动控制）", ignored);
                 }
@@ -4351,7 +7008,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 applyDirectImpulse(sl, new double[]{up[0] * imp, up[1] * imp, up[2] * imp},
                         new double[]{0.0, 0.0, 0.0});
             }
-
+            
             double yawIn = wtAuto ? lastWtYawIn : lastYawInputTotal;
             if (Math.abs(yawIn) > 1.0e-6 && up != null) {
                 double inertia = 3878.2;
@@ -4377,16 +7034,29 @@ public class FireControlBlockEntity extends BlockEntity {
                         f1(thrustN), f1(mass), f2(gravity), f2(twEff), f2(collective), f2(yawIn));
             }
         } catch (Throwable ignored) {
-
+            
+            
             com.helicopter.firecontrol.ControlFailureLog.warn(
                     "魔法飞行 tickMagicFlight（本 tick 未施加升力/偏航冲量）", ignored);
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
     private static void applyDirectImpulse(ServerSubLevel sl,
                                            double[] linearImpulseWorld,
                                            double[] torqueImpulseWorld) {
-
+        
+        
+        
         lastApiTorqueArg = null;
         try {
             if (sl == null) {
@@ -4397,7 +7067,8 @@ public class FireControlBlockEntity extends BlockEntity {
                 return;
             }
             var _apiTor = new org.joml.Vector3d(torqueImpulseWorld[0], torqueImpulseWorld[1], torqueImpulseWorld[2]);
-
+            
+            
             lastApiTorqueArg = new double[]{_apiTor.x, _apiTor.y, _apiTor.z};
             try {
                 handle.applyLinearAndAngularImpulse(
@@ -4405,16 +7076,18 @@ public class FireControlBlockEntity extends BlockEntity {
                         _apiTor,
                         true);
             } catch (Throwable apiFailure) {
-                lastApiTorqueArg = null;
+                lastApiTorqueArg = null;   
                 throw apiFailure;
             }
         } catch (Throwable ignored) {
-
+            
+            
             com.helicopter.firecontrol.ControlFailureLog.warn(
                     "施力 applyDirectImpulse（本 tick 的平动/转动冲量未生效）", ignored);
         }
     }
 
+    
     private java.util.List<BlockPos> magicZeroTargets() {
         java.util.ArrayList<BlockPos> out = new java.util.ArrayList<>();
         try {
@@ -4427,6 +7100,7 @@ public class FireControlBlockEntity extends BlockEntity {
         return out;
     }
 
+    
     private static double tiltErrorDeg(double[] a, double[] b) {
         if (a == null || b == null || a.length < 3 || b.length < 3) {
             return Double.NaN;
@@ -4440,34 +7114,108 @@ public class FireControlBlockEntity extends BlockEntity {
         return Math.toDegrees(Math.acos(Math.max(-1.0, Math.min(1.0, c))));
     }
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     private long lastDiscTiltLogMillis = 0L;
 
+    
     private boolean discTiltWasWritten = false;
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private double[] discTiltSyncDir = null;
 
+    
     private boolean discTiltSyncActive = false;
 
+    
     private long lastDiscTiltSyncMillis = 0L;
 
+    
     private long discTiltSyncStamp = 0L;
 
+    
     private static final long DISC_TILT_SYNC_FRESH_MILLIS = 1500L;
+
+    
+    private boolean visualTiltSyncActive = false;
+    private double[] visualTiltSyncDir = null;
+    private long lastVisualTiltSyncMillis = 0L;
+    private long visualTiltSyncStamp = 0L;
+    private static final long VISUAL_TILT_SYNC_FRESH_MILLIS = 1500L;
+    private long lastVisualTiltLogMillis = 0L;
+    private long lastVisualClientLogMillis = 0L;
+
+    
+
+
+
+
+
+
+
+
+
+
+
 
     private void tickGyroDiscTilt(boolean isPilot) {
         if (level == null || level.isClientSide) {
             return;
         }
-
+        
+        
+        
+        
+        
         boolean wantWrite = ENABLE_GYRO_DISC_TILT && (isPilot || lastSubLevel != null);
-
+        
+        
+        
+        
         boolean noLift = wantWrite && this.attitudeLiftScale <= 0.0;
-
+        
+        
+        
+        
+        
         pseudoSwashplateActiveThisTick = wantWrite && !noLift
                 && pseudoSwashplateModeActive(isPilot);
         double[] leadDir = null;
         if (pseudoSwashplateActiveThisTick) {
-            leadDir = pseudoDiscLocalDir();
+            leadDir = pseudoDiscLocalDir();     
         } else if (wantWrite && !noLift && ENABLE_GYRO_DISC_LEAD) {
             leadDir = discLeadLocalDir();
         }
@@ -4489,8 +7237,32 @@ public class FireControlBlockEntity extends BlockEntity {
             }
         }
 
-        syncDiscTiltToClient(wantWrite && written > 0, dir);
+        
+        com.helicopter.firecontrol.config.HandlingTuning.Snapshot visualTune =
+                com.helicopter.firecontrol.config.HandlingTuning.get();
+        boolean visualWanted = visualTune != null
+                && visualTune.enableGyroDiscVisualTilt
+                && isPilot && wantWrite && written > 0;
+        double[] visualDir = visualWanted
+                ? visualDiscLocalDir(visualTune.gyroDiscVisualTiltMaxDeg) : null;
+        syncDiscTiltToClient(wantWrite && written > 0, dir,
+                visualWanted && visualDir != null, visualDir);
+        if (visualTune != null && visualTune.enableGyroDiscVisualTilt) {
+            long nowV = System.currentTimeMillis();
+            if (nowV - lastVisualTiltLogMillis >= 1000L) {
+                lastVisualTiltLogMillis = nowV;
+                HelicopterFireControl.LOGGER.info(
+                        "[视觉桨盘] 头瞄={} 驾驶={} 启用={} 写入={} 视觉active={} dir=({},{},{}) 目标角={}°",
+                        flightController.getMode().isHeadAimOn() ? "是" : "否",
+                        isPilot, true, written, visualWanted && visualDir != null,
+                        visualDir == null ? "?" : f2(visualDir[0]),
+                        visualDir == null ? "?" : f2(visualDir[1]),
+                        visualDir == null ? "?" : f2(visualDir[2]),
+                        f2(visualTune.gyroDiscVisualTiltMaxDeg));
+            }
+        }
 
+        
         long now = System.currentTimeMillis();
         if (written > 0) {
             if (now - lastDiscTiltLogMillis >= 1000L) {
@@ -4515,7 +7287,14 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
-    private void syncDiscTiltToClient(boolean active, double[] dir) {
+    
+
+
+
+
+
+    private void syncDiscTiltToClient(boolean active, double[] dir,
+                                      boolean visualActive, double[] visualDir) {
         long now = System.currentTimeMillis();
         long since = now - lastDiscTiltSyncMillis;
         boolean activeChanged = active != discTiltSyncActive;
@@ -4524,20 +7303,60 @@ public class FireControlBlockEntity extends BlockEntity {
                     || Math.abs(discTiltSyncDir[0] - dir[0]) > 1.0e-4
                     || Math.abs(discTiltSyncDir[1] - dir[1]) > 1.0e-4
                     || Math.abs(discTiltSyncDir[2] - dir[2]) > 1.0e-4);
-
+        boolean visualActiveChanged = visualActive != visualTiltSyncActive;
+        boolean visualDirChanged = visualActive
+                && (visualTiltSyncDir == null || visualDir == null
+                    || Math.abs(visualTiltSyncDir[0] - visualDir[0]) > 1.0e-4
+                    || Math.abs(visualTiltSyncDir[1] - visualDir[1]) > 1.0e-4
+                    || Math.abs(visualTiltSyncDir[2] - visualDir[2]) > 1.0e-4);
+        
+        
         boolean heartbeat = active && since >= 500L;
-        if (!activeChanged && !dirChanged && !heartbeat) {
+        if (!activeChanged && !dirChanged && !heartbeat
+                && !visualActiveChanged && !visualDirChanged) {
             return;
         }
-        if (!activeChanged && !heartbeat && since < 50L) {
-            return;
+        if (!activeChanged && !heartbeat && !visualActiveChanged && since < 50L) {
+            return;   
         }
         lastDiscTiltSyncMillis = now;
         discTiltSyncActive = active;
         discTiltSyncDir = (active && dir != null && dir.length >= 3)
                 ? new double[]{dir[0], dir[1], dir[2]} : null;
+        visualTiltSyncActive = visualActive;
+        visualTiltSyncDir = (visualActive && visualDir != null && visualDir.length >= 3)
+                ? new double[]{visualDir[0], visualDir[1], visualDir[2]} : null;
+        lastVisualTiltSyncMillis = now;
         sync();
     }
+
+    
+
+
+
+    @Nullable
+    private double[] visualDiscLocalDir(double maxDeg) {
+        double mag = Math.max(0.0, Math.min(30.0, maxDeg));
+        if (!(mag > 0.0)) {
+            return null;
+        }
+        double forward = clampUnit(flightController.getForwardInput());
+        double lateral = clampUnit(flightController.getLateralInput());
+        double[] plotNose = noseDirectionRaw();
+        double fx = plotNose == null ? 0.0 : plotNose[0];
+        double fz = plotNose == null ? -1.0 : plotNose[2];
+        return com.helicopter.firecontrol.control.TiltLead.upTiltedInFrame(
+                forward * mag, lateral * mag, fx, fz);
+    }
+
+    
+
+
+
+
+
+
+
 
     public void tickClient() {
         if (level == null || !level.isClientSide) {
@@ -4546,6 +7365,21 @@ public class FireControlBlockEntity extends BlockEntity {
         boolean fresh = discTiltSyncActive && discTiltSyncDir != null
                 && (System.currentTimeMillis() - discTiltSyncStamp)
                     <= DISC_TILT_SYNC_FRESH_MILLIS;
+        boolean freshVisual = visualTiltSyncActive && visualTiltSyncDir != null
+                && (System.currentTimeMillis() - visualTiltSyncStamp)
+                    <= VISUAL_TILT_SYNC_FRESH_MILLIS;
+        long nowCli = System.currentTimeMillis();
+        if (nowCli - lastVisualClientLogMillis >= 1000L) {
+            lastVisualClientLogMillis = nowCli;
+            HelicopterFireControl.LOGGER.info(
+                    "[视觉桨盘][客户端] active={} fresh={} dir=({},{},{}) stampAge={}ms mode={}",
+                    visualTiltSyncActive, freshVisual,
+                    visualTiltSyncDir == null ? "?" : f2(visualTiltSyncDir[0]),
+                    visualTiltSyncDir == null ? "?" : f2(visualTiltSyncDir[1]),
+                    visualTiltSyncDir == null ? "?" : f2(visualTiltSyncDir[2]),
+                    visualTiltSyncStamp == 0L ? -1L : nowCli - visualTiltSyncStamp,
+                    flightController.getMode().label());
+        }
         for (BindTarget b : bindings) {
             if (b.kind() != BindTarget.Kind.GYROSCOPE) {
                 continue;
@@ -4556,8 +7390,21 @@ public class FireControlBlockEntity extends BlockEntity {
             } else {
                 com.helicopter.firecontrol.control.GyroTiltDirector.clear(level, b.pos());
             }
+            if (freshVisual) {
+                com.helicopter.firecontrol.client.ClientVisualTiltDirector
+                        .setTarget(level, b.pos(), visualTiltSyncDir);
+            } else {
+                com.helicopter.firecontrol.client.ClientVisualTiltDirector
+                        .clearTarget(level, b.pos());
+            }
         }
     }
+
+    
+
+
+
+
 
     private void clearGyroDiscTilt() {
         if (level == null || bindings.isEmpty()) {
@@ -4576,39 +7423,85 @@ public class FireControlBlockEntity extends BlockEntity {
                     "[桨盘] 异常路径清空 {} 个陀螺仪的桨盘目标（回原版自动回正）@ {}",
                     n, worldPosition);
         }
-
-        syncDiscTiltToClient(false, null);
+        
+        syncDiscTiltToClient(false, null, false, null);
     }
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     private static final double PSEUDO_SWASHPLATE_DT_SEC = 0.05;
 
+    
     private final com.helicopter.firecontrol.control.PseudoSwashplate pseudoSwashplate =
             new com.helicopter.firecontrol.control.PseudoSwashplate();
 
+    
     private long lastPseudoSwashplateLogMillis = 0L;
 
+    
     private boolean pseudoSwashplateConflictWarned = false;
 
+    
     private boolean pseudoSwashplateWasApplying = false;
 
+    
     private double lastPseudoSwashplateMassKg = 0.0;
 
+    
     private double lastPseudoSwashplateOmega = 0.0;
+
+    
+
+    
+
+
+
+
+
+
+
+
+
+
 
     private double[] lastDesiredAttitudeUp = null;
 
+    
     private boolean pseudoSwashplateActiveThisTick = false;
 
+    
     private double lastPseudoDisturbanceNm = Double.NaN;
 
+    
     private double lastPseudoDiscTiltDeg = Double.NaN;
 
-    private void tickPseudoSwashplate(boolean isPilot) {
+    
 
+
+
+
+
+
+
+
+    private void tickPseudoSwashplate(boolean isPilot) {
+        
         if (!ENABLE_PSEUDO_SWASHPLATE) {
             return;
         }
-
+        
         if (ENABLE_MAGIC_FLIGHT) {
             return;
         }
@@ -4620,11 +7513,14 @@ public class FireControlBlockEntity extends BlockEntity {
                     HelicopterFireControl.LOGGER.info(
                             "[伪倾斜盘] 已停止施力（配置关闭）@ {}", worldPosition);
                 }
-
+                
                 pseudoSwashplate.reset();
                 return;
             }
 
+            
+            
+            
             if (ENABLE_SWASHLATE_V2 && cfg.enableSwashplateV2) {
                 if (!pseudoV1SuppressedByV2Warned) {
                     pseudoV1SuppressedByV2Warned = true;
@@ -4639,6 +7535,12 @@ public class FireControlBlockEntity extends BlockEntity {
                 return;
             }
 
+            
+            
+            
+            
+            
+            
             double massKg = currentMassKg(lastSubLevel);
             lastPseudoSwashplateMassKg = massKg;
             if (cfg.pseudoSwashplateMassScaling) {
@@ -4658,7 +7560,7 @@ public class FireControlBlockEntity extends BlockEntity {
 
             if (!com.helicopter.firecontrol.control.PseudoSwashplate.shouldRun(
                     true, isPilot, forceChannelOn, hasManeuver)) {
-
+                
                 if (forceChannelOn && !pseudoSwashplateConflictWarned) {
                     pseudoSwashplateConflictWarned = true;
                     HelicopterFireControl.LOGGER.warn(
@@ -4669,6 +7571,17 @@ public class FireControlBlockEntity extends BlockEntity {
                 return;
             }
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             double[] bodyUp = com.helicopter.firecontrol.control.PseudoSwashplate.clampTiltUp(
                     lastDesiredAttitudeUp, cfg.pseudoSwashplateBodyLevelTiltDeg);
             if (bodyUp != null && lastSubLevel != null) {
@@ -4677,12 +7590,14 @@ public class FireControlBlockEntity extends BlockEntity {
                 attitudeTargetCleared = false;
             }
 
+            
             lastPseudoDiscTiltDeg = com.helicopter.firecontrol.control.TiltLead
                     .tiltFromUpDeg(lastDesiredAttitudeUp);
             lastPseudoDisturbanceNm = com.helicopter.firecontrol.control.PseudoSwashplate
                     .disturbanceTorqueNm(lastRequiredLift, pseudoBearingArmM(),
                             lastPseudoDiscTiltDeg);
 
+            
             ServerSubLevel sl = lastSubLevel;
             if (sl == null) {
                 pseudoFail("不在物理结构里");
@@ -4694,10 +7609,11 @@ public class FireControlBlockEntity extends BlockEntity {
                 pseudoFail("姿态/角速度不可读");
                 return;
             }
-
+            
             lastPseudoSwashplateOmega = Math.sqrt(omega.x * omega.x
                     + omega.y * omega.y + omega.z * omega.z);
 
+            
             double[] nose = noseDirection();
             double nx = nose == null ? 0.0 : nose[0];
             double nz = nose == null ? -1.0 : nose[2];
@@ -4707,6 +7623,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 return;
             }
 
+            
             com.helicopter.firecontrol.control.PseudoSwashplate.Result r =
                     pseudoSwashplate.step(q[0], q[1], q[2], q[3],
                             targetUp[0], targetUp[1], targetUp[2],
@@ -4716,6 +7633,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 warnPseudoLatched(r.failStreak);
             }
 
+            
             if (r.wantApply) {
                 QueuedForceGroup group =
                         sl.getOrCreateQueuedForceGroup(ForceGroups.PROPULSION.get());
@@ -4732,12 +7650,13 @@ public class FireControlBlockEntity extends BlockEntity {
 
             logPseudoSwashplate(r);
         } catch (Throwable t) {
-
+            
             pseudoSwashplateWasApplying = false;
             pseudoFail("异常: " + t.getClass().getSimpleName());
         }
     }
 
+    
     private void pseudoFail(String reason) {
         com.helicopter.firecontrol.control.PseudoSwashplate.Result r =
                 pseudoSwashplate.reportExternalFailure(reason);
@@ -4747,6 +7666,7 @@ public class FireControlBlockEntity extends BlockEntity {
         logPseudoSwashplate(r);
     }
 
+    
     private void warnPseudoLatched(int failStreak) {
         HelicopterFireControl.LOGGER.warn(
                 "[伪倾斜盘] 连续失败 {} 次，已自锁（本 tick 起不再施力；"
@@ -4754,6 +7674,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 failStreak, worldPosition);
     }
 
+    
     private void logPseudoSwashplate(
             @Nullable com.helicopter.firecontrol.control.PseudoSwashplate.Result r) {
         long now = System.currentTimeMillis();
@@ -4771,14 +7692,16 @@ public class FireControlBlockEntity extends BlockEntity {
                 ? "?" : f2(r.errorDeg);
         String mass = lastPseudoSwashplateMassKg > 0.0
                 ? f2(lastPseudoSwashplateMassKg) : "?";
-
+        
+        
         final double counterNm = mag / PSEUDO_SWASHPLATE_DT_SEC;
         final double disturbNm = lastPseudoDisturbanceNm;
         final double ratio = com.helicopter.firecontrol.control.PseudoSwashplate
                 .counterToDisturbanceRatio(mag, disturbNm, PSEUDO_SWASHPLATE_DT_SEC);
         final String discTilt = Double.isFinite(lastPseudoDiscTiltDeg)
                 ? f2(lastPseudoDiscTiltDeg) : "?";
-
+        
+        
         HelicopterFireControl.LOGGER.info(
                 "[伪倾斜盘] 期望倾={}° 实际倾={}° 误差={}° 角速度={}rad/s 桨盘倾={}° "
                         + "冲量={}N·m·s (反力矩={}N·m 姿态回正力矩≈{}N·m 比值={}) "
@@ -4793,6 +7716,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 (r == null || r.reason == null) ? "" : " 原因=" + r.reason, worldPosition);
     }
 
+    
     private double currentMassKg(@Nullable ServerSubLevel sl) {
         if (sl == null) {
             return 0.0;
@@ -4805,11 +7729,19 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+
+
+
+
+
+
+
     @Nullable
     private double[] discLeadLocalDir() {
         double forward = clampUnit(flightController.getForwardInput());
         double lateral = clampUnit(flightController.getLateralInput());
-
+        
         double maxTilt = com.helicopter.firecontrol.control.TiltFrame.MAX_TOTAL_TILT_DEG;
         double[] plotNose = noseDirectionRaw();
         double fx = plotNose == null ? 0.0 : plotNose[0];
@@ -4817,6 +7749,14 @@ public class FireControlBlockEntity extends BlockEntity {
         return com.helicopter.firecontrol.control.TiltLead.upTiltedInFrame(
                 forward * maxTilt, lateral * maxTilt, fx, fz);
     }
+
+    
+
+
+
+
+
+
 
     private boolean pseudoSwashplateModeActive(boolean isPilot) {
         if (!ENABLE_PSEUDO_SWASHPLATE || !isPilot) {
@@ -4827,7 +7767,7 @@ public class FireControlBlockEntity extends BlockEntity {
             if (cfg == null || !cfg.enablePseudoSwashplate) {
                 return false;
             }
-
+            
             if (ENABLE_SWASHLATE_V2 && cfg.enableSwashplateV2) {
                 return false;
             }
@@ -4839,6 +7779,13 @@ public class FireControlBlockEntity extends BlockEntity {
             return false;
         }
     }
+
+    
+
+
+
+
+
 
     @Nullable
     private double[] pseudoDiscLocalDir() {
@@ -4853,6 +7800,19 @@ public class FireControlBlockEntity extends BlockEntity {
         return com.helicopter.firecontrol.control.TiltLead.worldDirToLocal(
                 desired, q[0], q[1], q[2], q[3]);
     }
+
+    
+
+
+
+    
+
+
+
+
+
+
+
 
     private double[] balanceCenterPlot() {
         java.util.List<double[]> lift = new java.util.ArrayList<>();
@@ -4873,6 +7833,20 @@ public class FireControlBlockEntity extends BlockEntity {
         return com.helicopter.firecontrol.control.BalanceCenter.resolve(lift, fallback);
     }
 
+    
+
+
+    
+
+
+
+
+
+
+
+
+
+
     private double[] physicalCenterOfMassPlot(ServerSubLevel sl) {
         try {
             if (sl == null) {
@@ -4891,12 +7865,17 @@ public class FireControlBlockEntity extends BlockEntity {
                     }
                 }
             }
-
+            
+            
             return null;
         } catch (Throwable ignored) {
             return null;
         }
     }
+
+    
+
+
 
     private double liftRotorRadiusPlot() {
         java.util.List<double[]> lift = new java.util.ArrayList<>();
@@ -4929,13 +7908,14 @@ public class FireControlBlockEntity extends BlockEntity {
         return radius;
     }
 
+    
     private void publishBalanceCenter(boolean isPilot) {
         try {
             ServerSubLevel owner = lastSubLevel;
             if (owner == null) {
                 return;
             }
-
+            
             boolean hasLift = false;
             for (BindTarget b : bindings) {
                 if (BindTarget.isThrusterKind(b.kind())) {
@@ -4947,7 +7927,15 @@ public class FireControlBlockEntity extends BlockEntity {
                     }
                 }
             }
-
+            
+            
+            
+            
+            
+            
+            
+            
+            
             if (hasLift) {
                 double[] plot = balanceCenterPlot();
                 double[] physCom = physicalCenterOfMassPlot(owner);
@@ -4963,7 +7951,8 @@ public class FireControlBlockEntity extends BlockEntity {
                 com.helicopter.firecontrol.control.BalanceCenter.clear(owner);
             }
         } catch (Throwable ignored) {
-
+            
+            
             com.helicopter.firecontrol.ControlFailureLog.warn(
                     "平衡中心 publishBalanceCenter（沿用上一次发布的平衡中心/清空状态）", ignored);
         }
@@ -4975,7 +7964,8 @@ public class FireControlBlockEntity extends BlockEntity {
             if (sl == null || bindings.isEmpty()) {
                 return Double.NaN;
             }
-
+            
+            
             double[] bc = balanceCenterPlot();
             org.joml.Vector3d com = new org.joml.Vector3d(
                     bc == null ? worldPosition.getX() + 0.5 : bc[0],
@@ -4998,19 +7988,50 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     private final com.helicopter.firecontrol.control.SwashplateV2 swashplateV2 =
             new com.helicopter.firecontrol.control.SwashplateV2();
 
+    
     private long lastSwashV2LogMillis = 0L;
 
+    
     private boolean swashV2WasApplying = false;
 
+    
     private boolean swashV2ForceConflictWarned = false;
 
+    
     private boolean pseudoV1SuppressedByV2Warned = false;
+
+    
+
+
+
+
+
 
     private long lastHorizontalCapLogMs = 0L;
 
+    
     private double lastSwashV2DesiredTiltDeg = Double.NaN;
     private double lastSwashV2AppliedTiltDeg = Double.NaN;
     private double lastSwashV2ThrustN = Double.NaN;
@@ -5018,12 +8039,20 @@ public class FireControlBlockEntity extends BlockEntity {
     private double lastSwashV2MagnitudeN = Double.NaN;
     private double lastSwashV2DirectionDeg = Double.NaN;
 
-    private void tickSwashplateV2(boolean isPilot) {
+    
 
+
+
+
+
+
+
+    private void tickSwashplateV2(boolean isPilot) {
+        
         if (!ENABLE_SWASHLATE_V2) {
             return;
         }
-
+        
         if (ENABLE_MAGIC_FLIGHT) {
             return;
         }
@@ -5035,11 +8064,12 @@ public class FireControlBlockEntity extends BlockEntity {
                     HelicopterFireControl.LOGGER.info(
                             "[倾斜盘v2] 已停止施力（配置关闭）@ {}", worldPosition);
                 }
-
+                
                 swashplateV2.reset();
                 return;
             }
 
+            
             swashplateV2.configure(cfg.swashplateMaxDiscTiltDeg,
                     cfg.swashplateMaxHorizontalForceRatio, cfg.swashplateGain);
 
@@ -5062,6 +8092,8 @@ public class FireControlBlockEntity extends BlockEntity {
                 return;
             }
 
+            
+            
             double[] intentUp = lastDesiredAttitudeUp;
             if (intentUp == null) {
                 swashV2WasApplying = false;
@@ -5072,11 +8104,15 @@ public class FireControlBlockEntity extends BlockEntity {
             double[] dir = com.helicopter.firecontrol.control.SwashplateV2
                     .directionFromUp(intentUp);
 
+            
             double thrustN;
             double fullThrustN;
             double total = totalScaledThrustN();
             double p = shapedCollective01();
-
+            
+            
+            
+            
             if (Double.isFinite(weightCapFullThrustN) && weightCapFullThrustN > 1.0e-6
                     && Double.isFinite(p) && p > 1.0e-6) {
                 fullThrustN = weightCapFullThrustN;
@@ -5086,7 +8122,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 thrustN = total;
                 fullThrustN = total / p;
             } else {
-
+                
                 thrustN = (Double.isFinite(lastRequiredLift) && lastRequiredLift > 0.0
                         && Double.isFinite(p) && p > 0.0)
                         ? lastRequiredLift * p : 0.0;
@@ -5096,6 +8132,7 @@ public class FireControlBlockEntity extends BlockEntity {
             lastSwashV2ThrustN = thrustN;
             lastSwashV2FullThrustN = fullThrustN;
 
+            
             com.helicopter.firecontrol.control.SwashplateV2.Result r = swashplateV2.step(
                     thrustN, fullThrustN, tiltDeg,
                     dir == null ? 0.0 : dir[0],
@@ -5111,22 +8148,34 @@ public class FireControlBlockEntity extends BlockEntity {
             lastSwashV2MagnitudeN = r.magnitudeN;
             lastSwashV2DirectionDeg = r.directionDeg;
 
+            
             if (r.wantApply) {
-
+                
+                
+                
+                
                 final double hSpeed = sampleHorizontalSpeedMps();
                 double hScale = com.helicopter.firecontrol.control.SwashplateV2
                         .horizontalCapForceScale(hSpeed, cfg.enableHorizontalCap,
                                 cfg.horizontalCapMps, cfg.horizontalCapSoftness);
-
+                
+                
+                
                 hScale *= com.helicopter.firecontrol.control.WtSpeedGovernor
                         .forceScale(hSpeed, com.helicopter.firecontrol.control.WtSpeedGovernor.DEFAULT_TARGET_MPS);
                 logHorizontalCap(r, hSpeed, hScale);
-
+                
+                
+                
+                
+                
+                
                 double[] worldImpulse = {
                         r.forceWorld[0] * PSEUDO_SWASHPLATE_DT_SEC * hScale,
                         0.0,
                         r.forceWorld[2] * PSEUDO_SWASHPLATE_DT_SEC * hScale};
-
+                
+                
                 double[] bc = balanceCenterPlot();
                 org.joml.Vector3d com = new org.joml.Vector3d(
                         bc == null ? worldPosition.getX() + 0.5 : bc[0],
@@ -5138,7 +8187,8 @@ public class FireControlBlockEntity extends BlockEntity {
                     swashV2Fail("ForceGroup 不可用");
                     return;
                 }
-
+                
+                
                 group.getForceTotal().applyImpulseAtPoint(sl, com,
                         new org.joml.Vector3d(worldImpulse[0], worldImpulse[1],
                                 worldImpulse[2]));
@@ -5149,11 +8199,17 @@ public class FireControlBlockEntity extends BlockEntity {
 
             logSwashplateV2(r);
         } catch (Throwable t) {
-
+            
             swashV2WasApplying = false;
             swashV2Fail("异常: " + t.getClass().getSimpleName());
         }
     }
+
+    
+
+
+
+
 
     private double sampleHorizontalSpeedMps() {
         try {
@@ -5173,10 +8229,16 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+
+
+
+
+
     private void logHorizontalCap(com.helicopter.firecontrol.control.SwashplateV2.Result r,
                                  double horizontalSpeedMps, double forceScale) {
         if (!(forceScale < 1.0)) {
-            return;
+            return;                          
         }
         long now = System.currentTimeMillis();
         if (now - lastHorizontalCapLogMs < 1000L) {
@@ -5194,6 +8256,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 worldPosition);
     }
 
+    
     private void swashV2Fail(String reason) {
         com.helicopter.firecontrol.control.SwashplateV2.Result r =
                 swashplateV2.reportExternalFailure(reason);
@@ -5203,6 +8266,7 @@ public class FireControlBlockEntity extends BlockEntity {
         logSwashplateV2(r);
     }
 
+    
     private void warnSwashV2Latched(int failStreak) {
         HelicopterFireControl.LOGGER.warn(
                 "[倾斜盘v2] 连续失败 {} 次，已自锁（本 tick 起不再施力；"
@@ -5210,6 +8274,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 failStreak, worldPosition);
     }
 
+    
     private void logSwashplateV2(
             @Nullable com.helicopter.firecontrol.control.SwashplateV2.Result r) {
         if (!SWASHLATE_V2_SANDBOX_LOG) {
@@ -5242,6 +8307,12 @@ public class FireControlBlockEntity extends BlockEntity {
                 (r == null || r.reason == null) ? "" : " 原因=" + r.reason);
     }
 
+    
+
+
+
+
+
     private double totalScaledThrustN() {
         if (level == null) {
             return Double.NaN;
@@ -5270,59 +8341,120 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     private boolean forceVectorModeThisTick = false;
 
+    
     private boolean forceVectorWasActive = false;
 
+    
     private int forceVectorLinkedTargets = 0;
+
+    
+
+
+
+
+
+
+
+
 
     private boolean cfcLinkVerified = false;
 
+    
     private long cfcLinkAttemptTick = Long.MIN_VALUE;
 
+    
     private long lastCfcLinkLogMillis = 0L;
 
+    
     private final java.util.Set<BlockPos> cfcRelinkWarned = new java.util.HashSet<>();
 
+    
     private final java.util.Set<BlockPos> forceVectorLinkWarned = new java.util.HashSet<>();
 
+    
     private final java.util.Set<BlockPos> lastForceVectorTargets = new java.util.HashSet<>();
 
+    
     private final java.util.Set<BlockPos> forceVectorWarned = new java.util.HashSet<>();
 
+    
     private long lastForceVectorLogMillis = 0L;
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     private enum ForceVectorPhase {
-
+        
         IDLE,
-
+        
         LEAD,
-
+        
         FOLLOW,
-
+        
         ALIGN
     }
 
+    
     private ForceVectorPhase forceVectorPhase = ForceVectorPhase.IDLE;
 
+    
     private int forceVectorPhaseTicks = 0;
 
+    
     private double forceVectorLastForward = 0.0;
     private double forceVectorLastLateral = 0.0;
 
+    
     @Nullable
     private double[] forceVectorLeadWorldDir = null;
 
+    
     private static final double LEAD_FORCE_SCALE = 0.35;
 
+    
     private static final int LEAD_TICKS = 6;
 
+    
     private static final int FOLLOW_TICKS = 25;
 
+    
     private static final int ALIGN_TICKS = 4;
 
+    
     private static final double INPUT_CHANGE_EPS = 0.1;
 
+    
     private void resetForceVectorSequence() {
         forceVectorPhase = ForceVectorPhase.IDLE;
         forceVectorPhaseTicks = 0;
@@ -5331,18 +8463,37 @@ public class FireControlBlockEntity extends BlockEntity {
         forceVectorLastLateral = 0.0;
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     private void ensureCfcLinks() {
-        if (!ENABLE_FORCE_VECTOR_THRUST) { return; }
+        if (!ENABLE_FORCE_VECTOR_THRUST) { return; }   
         if (cfcLinkVerified || level == null || level.isClientSide) {
             return;
         }
         if (!com.helicopter.firecontrol.runtime.NeoForgeThrustSink.isFlightControlPresent()) {
-            cfcLinkVerified = true;
+            cfcLinkVerified = true;   
             return;
         }
         long now = level.getGameTime();
         if (cfcLinkAttemptTick != Long.MIN_VALUE && now - cfcLinkAttemptTick < 20L) {
-            return;
+            return;   
         }
         cfcLinkAttemptTick = now;
 
@@ -5353,7 +8504,7 @@ public class FireControlBlockEntity extends BlockEntity {
             }
         }
         if (gyros.isEmpty()) {
-            cfcLinkVerified = true;
+            cfcLinkVerified = true;   
             return;
         }
 
@@ -5372,7 +8523,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 linked++;
                 continue;
             }
-
+            
             boolean ok = com.helicopter.firecontrol.runtime.NeoForgeThrustSink
                     .linkThruster(level, pos, worldPosition);
             com.helicopter.firecontrol.runtime.NeoForgeThrustSink.LinkCheck after =
@@ -5401,10 +8552,11 @@ public class FireControlBlockEntity extends BlockEntity {
             }
         }
 
+        
         if (unknown == 0) {
             cfcLinkVerified = true;
             if (relinkFail == 0) {
-
+                
                 forceVectorLinkWarned.clear();
             }
         }
@@ -5412,7 +8564,8 @@ public class FireControlBlockEntity extends BlockEntity {
         boolean conclusive = unknown == 0;
         if (conclusive || nowMs - lastCfcLinkLogMillis >= 5000L) {
             lastCfcLinkLogMillis = nowMs;
-
+            
+            
             HelicopterFireControl.LOGGER.info(
                     "[CFC] link 校验：目标={} 已链接={} 重链成功={}{}{}",
                     total, linked + relinkOk, relinkOk,
@@ -5420,6 +8573,20 @@ public class FireControlBlockEntity extends BlockEntity {
                     conclusive ? "" : " 状态未知=" + unknown + "（20tick后重试）" + unresolved);
         }
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
 
     private boolean computeForceVectorMode(boolean isPilot) {
         forceVectorLinkedTargets = 0;
@@ -5440,7 +8607,7 @@ public class FireControlBlockEntity extends BlockEntity {
             }
             gyroTargets++;
             if (!level.isLoaded(b.pos())) {
-                return false;
+                return false;   
             }
             com.helicopter.firecontrol.runtime.NeoForgeThrustSink.LinkCheck check =
                     com.helicopter.firecontrol.runtime.NeoForgeThrustSink
@@ -5460,6 +8627,12 @@ public class FireControlBlockEntity extends BlockEntity {
         return gyroTargets > 0;
     }
 
+    
+
+
+
+
+
     private boolean isForceVectorTarget(BlockPos pos) {
         if (!forceVectorModeThisTick || pos == null) {
             return false;
@@ -5472,8 +8645,49 @@ public class FireControlBlockEntity extends BlockEntity {
         return false;
     }
 
-    private void tickForceVectorThrust(boolean isPilot) {
+    
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    private void tickForceVectorThrust(boolean isPilot) {
+        
         if (ENABLE_MAGIC_FLIGHT) {
             return;
         }
@@ -5506,6 +8720,9 @@ public class FireControlBlockEntity extends BlockEntity {
             return;
         }
 
+        
+        
+        
         double p = shapedCollective01();
         if (!Double.isFinite(p) || p < 0.0) {
             p = 0.0;
@@ -5516,18 +8733,20 @@ public class FireControlBlockEntity extends BlockEntity {
         }
         double forward = clampUnit(flightController.getForwardInput());
         double lateral = clampUnit(flightController.getLateralInput());
-
+        
         double maxTilt = com.helicopter.firecontrol.control.TiltFrame.MAX_TOTAL_TILT_DEG;
 
-        double phiPitch = forward * maxTilt;
-        double phiRoll = lateral * maxTilt;
-        double thetaDeg = Math.hypot(phiPitch, phiRoll);
+        
+        double phiPitch = forward * maxTilt;   
+        double phiRoll = lateral * maxTilt;    
+        double thetaDeg = Math.hypot(phiPitch, phiRoll);   
 
+        
         Object owner = lastSubLevel;
         double[] bodyUp = currentBodyUpVector();
         double[] normalUp = (owner == null) ? null
                 : com.helicopter.firecontrol.control.AttitudeTarget.currentUpVector(owner);
-
+        
         if (normalUp != null
                 && com.helicopter.firecontrol.control.AttitudeTarget.isExpired(owner)) {
             normalUp = bodyUp;
@@ -5543,11 +8762,14 @@ public class FireControlBlockEntity extends BlockEntity {
                 : com.helicopter.firecontrol.control.TiltLead.angleDeg(bodyUp, normalUp);
         boolean noManeuver = Math.abs(forward) < 1.0e-6 && Math.abs(lateral) < 1.0e-6;
 
+        
+        
+        
         boolean aligned;
         if (bodyUp == null) {
-            aligned = true;
+            aligned = true;            
         } else if (noManeuver) {
-            aligned = true;
+            aligned = true;            
         } else if (Double.isFinite(errToNormal)) {
             aligned = errToNormal <= ALIGN_TOL_DEG;
         } else if (Double.isFinite(errToTheta)) {
@@ -5557,7 +8779,14 @@ public class FireControlBlockEntity extends BlockEntity {
         }
         double phaseErrDeg = Double.isFinite(errToNormal) ? errToNormal : errToTheta;
 
-        double[] orientation = currentOrientationQuat();
+        
+        
+        
+        
+        
+        
+        
+        double[] orientation = currentOrientationQuat();   
         boolean poseOk = orientation != null && bodyUp != null && owner != null;
         boolean inputChanged = forceVectorPhase != ForceVectorPhase.IDLE
                 && (Math.abs(forward - forceVectorLastForward) > INPUT_CHANGE_EPS
@@ -5567,7 +8796,8 @@ public class FireControlBlockEntity extends BlockEntity {
         String phaseEvent = null;
 
         if (!poseOk) {
-
+            
+            
             if (forceVectorPhase != ForceVectorPhase.IDLE) {
                 phaseEvent = forceVectorPhase.name() + "→IDLE(姿态不可读，回落旧行为)";
             }
@@ -5575,7 +8805,7 @@ public class FireControlBlockEntity extends BlockEntity {
             forceVectorPhaseTicks = 0;
             forceVectorLeadWorldDir = null;
         } else if (noManeuver) {
-
+            
             if (forceVectorPhase != ForceVectorPhase.IDLE) {
                 phaseEvent = forceVectorPhase.name() + "→IDLE(无输入，桨盘回中)";
             }
@@ -5583,7 +8813,7 @@ public class FireControlBlockEntity extends BlockEntity {
             forceVectorPhaseTicks = 0;
             forceVectorLeadWorldDir = null;
         } else if (forceVectorPhase == ForceVectorPhase.IDLE || inputChanged) {
-
+            
             if (forceVectorPhase != ForceVectorPhase.IDLE) {
                 phaseEvent = forceVectorPhase.name() + "→LEAD(输入变化，序列重开)";
             }
@@ -5594,23 +8824,25 @@ public class FireControlBlockEntity extends BlockEntity {
         forceVectorLastForward = forward;
         forceVectorLastLateral = lateral;
 
+        
         ForceVectorPhase tickPhase = forceVectorPhase;
 
+        
         double[] dir;
         double forceScale = 1.0;
-        boolean gyroOverride = false;
+        boolean gyroOverride = false;   
         if (!poseOk) {
-            dir = new double[]{0.0, 1.0, 0.0};
+            dir = new double[]{0.0, 1.0, 0.0};          
         } else {
             switch (forceVectorPhase) {
                 case LEAD -> {
-
+                    
                     dir = discDirLocal(phiPitch, phiRoll);
-
+                    
                     forceScale = LEAD_FORCE_SCALE;
                     gyroOverride = true;
                     if (++forceVectorPhaseTicks >= LEAD_TICKS) {
-
+                        
                         forceVectorLeadWorldDir =
                                 com.helicopter.firecontrol.control.TiltLead.localDirToWorld(
                                         dir, orientation[0], orientation[1],
@@ -5621,7 +8853,7 @@ public class FireControlBlockEntity extends BlockEntity {
                     }
                 }
                 case FOLLOW -> {
-
+                    
                     dir = forceVectorLeadWorldDir == null
                             ? new double[]{0.0, 1.0, 0.0}
                             : com.helicopter.firecontrol.control.TiltLead.worldDirToLocal(
@@ -5631,7 +8863,7 @@ public class FireControlBlockEntity extends BlockEntity {
                         dir = new double[]{0.0, 1.0, 0.0};
                     }
                     forceScale = 1.0;
-
+                    
                     if (aligned || ++forceVectorPhaseTicks >= FOLLOW_TICKS) {
                         phaseEvent = "FOLLOW→ALIGN(" + (aligned ? "机身到位" : "超时") + ")";
                         forceVectorPhase = ForceVectorPhase.ALIGN;
@@ -5640,7 +8872,7 @@ public class FireControlBlockEntity extends BlockEntity {
                     }
                 }
                 case ALIGN -> {
-
+                    
                     dir = new double[]{0.0, 1.0, 0.0};
                     if (++forceVectorPhaseTicks >= ALIGN_TICKS) {
                         phaseEvent = "ALIGN→IDLE(回中完成)";
@@ -5649,20 +8881,24 @@ public class FireControlBlockEntity extends BlockEntity {
                     }
                 }
                 default -> {
-
+                    
                     dir = new double[]{0.0, 1.0, 0.0};
                 }
             }
         }
 
+        
         if (poseOk) {
             if (gyroOverride) {
-
+                
+                
                 com.helicopter.firecontrol.control.AttitudeTarget.setCurrentUp(owner, bodyUp);
                 attitudeTargetCleared = false;
                 attitudeOwner = owner;
             } else if (normalUp != null) {
-
+                
+                
+                
                 com.helicopter.firecontrol.control.AttitudeTarget.setCurrentUp(owner, normalUp);
                 attitudeTargetCleared = false;
                 attitudeOwner = owner;
@@ -5674,22 +8910,24 @@ public class FireControlBlockEntity extends BlockEntity {
         double[] perTarget = new double[]{
                 dir[0] * magnitude / n, dir[1] * magnitude / n, dir[2] * magnitude / n};
 
+        
         double[] discWorld = poseOk
                 ? com.helicopter.firecontrol.control.TiltLead.localDirToWorld(
                         dir, orientation[0], orientation[1], orientation[2], orientation[3])
                 : null;
         double discTiltDeg = discWorld == null ? Double.NaN
                 : com.helicopter.firecontrol.control.TiltLead.tiltFromUpDeg(discWorld);
-
+        
         double discRelBodyDeg =
                 com.helicopter.firecontrol.control.TiltLead.tiltFromUpDeg(dir);
 
+        
         int applied = 0;
         java.util.Set<BlockPos> written = new java.util.HashSet<>();
         for (BlockPos pos : targets) {
             com.helicopter.firecontrol.runtime.NeoForgeThrustSink.ApplyResult r =
                     currentFccSink.applyReporting(pos, perTarget, lastSubLevel);
-
+            
             boolean throttleOk = com.helicopter.firecontrol.runtime.NeoForgeThrustSink
                     .setThrottle(level, pos, (float) p);
             if (r.forceApplied()) {
@@ -5702,6 +8940,7 @@ public class FireControlBlockEntity extends BlockEntity {
             }
         }
 
+        
         for (BlockPos old : new ArrayList<>(lastForceVectorTargets)) {
             if (written.contains(old)) {
                 continue;
@@ -5712,6 +8951,7 @@ public class FireControlBlockEntity extends BlockEntity {
         lastForceVectorTargets.clear();
         lastForceVectorTargets.addAll(written);
 
+        
         if (!forceVectorWasActive) {
             forceVectorWasActive = true;
             HelicopterFireControl.LOGGER.info(
@@ -5720,6 +8960,7 @@ public class FireControlBlockEntity extends BlockEntity {
                     n, f2(maxTilt), f2(p), forceVectorLinkedTargets == n, worldPosition);
         }
 
+        
         if (phaseEvent != null) {
             HelicopterFireControl.LOGGER.info(
                     "[桨盘时序] {} | 本tick阶段={} 桨盘倾角={}° 机身倾角={}° "
@@ -5731,6 +8972,7 @@ public class FireControlBlockEntity extends BlockEntity {
                     f2(magnitude), f2(forceScale), f2(p));
         }
 
+        
         long now = System.currentTimeMillis();
         if (now - lastForceVectorLogMillis >= 1000L) {
             lastForceVectorLogMillis = now;
@@ -5749,6 +8991,9 @@ public class FireControlBlockEntity extends BlockEntity {
                     n, applied);
         }
     }
+
+    
+
 
     private void clearResidualForceVector() {
         if (lastForceVectorTargets.isEmpty()) {
@@ -5770,8 +9015,25 @@ public class FireControlBlockEntity extends BlockEntity {
                 "[力向量] 已退出力向量模式，残留分配力清零（{} 个目标）", n);
     }
 
+    
+
+
+
+
+
+
+
+
     private static final double ALIGN_TOL_DEG =
             com.helicopter.firecontrol.control.TiltLead.ALIGN_TOL_DEG;
+
+    
+
+
+
+
+
+
 
     @Nullable
     private double[] currentBodyUpVector() {
@@ -5794,6 +9056,20 @@ public class FireControlBlockEntity extends BlockEntity {
             return null;
         }
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
 
     private double currentBankDeg() {
         try {
@@ -5818,6 +9094,13 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+
+
+
+
+
+
     private double currentBodyYawRateDegPerSec() {
         try {
             if (lastSubLevel == null) {
@@ -5838,6 +9121,17 @@ public class FireControlBlockEntity extends BlockEntity {
             return Double.NaN;
         }
     }
+
+    
+
+
+
+
+
+
+
+
+
 
     @Nullable
     private double[] currentOrientationQuat() {
@@ -5860,6 +9154,13 @@ public class FireControlBlockEntity extends BlockEntity {
         return new double[]{qx, qy, qz, qw};
     }
 
+    
+
+
+
+
+
+
     @Nullable
     private double[] tiltUpWorld(double phiPitchDeg, double phiRollDeg) {
         double[] nose = noseDirection();
@@ -5868,6 +9169,15 @@ public class FireControlBlockEntity extends BlockEntity {
         return com.helicopter.firecontrol.control.TiltLead
                 .upTiltedInFrame(phiPitchDeg, phiRollDeg, fx, fz);
     }
+
+    
+
+
+
+
+
+
+
 
     private double[] discDirLocal(double phiPitchDeg, double phiRollDeg) {
         double[] plotNose = noseDirectionRaw();
@@ -5885,9 +9195,34 @@ public class FireControlBlockEntity extends BlockEntity {
         return Math.max(-1.0, Math.min(1.0, v));
     }
 
+    
     private static String f2(double v) {
         return String.format(java.util.Locale.ROOT, "%.2f", v);
     }
+
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private void pitchSignProbe(double errPitch, double pitchTilt, double[] current) {
         try {
@@ -5903,7 +9238,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 lastPitchSignLog = now;
                 String verdict = "样本不足";
                 if (Math.abs(delta) > 0.15 && Math.abs(pitchTilt) > 1.0) {
-
+                    
                     verdict = (Math.signum(delta) == Math.signum(pitchTilt))
                             ? "★反向(异常)：命令下压但机身上仰，符号是反的"
                             : "同向(正常)";
@@ -5919,9 +9254,21 @@ public class FireControlBlockEntity extends BlockEntity {
             }
             lastProbePitch = curPitch;
         } catch (Throwable ignored) {
-
+            
         }
     }
+
+    
+
+
+
+
+
+
+
+
+
+
 
     private void logThrustTiltLimit(boolean isPilot) {
         if (!LOG_TWR_LIMIT || !isPilot) {
@@ -5935,6 +9282,7 @@ public class FireControlBlockEntity extends BlockEntity {
         try {
             String fail = null;
 
+            
             double mass = Double.NaN;
             ServerSubLevel sl = lastSubLevel;
             if (sl == null) {
@@ -5951,6 +9299,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 }
             }
 
+            
             double totalThrust = 0.0;
             if (fail == null) {
                 var thrusters = runtime().thrusters();
@@ -5975,6 +9324,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 }
             }
 
+            
             double p = 0.0;
             if (fail == null) {
                 p = com.helicopter.firecontrol.control.RotorThrottle.getOrInitial(controllerId);
@@ -5983,6 +9333,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 }
             }
 
+            
             String tiltStr = "不可读";
             double[] bodyUp = currentBodyUpVector();
             if (bodyUp != null) {
@@ -6013,19 +9364,25 @@ public class FireControlBlockEntity extends BlockEntity {
                     fmtTwr(limitDeg, "%.1f"), fmtTwr(mass, "%.0f"), fmtTwr(maxThrust, "%.0f"),
                     fmtTwr(twr, "%.2f"), tiltStr);
         } catch (Throwable t) {
-
+            
             HelicopterFireControl.LOGGER.info(
                     "[头瞄] 推力倾角上限 取数失败 原因=异常:{}", t.toString());
         }
     }
 
+    
     private static String fmtTwr(double v, String pattern) {
-
+        
         if (!Double.isFinite(v)) {
             return "--";
         }
         return String.format(java.util.Locale.ROOT, pattern, v);
     }
+
+    
+
+
+
 
     @Nullable
     private double[] currentForwardVector() {
@@ -6053,6 +9410,29 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     @Nullable
     private double[] noseWorldVectorForHud() {
         double[] body = currentForwardVector();
@@ -6068,6 +9448,18 @@ public class FireControlBlockEntity extends BlockEntity {
         return null;
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
     private double lockedNoseYawDeg(double fallbackDeg) {
         double[] dir = noseDirection();
         if (dir == null) {
@@ -6080,9 +9472,36 @@ public class FireControlBlockEntity extends BlockEntity {
         return Double.isFinite(yaw) ? yaw : fallbackDeg;
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     @Nullable
     private double[] desiredForwardVector() {
-
+        
         final HandlingTuning.Snapshot tune = HandlingTuning.get();
         double forward = flightController.getForwardInput();
         double lateral = flightController.getLateralInput();
@@ -6090,6 +9509,8 @@ public class FireControlBlockEntity extends BlockEntity {
         boolean pointerMode = flightController.getMode()
                 == com.helicopter.firecontrol.control.ControlMode.POINTER;
 
+        
+        
         if (pointerMode && this.headAimAwaitAligned) {
             boolean keepHolding = this.headAimAwaitTicks < HEAD_AIM_ALIGN_TIMEOUT_TICKS;
             if (keepHolding) {
@@ -6111,6 +9532,8 @@ public class FireControlBlockEntity extends BlockEntity {
             return hold;
         }
 
+        
+        
         double[] look = null;
         boolean lookFromClient = false;
         if (pointerMode) {
@@ -6127,8 +9550,12 @@ public class FireControlBlockEntity extends BlockEntity {
             }
         }
 
+        
+        
+        
         double[] nose = noseDirection();
-
+        
+        
         diagTargetNose = nose == null ? null : new double[]{nose[0], nose[1], nose[2]};
         diagTargetRawPlot = diagNoseRawPlot == null ? null : new double[]{diagNoseRawPlot[0], diagNoseRawPlot[1], diagNoseRawPlot[2]};
         diagTargetNoseSubUuid = diagNoseSubUuid;
@@ -6147,10 +9574,29 @@ public class FireControlBlockEntity extends BlockEntity {
             }
         }
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         com.helicopter.firecontrol.control.AttitudeAuthority.HeadAimChoice choice = null;
         if (pointerMode && look != null) {
             if (lookFromClient && clientLookIsWorld) {
-
+                
                 choice = new com.helicopter.firecontrol.control.AttitudeAuthority.HeadAimChoice(
                         look.clone(), "world-camera", Double.NaN, Double.NaN);
             } else if (lookFromClient) {
@@ -6164,19 +9610,21 @@ public class FireControlBlockEntity extends BlockEntity {
                             choice.adopted(), f1(choice.angleClientDeg()),
                             f1(choice.anglePlotDeg()), noseSource);
                 }
-                look = choice.target();
+                look = choice.target();   
             } else {
-
+                
                 choice = new com.helicopter.firecontrol.control.AttitudeAuthority.HeadAimChoice(
                         look.clone(), "server", Double.NaN, Double.NaN);
             }
         }
 
+        
         double angleDeg = (look != null && aimNose != null)
                 ? com.helicopter.firecontrol.control.HeadAim.angleBetweenDeg(
                         look[0], look[1], look[2], aimNose[0], aimNose[1], aimNose[2])
                 : Double.NaN;
-
+        
+        
         boolean useHeadAim;
         if (!pointerMode || !Double.isFinite(angleDeg)) {
             useHeadAim = false;
@@ -6189,8 +9637,13 @@ public class FireControlBlockEntity extends BlockEntity {
             if (useHeadAim) this.headAimActiveLatch = true;
         }
 
+        
         long nowMs = System.currentTimeMillis();
 
+        
+        
+        
+        
         if (pointerMode && look != null && nowMs - lastHeadAimWorldLookLogMs >= 1000L) {
             lastHeadAimWorldLookLogMs = nowMs;
             String lookSource = (lookFromClient && clientLookIsWorld) ? "主相机" : "回退 player";
@@ -6218,17 +9671,30 @@ public class FireControlBlockEntity extends BlockEntity {
                     noseSource);
         }
 
+        
         this.headAimYawErrDeg = 0.0;
         if (!pointerMode) {
-            this.headAimModeWasOn = false;
+            this.headAimModeWasOn = false;   
         }
-
+        
         this.headAimLookNormY = 0.0;
-
+        
         this.lastWsPriorityWeight = 0.0;
 
         if (useHeadAim && look != null) {
-
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             double baseX = 0.0;
             double baseZ = -1.0;
             if (aimNose != null) {
@@ -6241,10 +9707,26 @@ public class FireControlBlockEntity extends BlockEntity {
                     baseZ = curForward0[2];
                 }
             }
-
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             double dpsi = 0.0;
             if (ENABLE_WT_HEAD_AIM && aimNose != null) {
-
+                
+                
+                
+                
+                
+                
+                
                 dpsi = com.helicopter.firecontrol.control.HeadAimDirector
                         .yawErrorDeg(aimNose[0], aimNose[1], aimNose[2],
                                 look[0], look[1], look[2]);
@@ -6256,9 +9738,12 @@ public class FireControlBlockEntity extends BlockEntity {
                     dpsi = wrapDeg180(dpsi - this.headAimSwitchErrOffsetDeg);
                 }
             }
-
+            
+            
+            
             this.headAimYawErrDeg = dpsi;
-
+            
+            
             double lookLenSq = look[0] * look[0] + look[1] * look[1] + look[2] * look[2];
             double lookLen = Math.sqrt(Math.max(0.0, lookLenSq));
             this.headAimLookNormY = (lookLen > 1.0e-9 && Double.isFinite(lookLen))
@@ -6267,7 +9752,38 @@ public class FireControlBlockEntity extends BlockEntity {
             double[] pitchTarget = com.helicopter.firecontrol.control.HeadAim
                     .pitchOnlyTarget(baseX, baseZ, look[0], look[1], look[2]);
             if (pitchTarget != null) {
-
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
                 double noseElevDeg = 0.0;
                 double[] curForwardNow = currentForwardVector();
                 if (curForwardNow != null) {
@@ -6283,12 +9799,13 @@ public class FireControlBlockEntity extends BlockEntity {
                     double newElevDeg = com.helicopter.firecontrol.control.HeadAimPriority
                             .blendedPitchElevDeg(lookElevDeg, noseElevDeg, forward,
                                     tune.wsPitch, tune.headAimMaxTilt);
-
+                    
+                    
                     double hx = pitchTarget[0];
                     double hz = pitchTarget[2];
                     double hl = Math.sqrt(hx * hx + hz * hz);
                     if (hl < 1.0e-9) {
-
+                        
                         hx = baseX;
                         hz = baseZ;
                         hl = Math.sqrt(hx * hx + hz * hz);
@@ -6312,20 +9829,41 @@ public class FireControlBlockEntity extends BlockEntity {
                 }
                 return pitchTarget;
             }
-
+            
             return null;
         }
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+
+        
         if (Math.abs(forward) < 1.0e-6 && Math.abs(lateral) < 1.0e-6) {
             return null;
         }
 
+        
+        
+        
+        
         if (nose == null) {
-            return null;
+            return null;   
         }
 
+        
         double curYaw = Math.toDegrees(Math.atan2(-nose[0], -nose[2]));
 
+        
+        
+        
+        
         double wantPitch = -forward * KEY_LOOK_AHEAD_DEG;
         double wantYaw = curYaw;
 
@@ -6338,6 +9876,11 @@ public class FireControlBlockEntity extends BlockEntity {
                 -Math.cos(yr) * cp
         };
     }
+
+    
+
+
+
 
     @Nullable
     private double[] freshClientLook() {
@@ -6352,68 +9895,112 @@ public class FireControlBlockEntity extends BlockEntity {
         return dir;
     }
 
+    
+
+
+
+
+
+
+
+
+
     private static final double KEY_LOOK_AHEAD_DEG = 25.0;
 
+    
     private boolean attitudeTargetCleared = true;
+
+    
+
+    
+
+
+
+
+
 
     private double attitudeLiftScale = 1.0;
 
+    
     private long lastLiftGateLogMs = 0L;
     private String lastLiftGateLog = "";
 
+    
     private double smoothedPitchTiltDeg = 0.0;
     private double smoothedRollTiltDeg = 0.0;
 
+    
+    
     private Boolean lastAttitudePointerMode = null;
 
+    
     private boolean headAimActiveLatch = false;
 
+    
     private double keyAimPitchDeg = 0.0;
-
+    
     private double keyAimRollDeg = 0.0;
 
+    
     private double coordinatedTurnAssistDeg = 0.0;
-
+    
     private long lastCoordinatedTurnAssistLogMs = 0L;
+    
+    private static final double KEY_AIM_RATE_DEG_PER_SEC = com.helicopter.firecontrol.control.KeyAimIntegrator.RATE_DEG_PER_SEC;
+    
+    private static final double KEY_AIM_RETURN_DEG_PER_SEC = com.helicopter.firecontrol.control.KeyAimIntegrator.RETURN_DEG_PER_SEC;
 
-    private static final double KEY_AIM_RATE_DEG_PER_SEC = 60.0;
-
-    private static final double KEY_AIM_RETURN_DEG_PER_SEC = 90.0;
-
+    
     private static double integrateKeyAim(double currentDeg, double input, double maxDeg, double dt) {
-        double cur = Double.isFinite(currentDeg) ? currentDeg : 0.0;
-        double in = Double.isFinite(input) ? Math.max(-1.0, Math.min(1.0, input)) : 0.0;
-        double step;
-        if (Math.abs(in) < 1.0e-6) {
-            step = Math.signum(cur) * Math.min(Math.abs(cur), KEY_AIM_RETURN_DEG_PER_SEC * dt);
-        } else {
-            step = in * KEY_AIM_RATE_DEG_PER_SEC * dt;
-        }
-
-        return Math.max(-maxDeg, Math.min(maxDeg, cur + step));
+        return com.helicopter.firecontrol.control.KeyAimIntegrator
+                .integrate(currentDeg, input, maxDeg, dt);
     }
 
+    
     private static final double ATTITUDE_SMOOTH_DT_SECONDS = 0.05;
+
+    
+
+
+
+
 
     private final com.helicopter.firecontrol.control.AttitudePID.Axis pitchAxis =
             new com.helicopter.firecontrol.control.AttitudePID.Axis();
 
+    
     private final com.helicopter.firecontrol.control.AttitudePID.Axis rollAxis =
             new com.helicopter.firecontrol.control.AttitudePID.Axis();
+
+    
+
+
+
+
+
+
+
 
     @Nullable
     private BlockPos noseHead = null;
     @Nullable
     private BlockPos noseTail = null;
 
+    
     private boolean loggedNoseFacingFallback = false;
+
+    
+
+
+
+
 
     public void setNoseBasis(@Nullable BlockPos head, @Nullable BlockPos tail) {
         this.noseHead = head == null ? null : head.immutable();
         this.noseTail = tail == null ? null : tail.immutable();
-
+        
         this.loggedNoseFacingFallback = false;
-
+        
         pitchAxis.reset();
         rollAxis.reset();
         setChanged();
@@ -6421,15 +10008,42 @@ public class FireControlBlockEntity extends BlockEntity {
                 "[火控] 机头基准已设置 head={} tail={}", this.noseHead, this.noseTail);
     }
 
+    
     @Nullable
     public BlockPos noseHeadPos() {
         return noseHead;
     }
 
+    
     @Nullable
     public BlockPos noseTailPos() {
         return noseTail;
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     @Nullable
     private double[] noseDirection() {
@@ -6443,6 +10057,12 @@ public class FireControlBlockEntity extends BlockEntity {
         return world;
     }
 
+    
+
+
+
+
+
     private double[] plotDirectionToWorld(double[] plot) {
         try {
             if (level == null) {
@@ -6453,7 +10073,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 diagNoseSubText = "null";
                 diagNoseSubUuid = null;
                 diagNoseSubNull = true;
-                return plot;
+                return plot;   
             }
             diagNoseSubUuid = String.valueOf(sub.getUniqueId());
             diagNoseSubText = diagNoseSubUuid;
@@ -6466,12 +10086,12 @@ public class FireControlBlockEntity extends BlockEntity {
             if (q == null) {
                 return plot;
             }
-
+            
             var v = new org.joml.Vector3d(plot[0], plot[1], plot[2]);
             q.transform(v);
             double len = Math.sqrt(v.x * v.x + v.z * v.z);
             if (!Double.isFinite(len) || len < 1.0e-6) {
-                return plot;
+                return plot;   
             }
             return new double[]{v.x / len, 0.0, v.z / len};
         } catch (Throwable t) {
@@ -6479,10 +10099,20 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
     @Nullable
     private double[] noseDirectionRaw() {
         try {
-
+            
             if (noseHead != null && noseTail != null) {
                 double dx = noseHead.getX() - noseTail.getX();
                 double dz = noseHead.getZ() - noseTail.getZ();
@@ -6492,6 +10122,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 }
             }
 
+            
             for (BindTarget t : bindings) {
                 if (t.kind() != BindTarget.Kind.NOSE_MARKER) {
                     continue;
@@ -6505,6 +10136,13 @@ public class FireControlBlockEntity extends BlockEntity {
                 return new double[]{dx / len, 0.0, dz / len};
             }
 
+            
+            
+            
+            
+            
+            
+            
             var state = level == null ? null : level.getBlockState(worldPosition);
             if (state != null) {
                 for (var prop : state.getProperties()) {
@@ -6526,17 +10164,35 @@ public class FireControlBlockEntity extends BlockEntity {
                 }
             }
         } catch (Throwable ignored) {
-
+            
         }
         return null;
     }
 
+    
     private final org.joml.Vector3d cachedForward = new org.joml.Vector3d(0, 0, -1);
 
+    
     @Nullable
     private org.joml.Quaterniond lastOrientation;
 
+    
+
+
+
+
+
+
+
+    
     private long lastQueuedForcesLogMs = 0L;
+
+    
+
+
+
+
+
 
     private void logQueuedForces(@Nullable ServerSubLevel subLevel) {
         if (subLevel == null || level == null) {
@@ -6568,7 +10224,7 @@ public class FireControlBlockEntity extends BlockEntity {
             }
             HelicopterFireControl.LOGGER.info("{}", sb);
         } catch (Throwable ignored) {
-
+            
         }
     }
 
@@ -6579,12 +10235,13 @@ public class FireControlBlockEntity extends BlockEntity {
                     : new org.joml.Quaterniond(pose.orientation());
             final boolean nowOk = now != null && isQuatFinite(now);
             final boolean lastOk = lastOrientation != null && isQuatFinite(lastOrientation);
-
+            
+            
             if (!nowOk || !lastOk) {
                 lastOrientation = nowOk ? now : null;
                 return;
             }
-
+            
             double dot = Math.abs(now.x * lastOrientation.x + now.y * lastOrientation.y
                     + now.z * lastOrientation.z + now.w * lastOrientation.w);
             dot = Math.min(1.0, dot);
@@ -6602,30 +10259,57 @@ public class FireControlBlockEntity extends BlockEntity {
                         worldPosition);
             }
         } catch (Throwable ignored) {
-
+            
         }
     }
 
+    
     private static boolean isQuatFinite(org.joml.Quaterniond q) {
         return Double.isFinite(q.x) && Double.isFinite(q.y)
                 && Double.isFinite(q.z) && Double.isFinite(q.w);
     }
 
+    
     private double lastRequiredLift = 0.0;
 
-    private static final int STATUS_INTERVAL_TICKS = 2;
+    
+    private static final int STATUS_INTERVAL_TICKS = 2;   
 
+    
     private long lastStatusTick = Long.MIN_VALUE;
 
+    
+    private static final int ACOUSTIC_INTERVAL_TICKS = 4;
+    
+    private static final double ACOUSTIC_RANGE = 48.0;
+    
+    private long lastAcousticTick = Long.MIN_VALUE;
+
+    
     private boolean lastSentActive = false;
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private void clearStatusOnClient() {
         if (!lastSentActive) {
-            return;
+            return;   
         }
         long now = level.getGameTime();
         if (now - lastStatusTick < STATUS_INTERVAL_TICKS) {
-            return;
+            return;   
         }
         lastStatusTick = now;
         lastSentActive = false;
@@ -6638,30 +10322,58 @@ public class FireControlBlockEntity extends BlockEntity {
                         0,
                         false,
                         flightController.isLimitOverride(),
-                        0,
+                        0,      
                         0,
                         "",
+                        0,      
                         0,
+                        0,      
                         0,
-                        0,
-                        0,
-                        0,
+                        0,      
+                        0,      
                         worldPosition,
-                        false,
-
+                        false,  
+                        
                         0, new String[0], new int[0], new int[0],
                         0, 0, "",
                         false, false,
-
+                        
                         0, false, false, false, -1, -1,
                         Double.NaN, Double.NaN, Double.NaN,
-
+                        
                         Float.NaN, Float.NaN, Float.NaN));
     }
 
-    private int collectivePercent() {
-        try {
+    
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    private int collectivePercent() {        try {
+            
             double p = com.helicopter.firecontrol.control.RotorThrottle
                     .getOrInitial(controllerId);
             if (!Double.isFinite(p)) {
@@ -6672,6 +10384,38 @@ public class FireControlBlockEntity extends BlockEntity {
             return 0;
         }
     }
+
+    
+
+
+
+    private int powerPercent() {
+        try {
+            double p = shapedCollective01();
+            if (!Double.isFinite(p)) {
+                return 0;
+            }
+            return (int) Math.round(Math.max(0.0, Math.min(1.0, p)) * 100.0);
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private int leverPercent() {
         try {
@@ -6685,6 +10429,21 @@ public class FireControlBlockEntity extends BlockEntity {
             return 0;
         }
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private int leverRatePerSec(boolean isPilot) {
         try {
@@ -6703,18 +10462,66 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     private int holdCollectivePercent() {
         try {
             var thrusters = runtime().thrusters();
             if (thrusters.isEmpty()) {
                 return 0;
             }
-
+            
             double need = lastRequiredLift;
             if (need <= 1.0e-9) {
                 return 0;
             }
 
+            
+            
+            
+            
+            
+            
             double totalThrust = 0.0;
             int withReading = 0;
             for (var t : thrusters) {
@@ -6736,6 +10543,10 @@ public class FireControlBlockEntity extends BlockEntity {
                 return (int) Math.round(Math.max(0.0, Math.min(1.0, hold)) * 100.0);
             }
 
+            
+            
+            
+            
             double maxTotal = 0.0;
             for (var t : thrusters) {
                 maxTotal += t.maxThrust();
@@ -6748,6 +10559,27 @@ public class FireControlBlockEntity extends BlockEntity {
             return 0;
         }
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private int rpmPercent() {
         try {
@@ -6771,13 +10603,27 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
-    private static final double PROP_FULL_RATE = 256.0 * 360.0 / 60.0 / 20.0;
+    
+    private static final double PROP_FULL_RATE = 256.0 * 360.0 / 60.0 / 20.0;   
 
-    private static final double RPM_TO_RAD_PER_TICK = 360.0 / 60.0 / 20.0;
+    
+    private static final double RPM_TO_RAD_PER_TICK = 360.0 / 60.0 / 20.0;      
+
+    
+
+
+
+
+
+
+
+
+
+
 
     @Nullable
     private static Double safePropellerRate(net.minecraft.world.level.block.entity.BlockEntity be) {
-
+        
         try {
             var m = be.getClass().getMethod("getClampedRotationRate");
             Object v = m.invoke(be);
@@ -6785,11 +10631,12 @@ public class FireControlBlockEntity extends BlockEntity {
                 return Math.abs(num.doubleValue());
             }
         } catch (NoSuchMethodException ignored) {
-
+            
         } catch (Throwable ignored) {
-
+            
         }
 
+        
         try {
             var m = be.getClass().getMethod("getSpeed");
             Object v = m.invoke(be);
@@ -6797,13 +10644,36 @@ public class FireControlBlockEntity extends BlockEntity {
                 return Math.abs(num.doubleValue()) * RPM_TO_RAD_PER_TICK;
             }
         } catch (Throwable ignored) {
-
+            
         }
         return null;
     }
 
-    @Nullable
+    
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    @Nullable
+    
     private static int statusModeCode(ControlMode m) {
         if (m == null) return 0;
         return m == ControlMode.KEYBOARD ? 1 : (m == ControlMode.WT_AUTO ? 2 : 0);
@@ -6821,18 +10691,40 @@ public class FireControlBlockEntity extends BlockEntity {
                 return Double.isFinite(d) ? d : null;
             }
         } catch (NoSuchMethodException ignored) {
-
+            
         } catch (Throwable ignored) {
-
+            
         }
         return null;
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
     private void sendStatusToPilot(@Nullable Player pilot, boolean isPilot) {
         long now = level.getGameTime();
 
+        
+        
+        
+        
+        
+        
+        
+        
         if (!(pilot instanceof net.minecraft.server.level.ServerPlayer serverPlayer)) {
-
+            
             lastBalanceNoticeTick = Long.MIN_VALUE;
             clearStatusOnClient();
             return;
@@ -6845,19 +10737,27 @@ public class FireControlBlockEntity extends BlockEntity {
         lastStatusTick = now;
 
         int totalBindings = bindings.size();
-
+        
+        
+        
         int mode = statusModeCode(flightController.getMode());
 
         int activeThrusters = runtime().thrusters().size();
-
+        
+        
         boolean active = isPilot && activeThrusters > 0;
 
+        
         lastSentActive = active;
 
+        
         WeaponHud wpHud = weaponHudSnapshot();
 
+        
         DirectorHud dirHud = directorHudSnapshot(serverPlayer);
 
+        
+        
         double[] noseHud = noseWorldVectorForHud();
         float noseX = Float.NaN;
         float noseY = Float.NaN;
@@ -6881,6 +10781,7 @@ public class FireControlBlockEntity extends BlockEntity {
                         balanceHintText(),
                         collectivePercent(),
                         holdCollectivePercent(),
+                        powerPercent(),
                         rpmPercent(),
                         leverPercent(),
                         leverRatePerSec(isPilot),
@@ -6904,13 +10805,22 @@ public class FireControlBlockEntity extends BlockEntity {
                         dirHud.targetX(),
                         dirHud.targetY(),
                         dirHud.targetZ(),
-
+                        
                         noseX, noseY, noseZ);
 
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(serverPlayer, payload);
 
+        
         notifyBalanceIfNeeded(serverPlayer, payload);
     }
+
+    
+
+    
+
+
+
+
 
     private int balanceStatusCode() {
         var diag = runtime().balanceDiagnosis();
@@ -6925,17 +10835,19 @@ public class FireControlBlockEntity extends BlockEntity {
         };
     }
 
+    
     private int balancePercent() {
         var diag = runtime().balanceDiagnosis();
         if (diag == null) {
             return 0;
         }
         double m = diag.margin();
-
+        
         m = Math.max(-1.0, Math.min(1.0, m));
         return (int) Math.round(m * 100.0);
     }
 
+    
     private String balanceHintText() {
         var diag = runtime().balanceDiagnosis();
         if (diag == null || diag.hint() == null) {
@@ -6944,15 +10856,37 @@ public class FireControlBlockEntity extends BlockEntity {
         return diag.hint();
     }
 
+    
     private long lastBalanceNoticeTick = Long.MIN_VALUE;
+
+    
+
+
+
+
+
+
+
+
 
     public static final int BALANCE_NOTICE_ONCE = 0;
     public static final int BALANCE_NOTICE_ALWAYS = 1;
     public static final int BALANCE_NOTICE_OFF = 2;
-
+    
     public static final int BALANCE_NOTICE_MODE = BALANCE_NOTICE_ONCE;
 
+    
     private static final int BALANCE_NOTICE_INTERVAL = 20 * 5;
+
+    
+
+
+
+
+
+
+
+
 
     private void notifyBalanceIfNeeded(net.minecraft.server.level.ServerPlayer player,
                                        com.helicopter.firecontrol.network.FlightStatusPayload payload) {
@@ -6964,7 +10898,7 @@ public class FireControlBlockEntity extends BlockEntity {
         }
         long now = level.getGameTime();
         if (BALANCE_NOTICE_MODE == BALANCE_NOTICE_ONCE) {
-
+            
             if (lastBalanceNoticeTick != Long.MIN_VALUE) {
                 return;
             }
@@ -6976,17 +10910,29 @@ public class FireControlBlockEntity extends BlockEntity {
 
         var hint = payload.asPlayerHint();
         if (hint != null) {
-            player.displayClientMessage(hint, true);
+            player.displayClientMessage(hint, true);   
         }
     }
+
+    
+
+
+
+
+
+
+
 
     private static String targetId(BlockPos p) {
         return p.getX() + "," + p.getY() + "," + p.getZ();
     }
 
+    
+
+
     private void cutAllThrust(ServerSubLevel sl) {
         if (runtime == null) return;
-        if (sl == null) return;
+        if (sl == null) return;   
         QueuedForceGroup group = sl.getOrCreateQueuedForceGroup(ForceGroups.PROPULSION.get());
         org.joml.Vector3d zero = new org.joml.Vector3d();
         for (com.helicopter.firecontrol.control.FlightRuntime.Thruster t : runtime.thrusters()) {
@@ -6994,6 +10940,36 @@ public class FireControlBlockEntity extends BlockEntity {
             group.applyAndRecordPointForce(localPos, zero);
         }
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+
+
+
+
+
 
     private static boolean isSubLevelUnusable(@Nullable ServerSubLevel subLevel) {
         if (subLevel == null) {
@@ -7009,16 +10985,19 @@ public class FireControlBlockEntity extends BlockEntity {
             }
             return md.isInvalid();
         } catch (Throwable t) {
-
+            
             return true;
         }
     }
 
     private boolean cutAllPersistentAndVerify(@Nullable ServerSubLevel sl, String reason) {
-
+        
+        
+        
         forceVectorWasActive = false;
         lastForceVectorTargets.clear();
 
+        
         if (sl != null) {
             try {
                 cutAllThrust(sl);
@@ -7028,9 +11007,13 @@ public class FireControlBlockEntity extends BlockEntity {
             }
         }
 
+        
+        
+        
+        
         FlightRuntime.ThrustSink sink = sinkOrCreate();
         if (sink == null) {
-
+            
             if (cleanupLogCounter++ % 40 == 0) {
                 HelicopterFireControl.LOGGER.error(
                         "[火控] ★★ {}：sink 不可用，**无法验证**持久分配力已清零，将继续重试", reason);
@@ -7048,6 +11031,7 @@ public class FireControlBlockEntity extends BlockEntity {
                     "[火控] ★★ {}：持久清零验证抛异常 {}", reason, t.toString());
         }
 
+        
         long n = cleanupLogCounter++;
         if (verified) {
             if (n % 40 == 0) {
@@ -7063,15 +11047,25 @@ public class FireControlBlockEntity extends BlockEntity {
         return verified;
     }
 
+    
+
+
+
+
+
+
+
     public void applyClientInput(com.helicopter.firecontrol.network.FlightInputPayload p) {
         FlightController fc = this.flightController;
 
+        
         if (p.freeLook()) {
             fc.pressFreeLook();
         } else if (fc.isFreeLookActive()) {
             fc.releaseFreeLook();
         }
 
+        
         boolean enteredPointerAwait = false;
         if (p.toggleMode()) {
             boolean changed = fc.toggleMode();
@@ -7085,7 +11079,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 this.headAimSwitchErrOffsetDeg = 0.0;
                 this.headAimYawErrDeg = 0.0;
                 if (nowMode.isHeadAimOn()) {
-
+                    
                     this.headAimAwaitAligned = true;
                     this.headAimAwaitTicks = 0;
                     enteredPointerAwait = true;
@@ -7099,13 +11093,22 @@ public class FireControlBlockEntity extends BlockEntity {
             }
         }
 
+        
+        
+        
+        
+        
+        
+        
         if (p.toggleLimitOverride()) {
             fc.toggleLimitOverride();
         }
 
+        
         if (!p.freeLook()) {
             boolean acceptLook = true;
-
+            
+            
             if (fc.getMode() == ControlMode.POINTER && this.headAimAwaitAligned) {
                 if (!enteredPointerAwait && p.pointerAligned()) {
                     this.headAimAwaitAligned = false;
@@ -7123,12 +11126,18 @@ public class FireControlBlockEntity extends BlockEntity {
             if (acceptLook) {
                 double pitchDeg = Math.toDegrees(Math.asin(
                         Math.max(-1.0, Math.min(1.0, p.lookY()))));
-
+                
+                
                 double lookYawDeg = Math.toDegrees(Math.atan2(p.lookX(), -p.lookZ()));
                 fc.setPointerTarget(pitchDeg, lockedNoseYawDeg(lookYawDeg));
 
+                
+                
                 this.clientLookIsWorld = p.lookIsWorld();
 
+                
+                
+                
                 double lx = p.lookX();
                 double ly = p.lookY();
                 double lz = p.lookZ();
@@ -7140,10 +11149,49 @@ public class FireControlBlockEntity extends BlockEntity {
             }
         }
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         if (p.thrustDelta() != 0.0f && !fc.isAltitudeLocked()) {
             fc.adjustThrustMultiplier(p.thrustDelta());
         }
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         if (p.verticalInput() != 0.0f) {
             if (fc.isAltitudeLocked()) {
                 fc.cancelAltitudeLock();
@@ -7155,20 +11203,33 @@ public class FireControlBlockEntity extends BlockEntity {
             }
             fc.setVerticalInput(p.verticalInput());
         } else {
-
+            
             fc.setVerticalInput(0.0f);
         }
 
+        
         if (p.scrollDelta() != 0.0f) {
             double currentAlt = this.worldPosition.getY();
             fc.scrollAltitude(p.scrollDelta(), currentAlt);
         }
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         HandlingTuning.Snapshot shapeTune = HandlingTuning.get();
         final boolean shapeADQE = shapeTune.enableInputShaping || shapeTune.enableLateralYawShaping;
         if (shapeADQE) {
             if (!fc.isFreeLookActive()) {
-
+                
+                
                 inputShapeTargetAD = clampUnit(p.lateralInput());
                 inputShapeTargetQE = clampUnit(p.yawInput());
                 if (shapeTune.enableInputShaping) {
@@ -7184,6 +11245,23 @@ public class FireControlBlockEntity extends BlockEntity {
             fc.setYawInput(p.yawInput());
         }
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         if (p.tiltPresetToggle()) {
             tiltPresetIndex = (tiltPresetIndex + 1)
                     % com.helicopter.firecontrol.control.AttitudePID.TILT_PRESETS.length;
@@ -7199,24 +11277,52 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+
+
+
+
+
     private int tiltPresetIndex = 0;
 
+    
     public double currentMaxTiltDeg() {
         var presets = com.helicopter.firecontrol.control.AttitudePID.TILT_PRESETS;
         int i = Math.max(0, Math.min(presets.length - 1, tiltPresetIndex));
         return presets[i];
     }
 
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
     @Deprecated
     public boolean isBindingMode() {
         return false;
     }
 
+    
+
+
     @Deprecated
     public void setBindingMode(boolean value) {
-
+        
     }
 
+    
+
+
+    
     private String autoYawTailStateForLog() {
         try {
             if (level != null) {
@@ -7235,6 +11341,11 @@ public class FireControlBlockEntity extends BlockEntity {
         }
         return "NO_TAIL";
     }
+
+    
+
+
+
 
     private static BlockEntity weaponProbe(Level level, BlockPos pos) {
         try {
@@ -7256,11 +11367,27 @@ public class FireControlBlockEntity extends BlockEntity {
                 targetPos, net.minecraft.core.registries.BuiltInRegistries.BLOCK
                         .getKey(targetState.getBlock()), kind);
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
         net.minecraft.world.level.block.entity.BlockEntity targetBe = weaponProbe(level, targetPos);
 
+        
+        
+        
+        
+        
+        
+        
         if (com.helicopter.firecontrol.compat.TaovWeaponCompat.isDirector(targetBe)) {
             BindTarget director = BindTarget.capture(level, targetPos, BindTarget.Kind.UNKNOWN);
-
+            
             BindTarget duplicate = null;
             for (BindTarget existing : directorBindings) {
                 if (existing.sameIdentity(director)) {
@@ -7293,7 +11420,10 @@ public class FireControlBlockEntity extends BlockEntity {
 
         if (com.helicopter.firecontrol.compat.TaovWeaponCompat.isWeapon(targetBe)) {
             BindTarget weapon = BindTarget.capture(level, targetPos, BindTarget.Kind.UNKNOWN);
-
+            
+            
+            
+            
             BindTarget duplicate = null;
             for (BindTarget existing : weaponBindings) {
                 if (existing.sameIdentity(weapon)) {
@@ -7330,6 +11460,14 @@ public class FireControlBlockEntity extends BlockEntity {
             return BindTarget.Result.failed("§c该方块不可绑定（支持螺旋桨 / 陀螺仪 / 坐垫 / 武器 / 导演机 / 机头控制器）");
         }
 
+        
+        
+        
+        
+        
+        
+        
+        
         BindTarget candidate = BindTarget.capture(level, targetPos, kind);
         for (BindTarget existing : bindings) {
             if (existing.sameIdentity(candidate)) {
@@ -7338,20 +11476,35 @@ public class FireControlBlockEntity extends BlockEntity {
                 return BindTarget.Result.failed("§e该方块已经绑定过了");
             }
         }
+        
+        
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
         if (HfcRotors.isOurRotor(level.getBlockEntity(targetPos))) {
-
+            
             bindings.add(candidate);
             HfcRotors.bind(level.getBlockEntity(targetPos), controllerId);
-
+            
             RotorTopology.registerController(this);
-
+            
+            
             com.helicopter.firecontrol.control.RotorThrottle.register(controllerId);
             this.setChanged();
             this.sync();
             com.helicopter.firecontrol.HelicopterFireControl.LOGGER.info(
                     "[绑定] 目标 {} 校验=通过", candidate.identityString());
-
+            
+            
+            
+            
             if (kind == BindTarget.Kind.PROPELLER_TILTED) {
                 try {
                     double relX = targetPos.getX() - worldPosition.getX();
@@ -7376,7 +11529,7 @@ public class FireControlBlockEntity extends BlockEntity {
                             autoSign ? verdict : verdict + "（开关关，改按安装朝向分配）",
                             autoSign ? "是" : "否");
                 } catch (Throwable ignored) {
-
+                    
                 }
             }
             return BindTarget.Result.success(
@@ -7384,8 +11537,13 @@ public class FireControlBlockEntity extends BlockEntity {
                             + "（共 " + bindings.size() + " 个）");
         }
 
+        
+        
+        
         boolean linked = false;
-
+        
+        
+        
         boolean fccCapable = false;
         if (BindTarget.isThrusterKind(kind)) {
             boolean fcp = com.helicopter.firecontrol.runtime.NeoForgeThrustSink.isFlightControlPresent();
@@ -7396,6 +11554,24 @@ public class FireControlBlockEntity extends BlockEntity {
                     "[绑定诊断] 推力器检查: FlightControl已安装={} BE={} isThruster={} 走FCC={}",
                     fcp, be == null ? "null" : be.getClass().getName(), isThr, fccCapable);
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             if (!fccCapable) {
                 com.helicopter.firecontrol.HelicopterFireControl.LOGGER.info(
                         "[绑定] 目标 {} 校验=拒绝(不实现飞行控制接口)", candidate.identityString());
@@ -7408,6 +11584,7 @@ public class FireControlBlockEntity extends BlockEntity {
                     .linkThruster(level, targetPos, this.worldPosition);
         }
 
+        
         bindings.add(candidate);
 
         this.setChanged();
@@ -7425,26 +11602,42 @@ public class FireControlBlockEntity extends BlockEntity {
     }
 
     public void unbindAt(Level level, BlockPos targetPos) {
-
+        
         if (level != null && !level.isClientSide) {
             com.helicopter.firecontrol.runtime.NeoForgeThrustSink.unlinkThruster(level, targetPos);
-
+            
+            
             HfcRotors.unbind(level.getBlockEntity(targetPos));
         }
-
+        
+        
+        
+        
+        
+        
+        
+        
         java.util.UUID currentSub = BindTarget.containingSubLevelId(level, targetPos);
         boolean removedAny = bindings.removeIf(t -> sameTargetAt(t, targetPos, currentSub));
-
+        
+        
         boolean removedWeapon = weaponBindings.removeIf(t -> sameTargetAt(t, targetPos, currentSub));
         if (removedAny || removedWeapon) {
             com.helicopter.firecontrol.HelicopterFireControl.LOGGER.info(
                     "[绑定] 解绑 目标 {} 校验=通过(已移除)", BindTarget.describeAt(level, targetPos));
         }
-
+        
         onRotorBindingsChanged();
         this.setChanged();
         this.sync();
     }
+
+    
+
+
+
+
+
 
     private static boolean sameTargetAt(BindTarget stored, BlockPos targetPos,
                                         @Nullable java.util.UUID currentSub) {
@@ -7457,25 +11650,42 @@ public class FireControlBlockEntity extends BlockEntity {
         return stored.subLevelId().equals(currentSub);
     }
 
-    public boolean setThrustAxis(BlockPos targetPos, BindTarget.ThrustAxis axis) {
+    
 
+
+
+
+
+
+
+
+
+    public boolean setThrustAxis(BlockPos targetPos, BindTarget.ThrustAxis axis) {
+        
         java.util.UUID currentSub = BindTarget.containingSubLevelId(level, targetPos);
         for (int i = 0; i < bindings.size(); i++) {
             BindTarget old = bindings.get(i);
             if (!sameTargetAt(old, targetPos, currentSub)) {
                 continue;
             }
-
+            
+            
+            
+            
             bindings.set(i, new BindTarget(old.pos(), old.kind(), old.facing(),
                     old.subLevelId(), old.dimensionId(), null,
                     old.blockId(), old.expectsBlockEntity()));
             this.setChanged();
             this.sync();
-
+            
             return true;
         }
         return false;
     }
+
+    
+
+
 
     private void onRotorBindingsChanged() {
         try {
@@ -7486,10 +11696,11 @@ public class FireControlBlockEntity extends BlockEntity {
                 resetShapedCollectiveMemory();
             }
         } catch (Throwable ignored) {
-
+            
         }
     }
 
+    
     private boolean hasRotorBindings() {
         try {
             for (BindTarget t : bindings) {
@@ -7502,6 +11713,10 @@ public class FireControlBlockEntity extends BlockEntity {
         return false;
     }
 
+    
+
+
+
     public void resetShapedCollectiveMemoryIfNoRotors() {
         try {
             if (!hasRotorBindings()) {
@@ -7511,13 +11726,14 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
     public void clearShapedCollectiveMemoryOnRemove() {
         resetShapedCollectiveMemory();
     }
 
     private void resetShapedCollectiveMemory() {
         this.verticalShapedCollective = Double.NaN;
-        this.envVertCorr = 0.0;
+        this.envVertCorr = 0.0;   
         this.envVertPrevVy = Double.NaN;
         this.envVertLastTick = Long.MIN_VALUE;
     }
@@ -7530,31 +11746,64 @@ public class FireControlBlockEntity extends BlockEntity {
         return bindings.stream().filter(t -> t.kind() == kind).count();
     }
 
+    
+
+    
     public List<BindTarget> getWeaponBindings() {
         return Collections.unmodifiableList(weaponBindings);
     }
 
+    
     public boolean hasWeaponBinding() {
         return !weaponBindings.isEmpty()
                 && com.helicopter.firecontrol.control.WeaponLink.ENABLE_TAOV_WEAPON_LINK;
     }
 
+    
     public int weaponCount() {
         return weaponBindings.size();
     }
 
+    
+
+    
     public List<BindTarget> getDirectorBindings() {
         return Collections.unmodifiableList(directorBindings);
     }
 
+    
     public boolean hasDirectorBinding() {
         return !directorBindings.isEmpty()
                 && com.helicopter.firecontrol.control.WeaponLink.ENABLE_TAOV_WEAPON_LINK;
     }
 
+    
     public int directorCount() {
         return directorBindings.size();
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public int fireBoundWeapons(@Nullable net.minecraft.server.level.ServerPlayer shooter,
                                 @org.jetbrains.annotations.Nullable org.joml.Vector3dc target,
@@ -7570,20 +11819,29 @@ public class FireControlBlockEntity extends BlockEntity {
             return 0;
         }
 
+        
+        
+        
+        
+        
+
+        
+        
         List<BindTarget> snapshot = new ArrayList<>(weaponBindings);
         int fired = 0;
         for (BindTarget t : snapshot) {
-
+            
+            
             BlockEntity be = weaponProbe(level, t.pos());
             if (be == null) {
-                continue;
+                continue;   
             }
             Object raw = com.helicopter.firecontrol.compat.TaovWeaponCompat.tryFireAt(be, target, reason);
             com.helicopter.firecontrol.compat.TaovWeaponCompat.FireOutcome outcome =
                     com.helicopter.firecontrol.compat.TaovWeaponCompat.resultOf(raw);
             if (outcome.ok()) {
                 fired++;
-
+                
                 lastWeaponFireMs.put(t.pos(), System.currentTimeMillis());
             }
             logWeaponFire(t, be, target, aimDistance, outcome);
@@ -7591,8 +11849,10 @@ public class FireControlBlockEntity extends BlockEntity {
         return fired;
     }
 
+    
     private static final long WEAPON_LOG_INTERVAL_MS = 1000L;
 
+    
     private void logWeaponFire(BindTarget t, BlockEntity be, org.joml.Vector3dc target,
                                double aimDistance,
                                com.helicopter.firecontrol.compat.TaovWeaponCompat.FireOutcome outcome) {
@@ -7615,9 +11875,15 @@ public class FireControlBlockEntity extends BlockEntity {
                     com.helicopter.firecontrol.compat.TaovWeaponCompat.describe(be),
                     aimNote);
         } catch (Throwable ignored) {
-
+            
         }
     }
+
+    
+
+
+
+
 
     private boolean anyDirectorLocked() {
         if (directorBindings.isEmpty() || level == null || level.isClientSide) {
@@ -7631,12 +11897,13 @@ public class FireControlBlockEntity extends BlockEntity {
                     return true;
                 }
             } catch (Throwable ignored) {
-
+                
             }
         }
         return false;
     }
 
+    
     private static String fmt1(double v) {
         if (!Double.isFinite(v)) {
             return "NaN";
@@ -7644,15 +11911,34 @@ public class FireControlBlockEntity extends BlockEntity {
         return String.format(java.util.Locale.ROOT, "%.1f", v);
     }
 
+    
+
+    
+
+
+
+
+
+
+
     private record WeaponHud(int count, String[] names, int[] states, int[] cooldownMs,
                              int readyCount, int maxCooldownMs, String statusText,
                              boolean hasMachineGun, boolean hasRocket) {
-
+        
         static WeaponHud empty() {
             return new WeaponHud(0, new String[0], new int[0], new int[0],
                     0, 0, "", false, false);
         }
     }
+
+    
+
+
+
+
+
+
+
 
     private WeaponHud weaponHudSnapshot() {
         final int total = weaponBindings.size();
@@ -7665,7 +11951,8 @@ public class FireControlBlockEntity extends BlockEntity {
         final long ownCooldownMs = cfg == null
                 ? com.helicopter.firecontrol.control.WeaponLink.DEFAULT_FIRE_COOLDOWN_MS
                 : Math.max(0, cfg.weaponFireCooldownMs);
-
+        
+        
         final int shown = Math.min(total,
                 com.helicopter.firecontrol.control.WeaponHudStatus.MAX_ROWS);
         final String[] names = new String[shown];
@@ -7685,7 +11972,7 @@ public class FireControlBlockEntity extends BlockEntity {
             try {
                 be = weaponProbe(level, t.pos());
             } catch (Throwable ignored) {
-
+                
             }
             int kind = com.helicopter.firecontrol.compat.TaovWeaponCompat.kindOf(be);
             if (kind == com.helicopter.firecontrol.compat.TaovWeaponCompat.KIND_MACHINE_GUN) {
@@ -7697,7 +11984,8 @@ public class FireControlBlockEntity extends BlockEntity {
             com.helicopter.firecontrol.compat.TaovWeaponCompat.WeaponReadiness r =
                     com.helicopter.firecontrol.compat.TaovWeaponCompat.readiness(
                             be, ownRemainingCooldownMs(t.pos(), now, ownCooldownMs));
-
+            
+            
             int state = r.state();
             if (state == com.helicopter.firecontrol.control.WeaponHudStatus.STATE_READY) {
                 ready++;
@@ -7722,6 +12010,21 @@ public class FireControlBlockEntity extends BlockEntity {
                 hasMg, hasRocket);
     }
 
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
     private record DirectorHud(int count, boolean hasDirector, boolean locked, boolean targetValid,
                                int qualityPercent, int distanceM,
                                double targetX, double targetY, double targetZ) {
@@ -7730,6 +12033,21 @@ public class FireControlBlockEntity extends BlockEntity {
                     Double.NaN, Double.NaN, Double.NaN);
         }
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private DirectorHud directorHudSnapshot(@Nullable Player pilot) {
         final int total = directorBindings.size();
@@ -7749,7 +12067,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 ez = eye.z;
             }
         } catch (Throwable ignored) {
-
+            
         }
 
         com.helicopter.firecontrol.compat.TaovWeaponCompat.DirectorState chosen = null;
@@ -7762,10 +12080,10 @@ public class FireControlBlockEntity extends BlockEntity {
             try {
                 be = level.getBlockEntity(t.pos());
             } catch (Throwable ignored) {
-
+                
             }
             if (com.helicopter.firecontrol.compat.TaovWeaponCompat.isDirector(be)) {
-                hasDirector = true;
+                hasDirector = true;   
             }
             com.helicopter.firecontrol.compat.TaovWeaponCompat.DirectorState s =
                     com.helicopter.firecontrol.compat.TaovWeaponCompat.readDirector(be);
@@ -7775,23 +12093,24 @@ public class FireControlBlockEntity extends BlockEntity {
             anyKnown = true;
             if (s.locked()) {
                 chosen = s;
-                break;
+                break;      
             }
             if (firstWithTarget == null && hasFiniteTarget(s)) {
-                firstWithTarget = s;
+                firstWithTarget = s;   
             }
             if (chosen == null) {
-                chosen = s;
+                chosen = s; 
             }
         }
         if (chosen == null) {
-
+            
+            
             logDirectorState(total, hasDirector, false, Double.NaN, false,
                     Double.NaN, Double.NaN, Double.NaN, Double.NaN, anyKnown);
             return new DirectorHud(total, hasDirector, false, false, -1, -1,
                     Double.NaN, Double.NaN, Double.NaN);
         }
-
+        
         if (!chosen.locked() && firstWithTarget != null) {
             chosen = firstWithTarget;
         }
@@ -7816,6 +12135,15 @@ public class FireControlBlockEntity extends BlockEntity {
                 targetValid ? chosen.targetZ() : Double.NaN);
     }
 
+    
+
+
+
+
+
+
+
+
     private static boolean hasFiniteTarget(
             com.helicopter.firecontrol.compat.TaovWeaponCompat.DirectorState s) {
         return s != null
@@ -7824,7 +12152,17 @@ public class FireControlBlockEntity extends BlockEntity {
                 && Double.isFinite(s.targetZ());
     }
 
+    
     private static final long DIRECTOR_LOG_INTERVAL_MS = 1000L;
+
+    
+
+
+
+
+
+
+
 
     private void logDirectorState(int count, boolean hasDirector, boolean locked,
                                   double quality, boolean targetValid,
@@ -7852,9 +12190,13 @@ public class FireControlBlockEntity extends BlockEntity {
                     q, target, d,
                     count, hasDirector ? "是" : "否");
         } catch (Throwable ignored) {
-
+            
         }
     }
+
+    
+
+
 
     private long ownRemainingCooldownMs(BlockPos weaponPos, long nowMs, long cooldownMs) {
         if (weaponPos == null || cooldownMs <= 0L) {
@@ -7870,6 +12212,11 @@ public class FireControlBlockEntity extends BlockEntity {
         }
         return Math.max(0L, cooldownMs - elapsed);
     }
+
+
+    
+
+
 
     private void pruneInvalidWeaponBindings(@Nullable java.util.UUID ownerSub) {
         if (weaponBindings.isEmpty() || level == null || level.isClientSide) {
@@ -7893,7 +12240,8 @@ public class FireControlBlockEntity extends BlockEntity {
         }
         int n = invalid.size();
         weaponBindings.removeAll(invalid);
-
+        
+        
         if (!lastWeaponFireMs.isEmpty()) {
             lastWeaponFireMs.keySet().removeIf(
                     pos -> weaponBindings.stream().noneMatch(t -> t.pos().equals(pos)));
@@ -7902,6 +12250,9 @@ public class FireControlBlockEntity extends BlockEntity {
         com.helicopter.firecontrol.HelicopterFireControl.LOGGER.info(
                 "[武器] 清理失效武器 {} 条 @ 火控 {}", n, worldPosition);
     }
+
+    
+
 
     private void pruneInvalidDirectorBindings(@Nullable java.util.UUID ownerSub) {
         if (directorBindings.isEmpty() || level == null || level.isClientSide) {
@@ -7930,7 +12281,30 @@ public class FireControlBlockEntity extends BlockEntity {
                 "[导演机] 清理失效导演机 {} 条 @ 火控 {}", n, worldPosition);
     }
 
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static final boolean ENABLE_BINDING_PRUNE = true;
+
+    
+
+
+
+
 
     private static final int BINDING_PRUNE_INTERVAL_TICKS = resolveBindingPruneInterval();
 
@@ -7943,7 +12317,18 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
     private long lastBindingPruneTick = Long.MIN_VALUE;
+
+    
+
+
+
+
+
+
+
+
 
     public void pruneInvalidBindings() {
         if (!ENABLE_BINDING_PRUNE || level == null || level.isClientSide
@@ -7957,22 +12342,32 @@ public class FireControlBlockEntity extends BlockEntity {
         }
         lastBindingPruneTick = now;
 
+        
         java.util.UUID ownerSub = BindTarget.containingSubLevelId(level, worldPosition);
 
+        
+        
+        
+        
+        
         migrateBindingsToOwnSubLevel(ownerSub);
 
+        
+        
+        
         pruneInvalidWeaponBindings(ownerSub);
-
+        
         pruneInvalidDirectorBindings(ownerSub);
 
         List<BindTarget> invalid = null;
         String sampleReason = null;
         for (BindTarget t : bindings) {
-
+            
             if (t.isValidIn(level, ownerSub)) {
                 continue;
             }
-
+            
+            
             String reason = t.invalidReason(level, ownerSub);
             if (reason == null) {
                 continue;
@@ -7986,9 +12381,11 @@ public class FireControlBlockEntity extends BlockEntity {
             }
         }
         if (invalid == null) {
-            return;
+            return;   
         }
 
+        
+        
         for (BindTarget t : invalid) {
             try {
                 net.minecraft.world.level.block.entity.BlockEntity targetBe =
@@ -8006,15 +12403,34 @@ public class FireControlBlockEntity extends BlockEntity {
 
         int n = invalid.size();
         bindings.removeAll(invalid);
-
+        
         onRotorBindingsChanged();
-
+        
+        
+        
         this.setChanged();
-
+        
         com.helicopter.firecontrol.HelicopterFireControl.LOGGER.info(
                 "[绑定] 清理失效 {} 条（原因样例：{}）@ 火控 {}",
                 n, sampleReason, worldPosition);
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private void migrateBindingsToOwnSubLevel(@javax.annotation.Nullable java.util.UUID ownerSub) {
         if (ownerSub == null || level == null || level.isClientSide) {
@@ -8032,12 +12448,12 @@ public class FireControlBlockEntity extends BlockEntity {
                 if (!level.isLoaded(t.pos())) {
                     continue;
                 }
-
+                
                 java.util.UUID containing = BindTarget.containingSubLevelId(level, t.pos());
                 if (!ownerSub.equals(containing)) {
                     continue;
                 }
-
+                
                 var state = level.getBlockState(t.pos());
                 boolean blockOk = t.blockId() != null
                         ? t.blockId().equals(net.minecraft.core.registries.BuiltInRegistries
@@ -8058,6 +12474,8 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+
     public FlightController flight() {
         return flightController;
     }
@@ -8065,6 +12483,8 @@ public class FireControlBlockEntity extends BlockEntity {
     public ControlMode getControlMode() {
         return flightController.getMode();
     }
+
+    
 
     private void sync() {
         if (level != null && !level.isClientSide) {
@@ -8078,10 +12498,12 @@ public class FireControlBlockEntity extends BlockEntity {
         sync();
     }
 
+    
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-
+        
         tag.putUUID(TAG_CONTROLLER_ID, controllerId);
 
         ListTag list = new ListTag();
@@ -8089,13 +12511,15 @@ public class FireControlBlockEntity extends BlockEntity {
             list.add(target.save());
         }
         tag.put(TAG_BINDINGS, list);
-
+        
+        
         ListTag weaponList = new ListTag();
         for (BindTarget target : weaponBindings) {
             weaponList.add(target.save());
         }
         tag.put(TAG_WEAPON_BINDINGS, weaponList);
-
+        
+        
         ListTag directorList = new ListTag();
         for (BindTarget target : directorBindings) {
             directorList.add(target.save());
@@ -8104,11 +12528,11 @@ public class FireControlBlockEntity extends BlockEntity {
         tag.putBoolean(TAG_MODE, bindingMode);
         tag.putString(TAG_CONTROL_MODE, flightController.getMode().name());
         tag.putBoolean(TAG_LIMIT_OVERRIDE, flightController.isLimitOverride());
-
+        
         tag.put("FlightKeys", flightKeyConfig.save());
-
+        
         tag.put("RemoteKeys", remoteKeys.save());
-
+        
         if (noseHead != null) {
             tag.putIntArray("NoseHead",
                     new int[]{noseHead.getX(), noseHead.getY(), noseHead.getZ()});
@@ -8122,7 +12546,7 @@ public class FireControlBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-
+        
         if (tag.hasUUID(TAG_CONTROLLER_ID)) {
             try {
                 java.util.UUID loaded = tag.getUUID(TAG_CONTROLLER_ID);
@@ -8133,6 +12557,11 @@ public class FireControlBlockEntity extends BlockEntity {
             }
         }
 
+        
+        
+        
+        
+        
         this.nbtHadConfig = tag.contains(TAG_CONTROL_MODE) || tag.contains("NoseHead");
 
         bindings.clear();
@@ -8142,7 +12571,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 BindTarget.fromTag(list.getCompound(i)).ifPresent(bindings::add);
             }
         }
-
+        
         weaponBindings.clear();
         if (tag.contains(TAG_WEAPON_BINDINGS, Tag.TAG_LIST)) {
             ListTag weaponList = tag.getList(TAG_WEAPON_BINDINGS, Tag.TAG_COMPOUND);
@@ -8150,7 +12579,7 @@ public class FireControlBlockEntity extends BlockEntity {
                 BindTarget.fromTag(weaponList.getCompound(i)).ifPresent(weaponBindings::add);
             }
         }
-
+        
         directorBindings.clear();
         if (tag.contains(TAG_DIRECTOR_BINDINGS, Tag.TAG_LIST)) {
             ListTag directorList = tag.getList(TAG_DIRECTOR_BINDINGS, Tag.TAG_COMPOUND);
@@ -8158,22 +12587,23 @@ public class FireControlBlockEntity extends BlockEntity {
                 BindTarget.fromTag(directorList.getCompound(i)).ifPresent(directorBindings::add);
             }
         }
-
+        
+        
         cfcLinkVerified = false;
         cfcLinkAttemptTick = Long.MIN_VALUE;
         lastCfcLinkLogMillis = 0L;
         cfcRelinkWarned.clear();
         forceVectorLinkWarned.clear();
         this.bindingMode = tag.getBoolean(TAG_MODE);
-
+        
         if (tag.contains("FlightKeys", Tag.TAG_COMPOUND)) {
             flightKeyConfig.load(tag.getCompound("FlightKeys"));
         }
-
+        
         if (tag.contains("RemoteKeys", Tag.TAG_COMPOUND)) {
             remoteKeys.load(tag.getCompound("RemoteKeys"));
         }
-
+        
         if (tag.contains("NoseHead")) {
             int[] h = tag.getIntArray("NoseHead");
             if (h.length >= 3) {
@@ -8198,10 +12628,11 @@ public class FireControlBlockEntity extends BlockEntity {
                     flightController.toggleMode();
                 }
             } catch (IllegalArgumentException ignored) {
-
+                
             }
         }
 
+        
         this.discTiltSyncActive = tag.getBoolean("DiscTiltActive");
         this.discTiltSyncDir = null;
         if (this.discTiltSyncActive && tag.contains("DiscTiltX")) {
@@ -8217,7 +12648,25 @@ public class FireControlBlockEntity extends BlockEntity {
         } else {
             this.discTiltSyncActive = false;
         }
+        
+        this.visualTiltSyncActive = tag.getBoolean("VisualTiltActive");
+        this.visualTiltSyncDir = null;
+        if (this.visualTiltSyncActive && tag.contains("VisualTiltX")) {
+            double vx = tag.getDouble("VisualTiltX");
+            double vy = tag.getDouble("VisualTiltY");
+            double vz = tag.getDouble("VisualTiltZ");
+            if (Double.isFinite(vx) && Double.isFinite(vy) && Double.isFinite(vz)) {
+                this.visualTiltSyncDir = new double[]{vx, vy, vz};
+                this.visualTiltSyncStamp = System.currentTimeMillis();
+            } else {
+                this.visualTiltSyncActive = false;
+            }
+        } else {
+            this.visualTiltSyncActive = false;
+        }
     }
+
+    
 
     @Nullable
     @Override
@@ -8228,13 +12677,20 @@ public class FireControlBlockEntity extends BlockEntity {
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = this.saveWithoutMetadata(registries);
-
+        
+        
         tag.putBoolean("DiscTiltActive", discTiltSyncActive);
         if (discTiltSyncActive && discTiltSyncDir != null) {
-
+            
             tag.putDouble("DiscTiltX", discTiltSyncDir[0]);
             tag.putDouble("DiscTiltY", discTiltSyncDir[1]);
             tag.putDouble("DiscTiltZ", discTiltSyncDir[2]);
+        }
+        tag.putBoolean("VisualTiltActive", visualTiltSyncActive);
+        if (visualTiltSyncActive && visualTiltSyncDir != null) {
+            tag.putDouble("VisualTiltX", visualTiltSyncDir[0]);
+            tag.putDouble("VisualTiltY", visualTiltSyncDir[1]);
+            tag.putDouble("VisualTiltZ", visualTiltSyncDir[2]);
         }
         return tag;
     }
@@ -8248,16 +12704,52 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     private static final String BASELINE_DATA_NAME =
             "helicopter_firecontrol_controller_baseline";
 
+    
     private static final int BASELINE_MAX_ENTRIES = 100;
 
+    
     private static final long BASELINE_TTL_MILLIS = 60L * 60L * 1000L;
 
+    
     private boolean nbtHadConfig = false;
 
+    
     private boolean baselineRestoreAttempted = false;
+
+    
+
+
+
+
 
     public static final class ControllerBaselineData
             extends net.minecraft.world.level.saveddata.SavedData {
@@ -8288,6 +12780,7 @@ public class FireControlBlockEntity extends BlockEntity {
             return tag;
         }
 
+        
         void remember(CompoundTag entry) {
             pruneExpired();
             entries.removeIf(e -> sameKey(e, entry));
@@ -8297,6 +12790,11 @@ public class FireControlBlockEntity extends BlockEntity {
             }
             setDirty();
         }
+
+        
+
+
+
 
         @Nullable
         CompoundTag takeNearest(@Nullable net.minecraft.resources.ResourceLocation dim,
@@ -8346,12 +12844,18 @@ public class FireControlBlockEntity extends BlockEntity {
         }
     }
 
+    
     @Nullable
     private static ControllerBaselineData baselineStore(
             net.minecraft.server.level.ServerLevel sl) {
         return sl.getDataStorage().computeIfAbsent(
                 ControllerBaselineData.FACTORY, BASELINE_DATA_NAME);
     }
+
+    
+
+
+
 
     private void rememberControllerBaseline() {
         if (!(level instanceof net.minecraft.server.level.ServerLevel sl)) {
@@ -8385,6 +12889,11 @@ public class FireControlBlockEntity extends BlockEntity {
                 flightController.getMode().label(), currentMaxTiltDeg(), shortPos(worldPosition));
     }
 
+    
+
+
+
+
     private boolean restoreControllerBaseline() {
         if (!(level instanceof net.minecraft.server.level.ServerLevel sl)) {
             return false;
@@ -8405,6 +12914,7 @@ public class FireControlBlockEntity extends BlockEntity {
         int deltaY = worldPosition.getY() - oldY;
         int deltaZ = worldPosition.getZ() - oldZ;
 
+        
         boolean noseRestored = false;
         String noseBefore = "无";
         if (e.contains("NoseHead") && e.contains("NoseTail")) {
@@ -8419,30 +12929,32 @@ public class FireControlBlockEntity extends BlockEntity {
                 this.noseHead = new BlockPos(shifted[0], shifted[1], shifted[2]);
                 this.noseTail = new BlockPos(shifted[3], shifted[4], shifted[5]);
                 this.loggedNoseFacingFallback = false;
-
+                
                 pitchAxis.reset();
                 rollAxis.reset();
                 noseRestored = true;
             }
         }
 
+        
         ControlMode savedMode = null;
         if (e.contains("Mode")) {
             try {
                 savedMode = ControlMode.valueOf(e.getString("Mode"));
             } catch (IllegalArgumentException ignored) {
-
+                
             }
         }
         flightController.restoreMode(savedMode);
 
+        
         var presets = com.helicopter.firecontrol.control.AttitudePID.TILT_PRESETS;
         tiltPresetIndex = Math.max(0, Math.min(presets.length - 1, e.getInt("TiltPreset")));
         if (e.contains("FlightKeys", Tag.TAG_COMPOUND)) {
             flightKeyConfig.load(e.getCompound("FlightKeys"));
         }
 
-        this.setChanged();
+        this.setChanged();   
         HelicopterFireControl.LOGGER.info(
                 "[绑定] 重绑后基准/方向校准=机头[{} -> {}] 平移=({},{},{})"
                         + " 模式={} 倾角档={}° @ {}",
@@ -8453,6 +12965,12 @@ public class FireControlBlockEntity extends BlockEntity {
         return noseRestored || savedMode != null;
     }
 
+    
+
+
+
+
+
     @Override
     public void setRemoved() {
         try {
@@ -8460,10 +12978,13 @@ public class FireControlBlockEntity extends BlockEntity {
                 rememberControllerBaseline();
             }
         } catch (Throwable t) {
-
+            
             HelicopterFireControl.LOGGER.warn("[绑定] 记住火控基准失败（不影响拆除）", t);
         }
-
+        
+        
+        
+        
         try {
             Object owner = lastSubLevel != null ? (Object) lastSubLevel : attitudeOwner;
             com.helicopter.firecontrol.control.AttitudeTarget.refreshStamp(owner);
@@ -8471,10 +12992,17 @@ public class FireControlBlockEntity extends BlockEntity {
                 com.helicopter.firecontrol.control.BalanceCenter.clear(lastSubLevel);
             }
         } catch (Throwable ignored) {
-
+            
         }
         super.setRemoved();
     }
+
+    
+
+
+
+
+
 
     private boolean isBlockActuallyGone() {
         try {
@@ -8485,7 +13013,7 @@ public class FireControlBlockEntity extends BlockEntity {
                     level.getBlockState(worldPosition);
             return here.isAir() || here.getBlock() != getBlockState().getBlock();
         } catch (Throwable t) {
-
+            
             return false;
         }
     }
@@ -8494,3 +13022,4 @@ public class FireControlBlockEntity extends BlockEntity {
         return pos.getX() + "," + pos.getY() + "," + pos.getZ();
     }
 }
+

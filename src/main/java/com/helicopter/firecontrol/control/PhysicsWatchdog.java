@@ -1,29 +1,69 @@
 package com.helicopter.firecontrol.control;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class PhysicsWatchdog {
 
+    
     public enum Health {
-
+        
         OK,
-
+        
         REMOVED,
-
+        
         BAD_MASS,
-
+        
         BAD_POSE,
-
+        
         LOCKED
     }
 
+    
     private static final int LOCK_THRESHOLD = 40;
 
+    
     private boolean locked = false;
 
+    
     private int consecutiveFailures = 0;
 
+    
     private Health lastHealth = Health.OK;
 
     private Health lastReported = null;
+
+    
+
+
+
+
+
+
 
     public Health check(boolean removed, double mass, boolean poseFinite) {
         if (locked) {
@@ -34,7 +74,7 @@ public final class PhysicsWatchdog {
         Health h;
         if (removed) {
             h = Health.REMOVED;
-            consecutiveFailures = 0;
+            consecutiveFailures = 0;   
         } else if (!poseFinite) {
             h = Health.BAD_POSE;
             consecutiveFailures++;
@@ -55,27 +95,36 @@ public final class PhysicsWatchdog {
         return h;
     }
 
+    
     public boolean allowsForce() {
         return !locked && lastHealth == Health.OK;
     }
 
+    
     public boolean isLocked() {
         return locked;
     }
 
+    
     public int consecutiveFailures() {
         return consecutiveFailures;
     }
 
+    
     public Health health() {
         return lastHealth;
     }
+
+    
+
+
+
 
     public boolean shouldReport() {
         if (lastHealth == lastReported) {
             return false;
         }
-
+        
         if (lastHealth == Health.OK) {
             lastReported = lastHealth;
             return false;
@@ -84,6 +133,7 @@ public final class PhysicsWatchdog {
         return true;
     }
 
+    
     public String playerMessage() {
         return switch (lastHealth) {
             case OK -> "";
@@ -100,6 +150,7 @@ public final class PhysicsWatchdog {
         };
     }
 
+    
     public void reset() {
         locked = false;
         consecutiveFailures = 0;

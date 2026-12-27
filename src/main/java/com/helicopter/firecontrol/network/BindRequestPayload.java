@@ -18,6 +18,36 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public record BindRequestPayload(BlockPos controllerPos, BlockPos targetPos) implements CustomPacketPayload {
 
     public static final ResourceLocation ID =
@@ -25,8 +55,15 @@ public record BindRequestPayload(BlockPos controllerPos, BlockPos targetPos) imp
 
     public static final Type<BindRequestPayload> TYPE = new Type<>(ID);
 
+    
+
+
+
+
+
     public static final boolean STRICT_SERVER_SIDE_BINDING = true;
 
+    
     private static final double MAX_BIND_DISTANCE = 16.0;
 
     public static final StreamCodec<RegistryFriendlyByteBuf, BindRequestPayload> CODEC =
@@ -41,6 +78,9 @@ public record BindRequestPayload(BlockPos controllerPos, BlockPos targetPos) imp
         return TYPE;
     }
 
+    
+
+
     public static void handle(BindRequestPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) {
@@ -54,6 +94,14 @@ public record BindRequestPayload(BlockPos controllerPos, BlockPos targetPos) imp
                 return;
             }
 
+            
+            
+            
+            
+            
+            
+            
+            
             double distSq;
             try {
                 var worldCenter = dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(
@@ -65,7 +113,7 @@ public record BindRequestPayload(BlockPos controllerPos, BlockPos targetPos) imp
                         payload.controllerPos().getY() + 0.5,
                         payload.controllerPos().getZ() + 0.5);
             }
-
+            
             if (distSq > MAX_BIND_DISTANCE * MAX_BIND_DISTANCE) {
                 HelicopterFireControl.LOGGER.info(
                         "[绑定] 目标 {} 校验=拒绝(离火控太远 {})",
@@ -90,15 +138,26 @@ public record BindRequestPayload(BlockPos controllerPos, BlockPos targetPos) imp
         });
     }
 
+    
+
+
+
+
     @org.jetbrains.annotations.Nullable
     private static String strictValidate(BindRequestPayload payload, ServerPlayer player, Level level) {
         BlockPos target = payload.targetPos();
 
+        
         BindTarget.Kind kind = BindTarget.classify(level.getBlockState(target));
         if (kind == BindTarget.Kind.UNKNOWN) {
             return "§c[火控] 该方块不可绑定";
         }
 
+        
+        
+        
+        
+        
         BindingSession session = BindingSessions.get(player, level.getGameTime());
         boolean fromServerCandidate = session != null
                 && session.controllerPos().equals(payload.controllerPos())
@@ -107,6 +166,7 @@ public record BindRequestPayload(BlockPos controllerPos, BlockPos targetPos) imp
             return null;
         }
 
+        
         BlockPos sightPos = null;
         try {
             HitResult hit = player.pick(MAX_BIND_DISTANCE, 1.0F, false);
@@ -114,7 +174,7 @@ public record BindRequestPayload(BlockPos controllerPos, BlockPos targetPos) imp
                 sightPos = blockHit.getBlockPos();
             }
         } catch (Throwable t) {
-
+            
             HelicopterFireControl.LOGGER.warn("[绑定] 视线反查失败，按拒绝处理", t);
             return "§c[火控] 绑定目标与视线不一致，已拒绝";
         }
@@ -122,6 +182,7 @@ public record BindRequestPayload(BlockPos controllerPos, BlockPos targetPos) imp
             return "§c[火控] 绑定目标与视线不一致，已拒绝";
         }
 
+        
         double eyeDistSq;
         try {
             var worldTarget = dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(
@@ -132,7 +193,8 @@ public record BindRequestPayload(BlockPos controllerPos, BlockPos targetPos) imp
                     target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
         }
         if (eyeDistSq > MAX_BIND_DISTANCE * MAX_BIND_DISTANCE) {
-
+            
+            
             return "§c[火控] 绑定目标与视线不一致，已拒绝";
         }
         return null;

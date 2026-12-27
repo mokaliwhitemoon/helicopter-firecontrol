@@ -11,10 +11,50 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import org.jetbrains.annotations.Nullable;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public class NoseControlBlock extends Block {
 
     public static final MapCodec<NoseControlBlock> CODEC = simpleCodec(NoseControlBlock::new);
 
+    
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     public NoseControlBlock(Properties properties) {

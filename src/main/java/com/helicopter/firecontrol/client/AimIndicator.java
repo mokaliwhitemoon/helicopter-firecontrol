@@ -8,26 +8,77 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.core.Direction;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class AimIndicator {
 
+    
     private static final int CIRCLE_RADIUS = 14;
 
+    
     private static final int BOX_HALF = 6;
 
+    
     private static final int COLOR_AIM = 0xFFFFFFFF;
 
+    
     private static final int COLOR_NOSE = 0xFF44FFEE;
 
+    
     private static final int COLOR_ALIGNED = 0xFF44FF44;
 
+    
     private static final double ALIGN_PX = 4.0;
 
+    
     private static final double PX_PER_DEG = 4.0;
 
+    
     private static final double MAX_OFFSET_PX = 120.0;
 
     private AimIndicator() {
     }
+
+    
+
+
+
+
+
 
     public static void draw(GuiGraphics g, int cx, int cy) {
         Minecraft mc = Minecraft.getInstance();
@@ -35,11 +86,13 @@ public final class AimIndicator {
             return;
         }
 
+        
         double[] nose = noseDirection(mc);
         if (nose == null) {
-            return;
+            return;   
         }
 
+        
         var look = mc.player.getLookAngle();
         double llen = Math.sqrt(look.x * look.x + look.y * look.y + look.z * look.z);
         if (llen < 1.0e-9) {
@@ -47,17 +100,28 @@ public final class AimIndicator {
         }
         double lx = look.x / llen, ly = look.y / llen, lz = look.z / llen;
 
+        
+        
+        
         double noseYaw = Math.toDegrees(Math.atan2(-nose[0], -nose[2]));
         double lookYaw = Math.toDegrees(Math.atan2(-lx, -lz));
         double dYaw = wrapDeg(lookYaw - noseYaw);
 
+        
         double nosePitch = Math.toDegrees(Math.asin(clamp(nose[1])));
         double lookPitch = Math.toDegrees(Math.asin(clamp(ly)));
         double dPitch = lookPitch - nosePitch;
 
+        
+        
+        
+        
+        
+        
         double offX = -dYaw * PX_PER_DEG;
         double offY = dPitch * PX_PER_DEG;
 
+        
         double dist = Math.hypot(offX, offY);
         if (dist > MAX_OFFSET_PX) {
             offX *= MAX_OFFSET_PX / dist;
@@ -70,14 +134,25 @@ public final class AimIndicator {
 
         boolean aligned = dist <= ALIGN_PX;
 
+        
         drawCircle(g, cx, cy, CIRCLE_RADIUS, aligned ? COLOR_ALIGNED : COLOR_AIM);
 
+        
         drawSquare(g, noseX, noseY, BOX_HALF, aligned ? COLOR_ALIGNED : COLOR_NOSE);
 
+        
         if (aligned) {
             g.fill(cx - 1, cy - 1, cx + 1, cy + 1, COLOR_ALIGNED);
         }
     }
+
+    
+
+
+
+
+
+
 
     private static double[] noseDirection(Minecraft mc) {
         try {
@@ -119,6 +194,7 @@ public final class AimIndicator {
         return Math.max(-1.0, Math.min(1.0, v));
     }
 
+    
     private static void drawSquare(GuiGraphics g, int cx, int cy, int r, int color) {
         int x0 = cx - r, x1 = cx + r;
         int y0 = cy - r, y1 = cy + r;
@@ -128,6 +204,7 @@ public final class AimIndicator {
         g.fill(x1 - 1, y0, x1, y1, color);
     }
 
+    
     private static void drawCircle(GuiGraphics g, int cx, int cy, int r, int color) {
         int inner = Math.max(0, r - 2);
         for (int y = -r; y <= r; y++) {

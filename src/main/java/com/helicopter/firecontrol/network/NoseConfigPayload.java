@@ -9,12 +9,40 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public record NoseConfigPayload(
         BlockPos controllerPos,
         int headX, int headY, int headZ,
         int tailX, int tailY, int tailZ
 ) implements CustomPacketPayload {
 
+    
     public static final int MAX_DISTANCE = 64;
 
     public static final ResourceLocation ID =
@@ -51,17 +79,22 @@ public record NoseConfigPayload(
         return TYPE;
     }
 
+    
+
+
     public static void handle(NoseConfigPayload p, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) {
                 return;
             }
 
+            
             var be = player.level().getBlockEntity(p.controllerPos());
             if (!(be instanceof com.helicopter.firecontrol.block.FireControlBlockEntity fc)) {
                 return;
             }
 
+            
             double dx = p.headX() - p.tailX();
             double dz = p.headZ() - p.tailZ();
             double distSq = dx * dx + dz * dz;
@@ -72,6 +105,7 @@ public record NoseConfigPayload(
                 return;
             }
 
+            
             if (distSq > (double) MAX_DISTANCE * MAX_DISTANCE) {
                 player.displayClientMessage(
                         net.minecraft.network.chat.Component.literal(
@@ -79,6 +113,7 @@ public record NoseConfigPayload(
                 return;
             }
 
+            
             fc.setNoseBasis(new BlockPos(p.headX(), p.headY(), p.headZ()),
                     new BlockPos(p.tailX(), p.tailY(), p.tailZ()));
 

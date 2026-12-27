@@ -13,16 +13,52 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @EventBusSubscriber(modid = HelicopterFireControl.MOD_ID)
 public final class SpawnDiagnostics {
 
+    
     private static final int TICKS_PER_SECOND = 20;
 
+    
     private static final int[] FOLLOW_UP_SECONDS = {2, 4, 6};
 
+    
     private static final int TRACE_INTERVAL_TICKS = 5;
     private static final int TRACE_TOTAL_TICKS = 40;
 
+    
     private record Pending(long loginElapsedTicks, int[] nextFollowUpIdx, int nextTraceTick) {
     }
 
@@ -42,8 +78,10 @@ public final class SpawnDiagnostics {
         }
     }
 
+    
     private static final Map<UUID, Tracked> TRACKED = new ConcurrentHashMap<>();
 
+    
     private static volatile long lastFailureLogMs = 0L;
 
     private SpawnDiagnostics() {
@@ -55,7 +93,8 @@ public final class SpawnDiagnostics {
             return;
         }
         try {
-
+            
+            
             PilotSeatGuard.restoreOnLogin(player);
 
             ServerLevel level = player.serverLevel();
@@ -72,11 +111,22 @@ public final class SpawnDiagnostics {
                     fmt(px), fmt(py), fmt(pz),
                     verdict(spawn, py));
 
+            
             TRACKED.put(player.getUUID(), new Tracked(player.getUUID(), level.getGameTime()));
         } catch (Throwable t) {
             logFailure("onPlayerLoggedIn", t);
         }
     }
+
+    
+
+
+
+
+
+
+
+
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
@@ -87,12 +137,12 @@ public final class SpawnDiagnostics {
             for (Tracked t : TRACKED.values()) {
                 ServerPlayer player = event.getServer().getPlayerList().getPlayer(t.playerId);
                 if (player == null) {
-                    continue;
+                    continue;   
                 }
                 long now = player.serverLevel().getGameTime();
                 long elapsed = now - t.startGameTime;
                 if (elapsed < 0) {
-                    t = new Tracked(t.playerId, now);
+                    t = new Tracked(t.playerId, now);   
                     TRACKED.put(t.playerId, t);
                     continue;
                 }
@@ -107,7 +157,7 @@ public final class SpawnDiagnostics {
                 }
                 if (t.nextFollowUpIndex >= FOLLOW_UP_SECONDS.length
                         && elapsed > TRACE_TOTAL_TICKS) {
-                    TRACKED.remove(t.playerId);
+                    TRACKED.remove(t.playerId);   
                 }
             }
         } catch (Throwable t) {
@@ -128,7 +178,7 @@ public final class SpawnDiagnostics {
             onSub = dev.ryanhcode.sable.Sable.HELPER
                     .getContaining(player.serverLevel(), player.blockPosition()) != null;
         } catch (Throwable ignored) {
-
+            
         }
         HelicopterFireControl.LOGGER.info(
                 "[出生追踪] +{}t 玩家=({}, {}, {}) 在载具上={} 在子层级上={} 骑乘={}",

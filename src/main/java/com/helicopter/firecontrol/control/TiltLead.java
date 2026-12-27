@@ -1,11 +1,53 @@
 package com.helicopter.firecontrol.control;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class TiltLead {
 
     private TiltLead() {
     }
 
+    
+
+
+
+
+
+
     public static final double ALIGN_TOL_DEG = 2.0;
+
+    
+
+
+
+
+
+
+
+
 
     public static double[] upTiltedInFrame(double phiPitchDeg, double phiRollDeg,
                                           double fx, double fz) {
@@ -15,14 +57,14 @@ public final class TiltLead {
         }
         double flen = Math.sqrt(fx * fx + fz * fz);
         if (flen < 1.0e-9) {
-
+            
             fx = 0.0;
             fz = -1.0;
         } else {
             fx /= flen;
             fz /= flen;
         }
-        double rx = -fz;
+        double rx = -fz;   
         double rz = fx;
 
         double sp = Math.sin(Math.toRadians(phiPitchDeg));
@@ -40,6 +82,11 @@ public final class TiltLead {
         return new double[]{x / len, y / len, z / len};
     }
 
+    
+
+
+
+
     public static double angleDeg(double[] a, double[] b) {
         if (a == null || b == null || a.length < 3 || b.length < 3) {
             return Double.NaN;
@@ -54,24 +101,51 @@ public final class TiltLead {
         return Math.toDegrees(Math.acos(dot));
     }
 
+    
     public static double tiltFromUpDeg(double[] v) {
         return angleDeg(v, new double[]{0.0, 1.0, 0.0});
     }
+
+    
+
+
+
 
     public static boolean isAligned(double[] bodyUp, double[] targetUp) {
         double ang = angleDeg(bodyUp, targetUp);
         return Double.isFinite(ang) && ang <= ALIGN_TOL_DEG;
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static double[] worldDirToLocal(double[] world,
                                            double qx, double qy, double qz, double qw) {
         return rotateByQuaternion(world, -qx, -qy, -qz, qw);
     }
 
+    
     public static double[] localDirToWorld(double[] local,
                                            double qx, double qy, double qz, double qw) {
         return rotateByQuaternion(local, qx, qy, qz, qw);
     }
+
+    
+
+
+
 
     private static double[] rotateByQuaternion(double[] v,
                                                double qx, double qy, double qz, double qw) {
@@ -92,10 +166,12 @@ public final class TiltLead {
         qz /= qn;
         qw /= qn;
 
+        
         double tx = 2.0 * (qy * v[2] - qz * v[1]);
         double ty = 2.0 * (qz * v[0] - qx * v[2]);
         double tz = 2.0 * (qx * v[1] - qy * v[0]);
 
+        
         double rx = v[0] + qw * tx + (qy * tz - qz * ty);
         double ry = v[1] + qw * ty + (qz * tx - qx * tz);
         double rz = v[2] + qw * tz + (qx * ty - qy * tx);

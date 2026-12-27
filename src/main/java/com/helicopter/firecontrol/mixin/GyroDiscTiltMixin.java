@@ -6,16 +6,103 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @Mixin(targets = "dev.eriksonn.aeronautics.content.blocks.propeller.bearing."
         + "gyroscopic_propeller_bearing.GyroscopicPropellerBearingBlockEntity")
 public abstract class GyroDiscTiltMixin {
+
+    
+
+
+
+
+
+
+
+
 
     @Shadow
     @org.spongepowered.asm.mixin.Final
     protected org.joml.Vector3d tiltVector;
 
+    
+
+
+
     @Shadow
     public abstract void applyTilt();
+
+    
+
+
+
+
+
 
     @Inject(
             method = "updateTilt(Lorg/joml/Vector3d;Ldev/ryanhcode/sable/sublevel/SubLevel;D)V",
@@ -34,22 +121,22 @@ public abstract class GyroDiscTiltMixin {
                     (net.minecraft.world.level.block.entity.BlockEntity) (Object) this;
             net.minecraft.world.level.Level level = self.getLevel();
             if (level == null) {
-                return;
+                return;   
             }
             double[] dir = com.helicopter.firecontrol.control.GyroTiltDirector
                     .get(level, self.getBlockPos());
             if (dir == null) {
-                return;
+                return;   
             }
             double len = Math.sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
             if (!Double.isFinite(len) || len < 1.0e-6) {
-                return;
+                return;   
             }
             tiltVector.set(dir[0] / len, dir[1] / len, dir[2] / len);
             this.applyTilt();
             ci.cancel();
         } catch (Throwable t) {
-
+            
             if (!HFC_LOGGED) {
                 HFC_LOGGED = true;
                 com.helicopter.firecontrol.HelicopterFireControl.LOGGER.error(
@@ -58,5 +145,6 @@ public abstract class GyroDiscTiltMixin {
         }
     }
 
+    
     private static volatile boolean HFC_LOGGED = false;
 }

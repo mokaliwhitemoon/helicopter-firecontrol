@@ -20,19 +20,69 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @EventBusSubscriber(modid = HelicopterFireControl.MOD_ID)
 public final class PilotingBlockLock {
 
+    
     public static final boolean BLOCK_INTERACT_WHILE_PILOTING = true;
+
+    
+
+
 
     private static final long STALE_MS = 500L;
 
+    
     private static final Map<UUID, Long> PILOTING = new ConcurrentHashMap<>();
 
+    
     private static volatile long lastFireSendMs = Long.MIN_VALUE;
 
     private PilotingBlockLock() {
     }
+
+    
+    
+    
+
+    
+
+
+
+
 
     public static void markPiloting(@org.jetbrains.annotations.Nullable Player player) {
         if (!BLOCK_INTERACT_WHILE_PILOTING || player == null) {
@@ -41,9 +91,14 @@ public final class PilotingBlockLock {
         try {
             PILOTING.put(player.getUUID(), System.currentTimeMillis());
         } catch (Throwable ignored) {
-
+            
         }
     }
+
+    
+
+
+
 
     public static boolean isPiloting(@org.jetbrains.annotations.Nullable Player player) {
         if (!BLOCK_INTERACT_WHILE_PILOTING || player == null) {
@@ -65,19 +120,49 @@ public final class PilotingBlockLock {
         }
     }
 
+    
+    public static boolean isAnyPiloting() {
+        if (!BLOCK_INTERACT_WHILE_PILOTING) {
+            return false;
+        }
+        try {
+            long now = System.currentTimeMillis();
+            boolean any = false;
+            var it = PILOTING.entrySet().iterator();
+            while (it.hasNext()) {
+                var e = it.next();
+                if (now - e.getValue() > STALE_MS) {
+                    it.remove();
+                } else {
+                    any = true;
+                }
+            }
+            return any;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    
     public static void clearAll() {
         PILOTING.clear();
     }
 
+    
+    
+    
+
+    
     private static boolean runtimeEnabled() {
         try {
             HandlingTuning.Snapshot cfg = HandlingTuning.get();
             return cfg == null || cfg.lockBlockInteractionWhilePiloting;
         } catch (Throwable t) {
-            return true;
+            return true; 
         }
     }
 
+    
     private static boolean shouldLock(Player player) {
         if (!BLOCK_INTERACT_WHILE_PILOTING) {
             return false;
@@ -88,6 +173,7 @@ public final class PilotingBlockLock {
         return runtimeEnabled();
     }
 
+    
     private static boolean isFireControlBlock(Level level, net.minecraft.core.BlockPos pos) {
         if (level == null || pos == null) {
             return false;
@@ -100,19 +186,35 @@ public final class PilotingBlockLock {
         }
     }
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     private static long lastTaovAllowLogMs = 0L;
 
+    
     private static final long TAOV_ALLOW_LOG_INTERVAL_MS = 1000L;
 
+    
     private static boolean runtimeAllowTaovInteraction() {
         try {
             HandlingTuning.Snapshot cfg = HandlingTuning.get();
             return cfg == null || cfg.allowTaovInteractionWhilePiloting;
         } catch (Throwable t) {
-            return true;
+            return true;   
         }
     }
 
+    
     private static boolean isTaovWeaponOrDirector(Level level, BlockPos pos) {
         if (level == null || pos == null) {
             return false;
@@ -128,6 +230,7 @@ public final class PilotingBlockLock {
         }
     }
 
+    
     private static void logTaovInteractionAllowed(BlockPos pos) {
         try {
             long now = System.currentTimeMillis();
@@ -139,15 +242,34 @@ public final class PilotingBlockLock {
             HelicopterFireControl.LOGGER.info(
                     "[交互] 驾驶中放行 TAOV 武器交互 pos={}", pos);
         } catch (Throwable ignored) {
-
+            
         }
     }
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     public static final boolean ENABLE_INTERACTION_DIAG = true;
 
+    
     private static final long DIAG_INTERVAL_MS = 1000L;
 
+    
     private static final Map<String, Long> DIAG_LAST_MS = new ConcurrentHashMap<>();
+
+    
+
+
+
+
 
     public static void diagRightClick(String source, String result,
                                       PlayerInteractEvent.RightClickBlock event) {
@@ -170,7 +292,7 @@ public final class PilotingBlockLock {
                 block = net.minecraft.core.registries.BuiltInRegistries.BLOCK
                         .getKey(level.getBlockState(pos).getBlock()).toString();
             } catch (Throwable ignored) {
-
+                
             }
             final Player player = event.getEntity();
             final String piloting = isPiloting(player) ? "是" : "否";
@@ -188,12 +310,41 @@ public final class PilotingBlockLock {
                     "[交互诊断] 右键 pos={} 方块={} 来源={} 结果={} 驾驶={} 绑定会话={} 手持={}",
                     pos, block, source, result, piloting, session, hand);
         } catch (Throwable ignored) {
-
+            
         }
     }
 
-    public static void forwardFireIfDriving(@org.jetbrains.annotations.Nullable Player player) {
+    
+    
+    
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    public static void forwardFireIfDriving(@org.jetbrains.annotations.Nullable Player player) {
+        
         if (!BLOCK_INTERACT_WHILE_PILOTING) {
             return;
         }
@@ -205,7 +356,7 @@ public final class PilotingBlockLock {
         }
         try {
             if (!player.level().isClientSide) {
-                return;
+                return;   
             }
             HandlingTuning.Snapshot cfg = HandlingTuning.get();
             if (cfg != null && !cfg.enableTaovWeaponLink) {
@@ -217,12 +368,12 @@ public final class PilotingBlockLock {
                     : Math.max(0, cfg.weaponFireCooldownMs);
             if (!com.helicopter.firecontrol.control.WeaponLink
                     .cooldownReady(now, lastFireSendMs, cooldown)) {
-                return;
+                return;   
             }
             net.minecraft.core.BlockPos controller =
                     com.helicopter.firecontrol.client.ClientPilotState.myController();
             if (controller == null) {
-                return;
+                return;   
             }
             double[] look = clientWorldLook();
             if (look == null) {
@@ -231,9 +382,18 @@ public final class PilotingBlockLock {
             lastFireSendMs = now;
             com.helicopter.firecontrol.network.FireWeaponPayload.sendToServer(controller, look);
         } catch (Throwable ignored) {
-
+            
         }
     }
+
+    
+
+
+
+
+
+
+
 
     @org.jetbrains.annotations.Nullable
     private static double[] clientWorldLook() {
@@ -258,6 +418,11 @@ public final class PilotingBlockLock {
         }
     }
 
+    
+    
+    
+
+    
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
         if (!BLOCK_INTERACT_WHILE_PILOTING) {
@@ -267,13 +432,26 @@ public final class PilotingBlockLock {
             if (!shouldLock(event.getEntity())) {
                 return;
             }
-
+            
+            
+            
+            
             forwardFireIfDriving(event.getEntity());
             event.setCanceled(true);
         } catch (Throwable ignored) {
-
+            
         }
     }
+
+    
+
+
+
+
+
+
+
+
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
@@ -288,7 +466,7 @@ public final class PilotingBlockLock {
                 diagRightClick("PilotingBlockLock/火控方块", "放行", event);
                 return;
             }
-
+            
             if (runtimeAllowTaovInteraction()
                     && isTaovWeaponOrDirector(event.getLevel(), event.getPos())) {
                 logTaovInteractionAllowed(event.getPos());
@@ -302,9 +480,16 @@ public final class PilotingBlockLock {
             diagRightClick("PilotingBlockLock", "取消", event);
             event.setCanceled(true);
         } catch (Throwable ignored) {
-
+            
         }
     }
+
+    
+
+
+
+
+
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
@@ -317,7 +502,7 @@ public final class PilotingBlockLock {
             }
             event.setCanceled(true);
         } catch (Throwable ignored) {
-
+            
         }
     }
 }

@@ -6,6 +6,11 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+
+
+
+
+
 public final class ItemRegistry {
     private ItemRegistry() {
     }
@@ -13,15 +18,28 @@ public final class ItemRegistry {
     public static final DeferredRegister.Items ITEMS =
             DeferredRegister.createItems(HelicopterFireControl.MOD_ID);
 
+    
     public static final DeferredItem<BlockItem> FIRE_CONTROL =
             ITEMS.registerSimpleBlockItem("fire_control", BlockRegistry.FIRE_CONTROL);
+
+    
+
+
 
     public static final DeferredItem<BlockItem> NOSE_CONTROL =
             ITEMS.registerSimpleBlockItem("nose_control", BlockRegistry.NOSE_CONTROL);
 
+    
+
+
+
     public static final DeferredItem<BlockItem> HFC_PROPELLER_BEARING =
             ITEMS.registerSimpleBlockItem("hfc_propeller_bearing",
                     BlockRegistry.HFC_PROPELLER_BEARING);
+
+    
+
+
 
     public static final DeferredItem<BlockItem> HFC_GYRO_BEARING =
             ITEMS.registerSimpleBlockItem("hfc_gyro_bearing",

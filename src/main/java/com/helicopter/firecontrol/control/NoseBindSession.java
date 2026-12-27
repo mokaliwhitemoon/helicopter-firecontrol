@@ -2,47 +2,92 @@ package com.helicopter.firecontrol.control;
 
 import java.util.UUID;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class NoseBindSession {
 
+    
     public enum Phase {
-
+        
         IDLE,
-
+        
         AWAIT_HEAD,
-
+        
         AWAIT_TAIL,
-
+        
         AWAIT_CONFIRM,
-
+        
         ADJUST
     }
 
+    
     private static final java.util.Map<UUID, State> STATES =
             new java.util.concurrent.ConcurrentHashMap<>();
 
     private NoseBindSession() {
     }
 
+    
     public static final class State {
         Phase phase = Phase.IDLE;
-
+        
         int headX, headY, headZ;
-
+        
         int tailX, tailY, tailZ;
-
+        
         boolean hasHead = false;
-
+        
         boolean hasTail = false;
     }
+
+    
 
     public static Phase phaseOf(UUID id) {
         State s = states().get(id);
         return s == null ? Phase.IDLE : s.phase;
     }
 
+    
     public static boolean isActive(UUID id) {
         return phaseOf(id) != Phase.IDLE;
     }
+
+    
+
+    
+
+
+
 
     public static void begin(UUID id) {
         if (id == null) {
@@ -52,6 +97,15 @@ public final class NoseBindSession {
         s.phase = Phase.AWAIT_HEAD;
         STATES.put(id, s);
     }
+
+    
+
+
+
+
+
+
+
 
     public static String clickBlock(UUID id, int x, int y, int z) {
         if (id == null) {
@@ -72,7 +126,7 @@ public final class NoseBindSession {
                         "§a机头已记录 (%d,%d,%d) §e现在点击机尾", x, y, z);
             }
             case AWAIT_TAIL: {
-
+                
                 if (x == s.headX && y == s.headY && z == s.headZ) {
                     return "§c机尾不能和机头是同一个方块";
                 }
@@ -91,6 +145,11 @@ public final class NoseBindSession {
         }
     }
 
+    
+
+
+
+
     public static boolean confirm(UUID id) {
         if (id == null) {
             return false;
@@ -103,6 +162,7 @@ public final class NoseBindSession {
         return true;
     }
 
+    
     public static void cancel(UUID id) {
         if (id == null) {
             return;
@@ -113,18 +173,24 @@ public final class NoseBindSession {
         }
     }
 
+    
+
+
+
+
     public static boolean beginAdjust(UUID id) {
         if (id == null) {
             return false;
         }
         State s = states().get(id);
         if (s == null || !s.hasHead) {
-            return false;
+            return false;   
         }
         s.phase = Phase.ADJUST;
         return true;
     }
 
+    
     public static boolean nudge(UUID id, int dx, int dy, int dz) {
         if (id == null) {
             return false;
@@ -140,6 +206,7 @@ public final class NoseBindSession {
         return true;
     }
 
+    
     public static void endAdjust(UUID id) {
         if (id == null) {
             return;
@@ -150,6 +217,9 @@ public final class NoseBindSession {
         }
     }
 
+    
+
+    
     public static int[] headOf(UUID id) {
         State s = states().get(id);
         if (s == null || !s.hasHead) {
@@ -158,6 +228,7 @@ public final class NoseBindSession {
         return new int[]{s.headX, s.headY, s.headZ};
     }
 
+    
     public static int[] tailOf(UUID id) {
         State s = states().get(id);
         if (s == null || !s.hasTail) {
@@ -166,12 +237,14 @@ public final class NoseBindSession {
         return new int[]{s.tailX, s.tailY, s.tailZ};
     }
 
+    
     public static void forget(UUID id) {
         if (id != null) {
             STATES.remove(id);
         }
     }
 
+    
     public static void clearAll() {
         STATES.clear();
     }

@@ -8,11 +8,78 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.InputEvent;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @EventBusSubscriber(modid = HelicopterFireControl.MOD_ID, value = Dist.CLIENT)
 public final class ChaseZoomHandler {
 
     private ChaseZoomHandler() {
     }
+
+    
+
+
+
+
+
 
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
     public static void onScroll(InputEvent.MouseScrollingEvent event) {
@@ -21,14 +88,14 @@ public final class ChaseZoomHandler {
             if (mc == null || mc.player == null || mc.options == null) {
                 return;
             }
-
+            
             if (mc.screen != null) {
                 return;
             }
             if (!ClientPilotState.amDriving()) {
                 return;
             }
-
+            
             if (mc.options.getCameraType() != null && mc.options.getCameraType().isFirstPerson()) {
                 return;
             }
@@ -36,12 +103,16 @@ public final class ChaseZoomHandler {
             if (delta == 0.0) {
                 return;
             }
-
+            
+            
+            
+            
+            
             ChaseCamera.zoomBy(-delta);
-
+            
             event.setCanceled(true);
         } catch (Throwable t) {
-
+            
             HelicopterFireControl.LOGGER.debug("[镜头] 滚轮缩放失败（忽略本格）", t);
         }
     }

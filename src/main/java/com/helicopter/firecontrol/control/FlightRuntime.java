@@ -12,31 +12,89 @@ import org.joml.Vector3dc;
 import java.util.ArrayList;
 import java.util.List;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class FlightRuntime {
 
+    
     public interface ThrustSink {
+        
+
+
+
+
+
 
         void apply(BlockPos worldPos, double[] force, dev.ryanhcode.sable.sublevel.ServerSubLevel subLevel);
 
+        
         void cutAll();
+
+        
+
+
+
+
+
+
+
+
 
         default double[] readThrusterParams(BlockPos worldPos) {
             return null;
         }
 
+        
+
+
+
+
+
+
+
+
         default boolean canDrive(BlockPos worldPos) {
             return true;
         }
 
+        
+
+
+
+
+
+
+
+
+
+
+
+
         default String debugState(BlockPos pos) {
             return null;
         }
-
+        
         record TargetStatus(Object pos, boolean cutAttempted, boolean cutOk,
                             boolean readOk, String state) { }
 
+        
         record ClearReport(java.util.List<TargetStatus> targets) {
-
+            
             public boolean allCutOk() {
                 if (targets == null || targets.isEmpty()) return false;
                 for (TargetStatus t : targets) {
@@ -44,7 +102,7 @@ public final class FlightRuntime {
                 }
                 return true;
             }
-
+            
             public boolean anyFailure() {
                 if (targets == null || targets.isEmpty()) return true;
                 for (TargetStatus t : targets) {
@@ -65,13 +123,36 @@ public final class FlightRuntime {
             }
         }
 
+        
         default ClearReport clearBoundTargets() {
             return null;
         }
 
+        
         default java.util.List<TargetStatus> readBackAllocated() {
             return java.util.List.of();
         }
+
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+
+        
+
+
+
 
         enum ZeroState {
             VERIFIED_ZERO,
@@ -90,20 +171,29 @@ public final class FlightRuntime {
             }
         }
 
+        
         record TargetVerify(String id, boolean attempted, boolean cutOk, boolean readOk,
                             double fx, double fy, double fz, ZeroState state, String detail) {
             public boolean verifiedZero() {
                 return state == ZeroState.VERIFIED_ZERO;
             }
 
+            
             public double magnitudeForLog() {
                 return com.helicopter.firecontrol.control.ZeroVerify
                         .magnitudeForLog(fx, fy, fz);
             }
         }
 
+        
+
+
+
+
+
         record ClearVerify(java.util.List<TargetVerify> targets, String error) {
 
+            
             public boolean allZeroed() {
                 for (TargetVerify t : targets == null
                         ? java.util.List.<TargetVerify>of() : targets) {
@@ -114,10 +204,12 @@ public final class FlightRuntime {
                 return error == null && targets != null && !targets.isEmpty();
             }
 
+            
             public boolean anyProblem() {
                 return !allZeroed();
             }
 
+            
             public int problemCount() {
                 int n = error != null ? 1 : 0;
                 if (targets != null) {
@@ -130,6 +222,7 @@ public final class FlightRuntime {
                 return n;
             }
 
+            
             public String summary() {
                 if (error != null) {
                     return "EXCEPTION:" + error;
@@ -141,6 +234,7 @@ public final class FlightRuntime {
                         : "PROBLEM(" + problemCount() + "/" + targets.size() + ")";
             }
 
+            
             public String describe() {
                 StringBuilder sb = new StringBuilder(summary());
                 if (error != null) {
@@ -170,6 +264,16 @@ public final class FlightRuntime {
             }
         }
 
+        
+
+
+
+
+
+
+
+
+
         default ClearVerify clearAndVerifyZeroed() {
             try {
                 ClearReport cr = clearBoundTargets();
@@ -179,7 +283,7 @@ public final class FlightRuntime {
                 java.util.List<TargetVerify> out = new ArrayList<>();
                 for (TargetStatus t : cr.targets() == null
                         ? java.util.List.<TargetStatus>of() : cr.targets()) {
-
+                    
                     out.add(new TargetVerify(String.valueOf(t.pos()), t.cutAttempted(), t.cutOk(),
                             false, Double.NaN, Double.NaN, Double.NaN, ZeroState.UNKNOWN,
                             (t.cutAttempted() && t.cutOk()) ? "默认实现无结构化读回" : "清零未完成"));
@@ -191,63 +295,145 @@ public final class FlightRuntime {
         }
     }
 
+    
     private static String fmtNum(double v) {
         return com.helicopter.firecontrol.control.ZeroVerify.fmtNum(v);
     }
+
+    
+
+
+
+
+
+
+
+
 
     public record Thruster(BlockPos pos, double[] offset, double[] normal,
                            double maxThrust, double halfAngleDeg,
                            BindTarget.ThrustAxis axis) {
     }
 
+    
     private static final double ATTITUDE_KP = 2.0;
+
+    
+
+
+
+
+
+
+
 
     private static final double VERTICAL_GAIN = 0.6;
 
+    
+
+
+
+
+
     private static final double ALT_KP = 0.35;
 
+    
     private static final double ATTITUDE_KD = 0.8;
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static final double RETURN_DAMPING = 0.6;
 
+    
+
+
+
+
+
     public static final double RETURN_ENTRY_ERR_DEG = 8.0;
+
+    
+
+
+
+
+
 
     public static final double RETURN_DAMPING_FULL_SCALE = 4.0;
 
+    
     private static final double RETURN_LOG_MIN_ANGVEL_DEG = 0.5;
 
+    
     private static final int RETURN_LOG_EVERY_TICKS = 10;
 
+    
     private static final double MAX_ATTITUDE_TORQUE = 400.0;
 
     private final FireControlBlockEntity controller;
+    
+
+
+
 
     private final FlightController flight;
 
+    
     private final List<Thruster> thrusters = new ArrayList<>();
 
+    
     private BalanceDiagnostics.Diagnosis balance = new BalanceDiagnostics.Diagnosis(
             BalanceDiagnostics.Status.NO_THRUSTERS, 0.0, new Vector3d(), "");
 
+    
     private boolean hasThrusters = false;
 
+    
     private final org.joml.Quaterniond currentTarget = new org.joml.Quaterniond();
 
+    
+    
+    
     private boolean lastDispatchLoop = false;
-
+    
     private boolean lastAttTorqueWritten = false;
 
+    
     public boolean lastDispatchLoop() {
         return lastDispatchLoop;
     }
 
+    
     public boolean lastAttTorqueWritten() {
         return lastAttTorqueWritten;
     }
     private boolean targetInitialized = false;
 
+    
     private long returnBrakeLogTicks = 0L;
 
+    
     private final List<BlockPos> lastActive = new ArrayList<>();
 
     public FlightRuntime(FireControlBlockEntity controller) {
@@ -255,8 +441,28 @@ public final class FlightRuntime {
         this.flight = controller.flight();
     }
 
-    private void verifyZeroAfterCut(ThrustSink sink, String path) {
+    
 
+
+
+
+
+
+
+
+    private void verifyZeroAfterCut(ThrustSink sink, String path) {
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         if (allTargetsUseSpeedControl()) {
             return;
         }
@@ -282,18 +488,33 @@ public final class FlightRuntime {
         }
     }
 
+    
+
+
+
+
     private boolean allTargetsUseSpeedControl() {
         for (Thruster t : thrusters) {
             var be = controller.getLevel() == null ? null
                     : controller.getLevel().getBlockEntity(t.pos());
             if (!com.helicopter.firecontrol.block.HfcRotors.isOurRotor(be)) {
-                return false;
+                return false;   
             }
         }
-        return true;
+        return true;   
     }
 
+    
     private static long earlyReturnLogCounter = 0L;
+
+    
+
+
+
+
+
+
+
 
     private void cutLast(ThrustSink sink, dev.ryanhcode.sable.sublevel.ServerSubLevel subLevel) {
         double[] zero = {0.0, 0.0, 0.0};
@@ -315,23 +536,62 @@ public final class FlightRuntime {
         return hasThrusters;
     }
 
+    
+
+
+
+
+
+
+
+
+
+
     public void tick(Level level, Player player, Vector3dc lookDir, ThrustSink sink,
                      dev.ryanhcode.sable.sublevel.ServerSubLevel subLevel,
                      double requiredLift, boolean isPilot) {
         tick(level, player, lookDir, sink, subLevel, requiredLift, isPilot, isPilot);
     }
 
+    
+
+
+
+
+
+
+
+
     public void tick(Level level, Player player, Vector3dc lookDir, ThrustSink sink,
                      dev.ryanhcode.sable.sublevel.ServerSubLevel subLevel,
                      double requiredLift, boolean pilotActive, boolean fireControlOwnsAttitude) {
-
+        
         lastDispatchLoop = false;
         lastAttTorqueWritten = false;
-
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         if (needRebuild(level, subLevel)) {
             rebuildThrusters(level, sink, subLevel);
         }
 
+        
+        
+        
+        
+        
+        
+        
         if (!pilotActive || player == null) {
             cutLast(sink, subLevel);
             verifyZeroAfterCut(sink, "无驾驶员");
@@ -340,6 +600,9 @@ public final class FlightRuntime {
             return;
         }
 
+        
+        
+        
         if (!flight.isFreeLookActive()) {
             double pitchRad = Math.toRadians(flight.getTargetPitch());
             double yawRad = Math.toRadians(flight.getTargetYaw());
@@ -350,6 +613,8 @@ public final class FlightRuntime {
                     -Math.cos(yawRad) * Math.cos(pitchRad)
             );
 
+            
+            
             var target = AttitudeSolver.solveTarget(
                     lookFromState, flight.isLimitOverride(), flight.getTargetRoll(), yawRad);
 
@@ -361,27 +626,71 @@ public final class FlightRuntime {
             }
         }
 
+        
+        
+        
+        
+        
         if (!hasThrusters) {
             cutLast(sink, subLevel);
             verifyZeroAfterCut(sink, "无推力器");
             return;
         }
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         if (fireControlOwnsAttitude) {
             maneuverTick(level, sink, subLevel, requiredLift);
             return;
         }
 
+        
         holdTick(level, sink, subLevel, requiredLift);
         return;
     }
 
+    
     private final ManeuverMixer.Mixer mixer = new ManeuverMixer.Mixer();
 
+    
     private java.util.List<ManeuverMixer.Profile> profiles = new java.util.ArrayList<>();
+
+    
+
+
+
+
+
+
+
+
+
+
+    
+
+
+
 
     private long profilesSignature = com.helicopter.firecontrol.control.MixerProfileSigner.NO_SIGNATURE;
     private int profilesSignatureSize = -1;
+
+    
+
+
+
+
+
+
 
     private boolean refreshProfilesIfChanged(java.util.List<ManeuverMixer.Geometry> geo) {
         java.util.List<String> axes = thrusterAxes();
@@ -393,10 +702,12 @@ public final class FlightRuntime {
         profilesSignature = com.helicopter.firecontrol.control.MixerProfileSigner
                 .signature(geo, axes);
         profilesSignatureSize = geo.size();
-        mixer.forget();
+        mixer.forget();   
         return true;
     }
 
+
+    
     private String mixerWarning;
 
     public String mixerWarning() {
@@ -407,6 +718,7 @@ public final class FlightRuntime {
         return profiles;
     }
 
+    
     private java.util.List<ManeuverMixer.Geometry> geometries() {
         java.util.List<ManeuverMixer.Geometry> list = new java.util.ArrayList<>(thrusters.size());
         for (Thruster t : thrusters) {
@@ -416,6 +728,13 @@ public final class FlightRuntime {
         return list;
     }
 
+    
+
+
+
+
+
+
     private java.util.List<String> thrusterAxes() {
         java.util.List<String> list = new java.util.ArrayList<>(thrusters.size());
         for (Thruster t : thrusters) {
@@ -424,13 +743,34 @@ public final class FlightRuntime {
         return list;
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     private void maneuverTick(Level level, ThrustSink sink,
                               dev.ryanhcode.sable.sublevel.ServerSubLevel subLevel,
                               double requiredLift) {
         java.util.List<ManeuverMixer.Geometry> geo = geometries();
-
+        
         refreshProfilesIfChanged(geo);
 
+        
+        
+        
+        
+        
         LiftInput li = readLiftInput(subLevel, level);
         if (li == null) {
             failClosed(sink, subLevel, "重力或质量无效（质量≤0 / 质心为空 / 重力读取失败）");
@@ -454,7 +794,7 @@ public final class FlightRuntime {
                 flight.getLateralInput(),
                 flight.getForwardInput(),
                 flight.getYawInput(),
-
+                
                 0.0);
 
         ManeuverMixer.Output out = ManeuverMixer.resolve(geo, profiles, inputs, mass, g, mixer);
@@ -462,12 +802,29 @@ public final class FlightRuntime {
 
         double[][] forces = out.forces();
 
+        
         applyAttitudeTorque(geo, subLevel, forces);
 
+        
         dispatch(sink, subLevel, forces, "机动");
     }
 
+    
+    
     private record LiftInput(double mass, double gravityMagnitude) { }
+
+    
+
+
+
+
+
+
+
+
+
+
+
 
     private static LiftInput readLiftInput(dev.ryanhcode.sable.sublevel.ServerSubLevel subLevel, Level level) {
         try {
@@ -493,7 +850,7 @@ public final class FlightRuntime {
             }
             double mag = Math.sqrt(gx * gx + gy * gy + gz * gz);
             if (!Double.isFinite(mag) || !(mag > 1.0e-6)) {
-                return null;
+                return null;   
             }
             return new LiftInput(mass, mag);
         } catch (NullPointerException | IllegalStateException e) {
@@ -502,20 +859,30 @@ public final class FlightRuntime {
         }
     }
 
-    private static void failClosed(ThrustSink sink, dev.ryanhcode.sable.sublevel.ServerSubLevel subLevel, String reason) {
+    
 
+
+
+
+
+
+    private static void failClosed(ThrustSink sink, dev.ryanhcode.sable.sublevel.ServerSubLevel subLevel, String reason) {
+        
+        
+        
+        
         ThrustSink.ClearVerify cv = null;
         boolean ok = false;
         String rb = "(未执行)";
         try {
             cv = sink.clearAndVerifyZeroed();
-            ok = cv != null && cv.allZeroed();
+            ok = cv != null && cv.allZeroed();      
             rb = cv == null ? "(无结果)" : cv.describe();
         } catch (RuntimeException e) {
             rb = "清零验证抛异常:" + e;
         }
         if (failedClosedLogged) {
-            return;
+            return;   
         }
         failedClosedLogged = true;
         com.helicopter.firecontrol.HelicopterFireControl.LOGGER.error(
@@ -527,8 +894,10 @@ public final class FlightRuntime {
         }
     }
 
+    
     private static boolean failedClosedLogged = false;
 
+    
     private static long zeroLiftLogCounter = 0L;
     private static double worldGravity(Level level) {
         try {
@@ -540,10 +909,23 @@ public final class FlightRuntime {
                 return g;
             }
         } catch (Throwable ignored) {
-
+            
         }
         return 9.81;
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
 
     private void applyAttitudeTorque(java.util.List<ManeuverMixer.Geometry> geo,
                                      dev.ryanhcode.sable.sublevel.ServerSubLevel subLevel,
@@ -553,6 +935,7 @@ public final class FlightRuntime {
             return;
         }
 
+        
         int n = geo.size();
         double[] lift = new double[n];
         int liftCount = 0;
@@ -565,34 +948,38 @@ public final class FlightRuntime {
             }
         }
         if (liftCount < 2) {
-            return;
+            return;   
         }
 
+        
+        
+        
         double[] delta = new double[n];
         for (int i = 0; i < n; i++) {
             if (lift[i] < 0.5) {
                 continue;
             }
             double[] off = geo.get(i).offset();
-
+            
             double roll = torque.z * (off[0]);
-
+            
             double pitch = -torque.x * (off[2]);
             delta[i] = (roll + pitch);
         }
 
+        
         double sum = 0;
         for (int i = 0; i < n; i++) {
             sum += delta[i];
         }
         double mean = sum / Math.max(1, liftCount);
-        boolean wroteDiff = false;
+        boolean wroteDiff = false;   
         for (int i = 0; i < n; i++) {
             if (lift[i] < 0.5) {
                 continue;
             }
             double d = delta[i] - mean;
-
+            
             double max = geo.get(i).maxThrust() * 0.5;
             d = Math.max(-max, Math.min(max, d));
             if (!Double.isFinite(d)) {
@@ -605,23 +992,32 @@ public final class FlightRuntime {
                 continue;
             }
             if (Double.isFinite(d) && d != 0.0) {
-                wroteDiff = true;
-
+                wroteDiff = true;   
+                                    
             }
             f[0] += nrm[0] / len * d;
             f[1] += nrm[1] / len * d;
             f[2] += nrm[2] / len * d;
         }
         if (wroteDiff) {
-            lastAttTorqueWritten = true;
+            lastAttTorqueWritten = true;   
         }
     }
+
+    
+
+
+
+
+
 
     private void holdTick(Level level, ThrustSink sink,
                           dev.ryanhcode.sable.sublevel.ServerSubLevel subLevel,
                           double requiredLift) {
         if (requiredLift <= 1.0e-9) {
-
+            
+            
+            
             String rb = "(未执行)";
             boolean zeroVerified = false;
             try {
@@ -633,7 +1029,7 @@ public final class FlightRuntime {
             }
             lastActive.clear();
             lastForces.clear();
-
+            
             if (zeroLiftLogCounter++ % 40 == 0) {
                 if (!zeroVerified) {
                     com.helicopter.firecontrol.HelicopterFireControl.LOGGER.warn(
@@ -645,11 +1041,12 @@ public final class FlightRuntime {
             }
             return;
         }
-
+        
         java.util.List<ManeuverMixer.Geometry> geo = geometries();
-
+        
         refreshProfilesIfChanged(geo);
-
+        
+        
         LiftInput li = readLiftInput(subLevel, level);
         if (li == null) {
             failClosed(sink, subLevel, "悬停补重力时质量/重力无效");
@@ -663,23 +1060,91 @@ public final class FlightRuntime {
         dispatch(sink, subLevel, out.forces(), "悬停");
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     private void dispatch(ThrustSink sink,
                           dev.ryanhcode.sable.sublevel.ServerSubLevel subLevel,
                           double[][] forces, String phase) {
-
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         if (allTargetsUseSpeedControl()) {
             return;
         }
 
+        
+        
+        
+        
+        
+        
         if (!PhysicsGuard.allowsForce()) {
-
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             try {
                 sink.cutAll();
             } catch (RuntimeException e) {
                 com.helicopter.firecontrol.HelicopterFireControl.LOGGER
                         .error("[火控] ★★ off cutAll 失败：{}", e.toString());
             }
-
+            
             boolean zeroVerified = false;
             ThrustSink.ClearVerify cv = null;
             try {
@@ -706,14 +1171,18 @@ public final class FlightRuntime {
             return;
         }
         offCutTicks = 0;
-        failedClosedLogged = false;
+        failedClosedLogged = false;   
 
+        
+        
         if (forces == null) {
             return;
         }
 
+        
         PhysicsGuard.applyMode(forces);
 
+        
         for (double[] f : forces) {
             if (f == null || f.length < 3) {
                 continue;
@@ -725,7 +1194,8 @@ public final class FlightRuntime {
             }
         }
 
-        lastDispatchLoop = true;
+        
+        lastDispatchLoop = true;   
         lastActive.clear();
         lastForces.clear();
         for (int i = 0; i < forces.length; i++) {
@@ -739,8 +1209,15 @@ public final class FlightRuntime {
         logDispatch(sink, phase, forces);
     }
 
+    
     private long lastForceLogTick = Long.MIN_VALUE;
     private int dispatchLogCount = 0;
+
+    
+
+
+
+
 
     private void logDispatch(ThrustSink sink, String phase, double[][] forces) {
         Level lvl = controller.getLevel();
@@ -770,7 +1247,9 @@ public final class FlightRuntime {
             if (t != null) {
                 sb.append(" maxThrust=").append(fmt(t.maxThrust()));
             }
-
+            
+            
+            
             try {
                 if (i < thrusters.size()) {
                     String dbg = sink.debugState(thrusters.get(i).pos());
@@ -779,12 +1258,14 @@ public final class FlightRuntime {
                     }
                 }
             } catch (Throwable ignored) {
-
+                
             }
         }
         com.helicopter.firecontrol.HelicopterFireControl.LOGGER.info(sb.toString());
     }
 
+    
+    
     private int offCutTicks = 0;
 
     private static String fmt(double v) {
@@ -794,11 +1275,46 @@ public final class FlightRuntime {
         return String.format(java.util.Locale.ROOT, "%.2f", v);
     }
 
+    
+    
+    
+    
+    
+
+    
     private final List<double[]> lastForces = new ArrayList<>();
+
+    
+
+
+
 
     public List<double[]> thrusterForces() {
         return new ArrayList<>(lastForces);
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private Vector3d computeAttitudeTorque(dev.ryanhcode.sable.sublevel.ServerSubLevel subLevel) {
         if (subLevel == null) {
@@ -806,20 +1322,24 @@ public final class FlightRuntime {
         }
 
         try {
-
+            
             org.joml.Quaterniond current = new org.joml.Quaterniond(
                     subLevel.logicalPose().orientation());
             Vector3d angularVelocity = new Vector3d(subLevel.latestAngularVelocity);
 
+            
+            
             if (!Double.isFinite(angularVelocity.x)
                     || !Double.isFinite(angularVelocity.y)
                     || !Double.isFinite(angularVelocity.z)) {
                 return new Vector3d();
             }
 
+            
             org.joml.Quaterniond error = new org.joml.Quaterniond(currentTarget)
                     .mul(current.conjugate());
 
+            
             if (error.w < 0.0) {
                 error.x = -error.x;
                 error.y = -error.y;
@@ -827,12 +1347,13 @@ public final class FlightRuntime {
                 error.w = -error.w;
             }
 
+            
             double w = Math.max(-1.0, Math.min(1.0, error.w));
             double angle = 2.0 * Math.acos(w);
             Vector3d rotErrorWorld;
             double sinHalf = Math.sqrt(Math.max(0.0, 1.0 - w * w));
             if (sinHalf < 1.0e-6 || angle < 1.0e-6) {
-
+                
                 rotErrorWorld = new Vector3d();
             } else {
                 rotErrorWorld = new Vector3d(
@@ -842,25 +1363,43 @@ public final class FlightRuntime {
                 ).mul(angle);
             }
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             double tiltErrDeg = 0.0;
             double returnExtraKd = 0.0;
             if (RETURN_DAMPING > 0.0) {
                 tiltErrDeg = Math.toDegrees(Math.sqrt(
                         rotErrorWorld.x * rotErrorWorld.x + rotErrorWorld.z * rotErrorWorld.z));
                 if (tiltErrDeg < RETURN_ENTRY_ERR_DEG) {
-
+                    
                     double closeness = 1.0 - tiltErrDeg / RETURN_ENTRY_ERR_DEG;
                     returnExtraKd = RETURN_DAMPING * RETURN_DAMPING_FULL_SCALE
                             * ATTITUDE_KD * closeness;
                 }
             }
 
+            
             Vector3d torque = new Vector3d(
                     ATTITUDE_KP * rotErrorWorld.x - ATTITUDE_KD * angularVelocity.x,
                     ATTITUDE_KP * rotErrorWorld.y - ATTITUDE_KD * angularVelocity.y,
                     ATTITUDE_KP * rotErrorWorld.z - ATTITUDE_KD * angularVelocity.z
             );
 
+            
             if (returnExtraKd > 0.0) {
                 double brakeX = -returnExtraKd * angularVelocity.x;
                 double brakeZ = -returnExtraKd * angularVelocity.z;
@@ -881,6 +1420,7 @@ public final class FlightRuntime {
                 }
             }
 
+            
             double limit = attitudeTorqueLimit(subLevel);
             double mag = torque.length();
             if (!Double.isFinite(mag)) {
@@ -892,14 +1432,32 @@ public final class FlightRuntime {
             return torque;
 
         } catch (Throwable t) {
-
+            
+            
             com.helicopter.firecontrol.ControlFailureLog.warn(
                     "姿态力矩 FlightRuntime.computeAttitudeTorque（本 tick 退化为无力矩，推力不受影响）", t);
             return new Vector3d();
         }
     }
 
+    
+
+
+
+
+
     private static final double MAX_ANGULAR_ACCEL = 1.5;
+
+    
+
+
+
+
+
+
+
+
+
 
     private static double attitudeTorqueLimit(dev.ryanhcode.sable.sublevel.ServerSubLevel subLevel) {
         try {
@@ -907,23 +1465,45 @@ public final class FlightRuntime {
             if (massData != null) {
                 var inertia = massData.getInertiaTensor();
                 if (inertia != null) {
-
+                    
                     double ixx = inertia.m00();
                     double iyy = inertia.m11();
                     double izz = inertia.m22();
                     double maxInertia = Math.max(ixx, Math.max(iyy, izz));
                     if (Double.isFinite(maxInertia) && maxInertia > 1.0e-6) {
                         double limit = maxInertia * MAX_ANGULAR_ACCEL;
-
+                        
                         return Math.max(1.0, Math.min(limit, MAX_ATTITUDE_TORQUE));
                     }
                 }
             }
         } catch (Throwable ignored) {
-
+            
         }
         return MAX_ATTITUDE_TORQUE;
     }
+
+    
+
+
+
+
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private boolean needRebuild(Level level, dev.ryanhcode.sable.sublevel.ServerSubLevel subLevel) {
         long sig = 17L;
@@ -931,20 +1511,20 @@ public final class FlightRuntime {
             sig = sig * 31 + t.pos().asLong();
             sig = sig * 31 + (t.thrustAxis() == null ? 0 : t.thrustAxis().ordinal() + 1);
             if (level.isLoaded(t.pos())) {
-
+                
                 sig = sig * 31 + level.getBlockState(t.pos()).hashCode();
             } else {
-                sig = sig * 31 - 1;
+                sig = sig * 31 - 1;   
             }
         }
-
+        
         long slId = -1L;
         try {
             if (subLevel != null && subLevel.getUniqueId() != null) {
                 slId = subLevel.getUniqueId().getMostSignificantBits();
             }
         } catch (Throwable ignored) {
-
+            
         }
         sig = sig * 31 + slId;
 
@@ -955,6 +1535,7 @@ public final class FlightRuntime {
         return true;
     }
 
+    
     private long lastThrusterSignature = Long.MIN_VALUE;
 
     private void rebuildThrusters(Level level, ThrustSink sink, dev.ryanhcode.sable.sublevel.ServerSubLevel subLevel) {
@@ -963,11 +1544,12 @@ public final class FlightRuntime {
         BlockPos self = controller.getBlockPos();
         for (BindTarget target : controller.getBindings()) {
             BindTarget.Kind kind = target.kind();
-
+            
             if (!BindTarget.isThrusterKind(kind)) {
                 continue;
             }
 
+            
             if (!level.isLoaded(target.pos())) {
                 continue;
             }
@@ -976,12 +1558,25 @@ public final class FlightRuntime {
                 continue;
             }
 
+            
+            
+            
+            
+            
+            
             if (!sink.canDrive(target.pos())) {
                 continue;
             }
 
+            
             double[] params = sink.readThrusterParams(target.pos());
 
+            
+            
+            
+            
+            
+            
             double ox;
             double oy;
             double oz;
@@ -1006,16 +1601,22 @@ public final class FlightRuntime {
                         comZ = com.z();
                     }
                 } catch (Throwable ignored) {
-
+                    
                     com.helicopter.firecontrol.ControlFailureLog.warn(
                             "力臂计算 FlightRuntime.rebuildThrusters 读质心失败（offset 退化为方块坐标）", ignored);
                 }
-
+                
                 ox = target.pos().getX() + 0.5 - comX;
                 oy = target.pos().getY() + 0.5 - comY;
                 oz = target.pos().getZ() + 0.5 - comZ;
             }
 
+            
+            
+            
+            
+            
+            
             double maxThrust;
             double halfAngle;
             if (params != null && params.length >= 2) {
@@ -1026,6 +1627,16 @@ public final class FlightRuntime {
                 halfAngle = defaultHalfAngle(kind);
             }
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             double[] normal;
             if (params != null && params.length >= 8
                     && (params[5] != 0 || params[6] != 0 || params[7] != 0)) {
@@ -1035,6 +1646,8 @@ public final class FlightRuntime {
                 normal = new double[]{dir.getStepX(), dir.getStepY(), dir.getStepZ()};
             }
 
+            
+            
             BindTarget.ThrustAxis axis = target.resolvedThrustAxis();
 
             thrusters.add(new Thruster(
@@ -1049,29 +1662,54 @@ public final class FlightRuntime {
 
         hasThrusters = !thrusters.isEmpty();
 
+        
+        
+        
         updateBalanceDiagnosis(subLevel);
     }
 
+    
+
+
+
+
+
+
+
+
     private static double defaultMaxThrust(BindTarget.Kind kind) {
         return switch (kind) {
-            case PROPELLER_UP, PROPELLER_TILTED -> 60.0;
-            case GYROSCOPE -> 120.0;
-            case HOT_AIR -> 150.0;
-            case STEAM_VENT -> 120.0;
-            case RCS_THRUSTER -> 40.0;
-            case SWIVEL_BEARING -> 100.0;
-            case THRUSTER -> 100.0;
+            case PROPELLER_UP, PROPELLER_TILTED -> 60.0;   
+            case GYROSCOPE -> 120.0;                        
+            case HOT_AIR -> 150.0;                          
+            case STEAM_VENT -> 120.0;                       
+            case RCS_THRUSTER -> 40.0;                      
+            case SWIVEL_BEARING -> 100.0;                   
+            case THRUSTER -> 100.0;                         
             default -> 0.0;
         };
     }
 
+    
+
+
+
+
     private static double defaultHalfAngle(BindTarget.Kind kind) {
         return switch (kind) {
-            case HOT_AIR, STEAM_VENT -> 35.0;
-            case RCS_THRUSTER -> 25.0;
-            default -> 15.0;
+            case HOT_AIR, STEAM_VENT -> 35.0;   
+            case RCS_THRUSTER -> 25.0;          
+            default -> 15.0;                    
         };
     }
+
+    
+
+
+
+
+
+
 
     private void updateBalanceDiagnosis(dev.ryanhcode.sable.sublevel.ServerSubLevel subLevel) {
         if (thrusters.isEmpty()) {
@@ -1080,6 +1718,7 @@ public final class FlightRuntime {
             return;
         }
 
+        
         java.util.List<Vector3d> positions = new ArrayList<>(thrusters.size());
         for (Thruster t : thrusters) {
             positions.add(new Vector3d(
@@ -1088,6 +1727,7 @@ public final class FlightRuntime {
                     t.pos().getZ() + 0.5));
         }
 
+        
         Vector3d com = null;
         try {
             var massData = subLevel != null ? subLevel.getMassTracker() : null;
@@ -1096,7 +1736,7 @@ public final class FlightRuntime {
                 com = new Vector3d(c.x(), c.y(), c.z());
             }
         } catch (Throwable ignored) {
-
+            
         }
         if (com == null) {
             com = new Vector3d();
@@ -1109,6 +1749,7 @@ public final class FlightRuntime {
         balance = BalanceDiagnostics.evaluate(positions, com);
     }
 
+    
     public BalanceDiagnostics.Diagnosis balanceDiagnosis() {
         return balance;
     }

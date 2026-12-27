@@ -9,16 +9,56 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3dc;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class TaovWeaponCompat {
 
     private TaovWeaponCompat() {
     }
 
+    
     public static final boolean ENABLE = WeaponLink.ENABLE_TAOV_WEAPON_LINK;
 
+    
     private static boolean warnedReflectFailure;
     private static boolean warnedNoFireMethod;
 
+    
     public record FireOutcome(boolean ok, String detail) {
         public static FireOutcome success(String detail) {
             return new FireOutcome(true, detail);
@@ -29,6 +69,11 @@ public final class TaovWeaponCompat {
         }
     }
 
+    
+    
+    
+
+    
     public static boolean available() {
         if (!ENABLE) {
             return false;
@@ -37,11 +82,23 @@ public final class TaovWeaponCompat {
                 || WeaponLink.classPresent(WeaponLink.TAOV_LAUNCHER_BE);
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
     public static boolean isWeapon(@Nullable BlockEntity be) {
         if (be == null) {
             return false;
         }
-
+        
         if (MianbaoWeaponCompat.isWeapon(be)) {
             return true;
         }
@@ -49,7 +106,8 @@ public final class TaovWeaponCompat {
             return false;
         }
         try {
-
+            
+            
             if (isDirector(be)) {
                 return false;
             }
@@ -62,6 +120,33 @@ public final class TaovWeaponCompat {
             return false;
         }
     }
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
+
+
 
     public static boolean isDirector(@Nullable BlockEntity be) {
         if (!ENABLE || be == null) {
@@ -84,19 +169,44 @@ public final class TaovWeaponCompat {
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
     public record DirectorState(boolean known, boolean locked, double quality,
                                 double targetX, double targetY, double targetZ) {
 
+        
         public static DirectorState unknown() {
             return new DirectorState(false, false, Double.NaN, Double.NaN, Double.NaN, Double.NaN);
         }
 
+        
         public boolean hasTarget() {
             return known && locked
                     && Double.isFinite(targetX) && Double.isFinite(targetY)
                     && Double.isFinite(targetZ);
         }
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
 
     public static DirectorState readDirector(@Nullable BlockEntity be) {
         if (!ENABLE || be == null) {
@@ -105,6 +215,7 @@ public final class TaovWeaponCompat {
         try {
             Class<?> type = be.getClass();
 
+            
             Boolean stateLocked = asBoolean(stateValue(be, "HUD_LOCKED"));
             Double stateQuality = asDouble(stateValue(be, "HUD_LOCK_QUALITY"));
             Double stateTx = asDouble(stateValue(be, "HUD_TARGET_X"));
@@ -112,12 +223,13 @@ public final class TaovWeaponCompat {
             Double stateTz = asDouble(stateValue(be, "HUD_TARGET_Z"));
             Boolean targetValid = asBoolean(stateValue(be, "HUD_TARGET_VALID"));
             if (Boolean.FALSE.equals(targetValid)) {
-
+                
                 stateTx = null;
                 stateTy = null;
                 stateTz = null;
             }
 
+            
             Boolean accLocked = null;
             if (WeaponLink.findMethod(type, "hudLocked") != null) {
                 WeaponLink.InvokeResult r =
@@ -164,24 +276,60 @@ public final class TaovWeaponCompat {
         }
     }
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     private static final String DIRECTOR_CONSTANT_CLASS = WeaponLink.TAOV_DIRECTOR_BE;
 
+    
     private static final java.util.Map<String, DirectorConstant> DIRECTOR_CONSTANTS =
             new java.util.concurrent.ConcurrentHashMap<>();
 
+    
     private record DirectorConstant(boolean reflected, double value) {
         static final DirectorConstant MISSING = new DirectorConstant(false, Double.NaN);
     }
+
+    
+
+
+
+
+
+
+
+
 
     public static double readDirectorConstant(String name, double fallback) {
         DirectorConstant c = directorConstantRaw(name);
         return c.reflected() ? c.value() : fallback;
     }
 
+    
+
+
+
     public static boolean directorConstantFromReflection(String name) {
         return directorConstantRaw(name).reflected();
     }
 
+    
     private static DirectorConstant directorConstantRaw(@Nullable String name) {
         if (name == null || name.isBlank() || !ENABLE) {
             return DirectorConstant.MISSING;
@@ -195,6 +343,7 @@ public final class TaovWeaponCompat {
         return read;
     }
 
+    
     private static DirectorConstant reflectDirectorConstant(String name) {
         try {
             Class<?> c = Class.forName(DIRECTOR_CONSTANT_CLASS, false,
@@ -203,7 +352,7 @@ public final class TaovWeaponCompat {
             while (c != null && guard++ < 64) {
                 try {
                     java.lang.reflect.Field f = c.getDeclaredField(name);
-                    f.setAccessible(true);
+                    f.setAccessible(true);   
                     Object v = f.get(null);
                     if (v instanceof Number n && Double.isFinite(n.doubleValue())) {
                         return new DirectorConstant(true, n.doubleValue());
@@ -214,11 +363,12 @@ public final class TaovWeaponCompat {
                 }
             }
         } catch (Throwable ignored) {
-
+            
         }
         return DirectorConstant.MISSING;
     }
 
+    
     private static Object staticField(@Nullable Class<?> type, String name) {
         if (type == null || name == null) {
             return null;
@@ -241,13 +391,23 @@ public final class TaovWeaponCompat {
         }
     }
 
+    
+
+
+
+
+
+
     private static Object stateValue(@Nullable BlockEntity be, String keyFieldName) {
         try {
             Object key = staticField(be.getClass(), keyFieldName);
             if (key == null) {
                 return null;
             }
-
+            
+            
+            
+            
             java.lang.reflect.Method stateGetter = be.getClass().getMethod("state");
             Object store = stateGetter.invoke(be);
             if (store == null) {
@@ -264,6 +424,7 @@ public final class TaovWeaponCompat {
         }
     }
 
+    
     private static java.lang.reflect.Method oneArgMethodNamed(@Nullable Class<?> type, String name) {
         if (type == null || name == null) {
             return null;
@@ -288,6 +449,7 @@ public final class TaovWeaponCompat {
         }
     }
 
+    
     private static double[] vec3Of(@Nullable Object vec) {
         if (vec == null) {
             return null;
@@ -302,7 +464,7 @@ public final class TaovWeaponCompat {
                         ? out : null;
             }
         } catch (Throwable ignored) {
-
+            
         }
         return null;
     }
@@ -319,7 +481,14 @@ public final class TaovWeaponCompat {
         return null;
     }
 
+    
     private static final double NaN = Double.NaN;
+
+    
+
+
+
+
 
     public static String describe(@Nullable BlockEntity be) {
         if (be == null) {
@@ -344,21 +513,46 @@ public final class TaovWeaponCompat {
                 }
             }
         } catch (Throwable ignored) {
-
+            
         }
         return be.getClass().getSimpleName();
     }
 
+    
+    
+    
+
+    
     public static final int KIND_UNKNOWN = 0;
     public static final int KIND_MACHINE_GUN = 1;
     public static final int KIND_ROCKET = 2;
 
+    
+
+
+
+
+
+
     public record WeaponReadiness(int state, long cooldownMs, String name) {
     }
 
+    
     private static final double MS_PER_TICK = 50.0;
 
+    
     private static final long COOLDOWN_MS_UNKNOWN = Long.MIN_VALUE;
+
+    
+
+
+
+
+
+
+
+
+
 
     public static int kindOf(@Nullable BlockEntity be) {
         if (be == null) {
@@ -391,6 +585,11 @@ public final class TaovWeaponCompat {
         }
     }
 
+    
+
+
+
+
     private static String weaponIdentityLower(@Nullable BlockEntity be) {
         if (be == null) {
             return "";
@@ -403,10 +602,21 @@ public final class TaovWeaponCompat {
                         .getKey(state.getBlock()).toString();
             }
         } catch (Throwable ignored) {
-
+            
         }
         return (id + " " + be.getClass().getName()).toLowerCase(java.util.Locale.ROOT);
     }
+
+    
+
+
+
+
+
+
+
+
+
 
     public static boolean isMissileLike(@Nullable BlockEntity be) {
         if (be == null || !ENABLE) {
@@ -421,6 +631,15 @@ public final class TaovWeaponCompat {
         }
     }
 
+    
+
+
+
+
+
+
+
+
     public static WeaponReadiness readiness(@Nullable BlockEntity be, long ownCooldownMs) {
         String name = displayNameOf(be);
         if (MianbaoWeaponCompat.isWeapon(be)) {
@@ -433,6 +652,7 @@ public final class TaovWeaponCompat {
         try {
             Class<?> type = be.getClass();
 
+            
             Integer ammo = null;
             if (WeaponLink.findMethod(type, "remainingAmmo") != null) {
                 int v = WeaponLink.invokeInt(be, "remainingAmmo", Integer.MIN_VALUE);
@@ -446,7 +666,9 @@ public final class TaovWeaponCompat {
                     ammo = v;
                 }
             }
-
+            
+            
+            
             Boolean hasPayload = null;
             java.lang.reflect.Method payloadGetter = WeaponLink.findMethod(type, "hasPayload");
             if (payloadGetter != null) {
@@ -455,7 +677,7 @@ public final class TaovWeaponCompat {
                     hasPayload = b;
                 }
             }
-
+            
             long taovCd = taovCooldownMs(be, type);
             boolean unknownCooling = taovCd == COOLDOWN_MS_UNKNOWN;
             long cdForState = unknownCooling ? 1L : Math.max(0L, taovCd);
@@ -470,6 +692,16 @@ public final class TaovWeaponCompat {
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
     private static long taovCooldownMs(BlockEntity be, Class<?> type) {
         try {
             if (WeaponLink.findMethod(type, "fireCooldownProgress") == null) {
@@ -477,7 +709,7 @@ public final class TaovWeaponCompat {
             }
             float progress = WeaponLink.invokeFloat(be, "fireCooldownProgress", -1.0f);
             if (!(progress > 1.0e-4f)) {
-                return 0L;
+                return 0L;   
             }
             int maxTicks = readIntField(be, type, "fireCooldownMaxTicks", -1);
             if (maxTicks <= 0) {
@@ -489,6 +721,7 @@ public final class TaovWeaponCompat {
         }
     }
 
+    
     private static String displayNameOf(@Nullable BlockEntity be) {
         if (be == null) {
             return "武器";
@@ -502,11 +735,12 @@ public final class TaovWeaponCompat {
                 }
             }
         } catch (Throwable ignored) {
-
+            
         }
         return "武器";
     }
 
+    
     private static int readIntField(Object target, Class<?> type, String fieldName, int def) {
         if (target == null || type == null || fieldName == null) {
             return def;
@@ -530,6 +764,21 @@ public final class TaovWeaponCompat {
         }
     }
 
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
+
+
     public static Object tryFireAt(@Nullable BlockEntity be, @Nullable Vector3dc target,
                                    String reason) {
         if (be == null) {
@@ -538,7 +787,7 @@ public final class TaovWeaponCompat {
         if (target == null) {
             return FireOutcome.failure("目标点为空");
         }
-
+        
         if (MianbaoWeaponCompat.isWeapon(be)) {
             return MianbaoWeaponCompat.tryFireAt(be, target, reason);
         }
@@ -562,10 +811,12 @@ public final class TaovWeaponCompat {
         }
     }
 
+    
     public static FireOutcome resultOf(@Nullable Object raw) {
         return raw instanceof FireOutcome o ? o : FireOutcome.failure("无结果");
     }
 
+    
     private static FireOutcome fireByHandle(BlockEntity be, Vector3dc target, String reason) {
         java.lang.reflect.Method m = WeaponLink.findMethod(be.getClass(), "tryFireAt",
                 Vector3dc.class, String.class);
@@ -580,7 +831,7 @@ public final class TaovWeaponCompat {
         }
         Object res = r.value();
         if (res == null) {
-
+            
             return FireOutcome.success("已调用 tryFireAt(无返回值)");
         }
         boolean ok = WeaponLink.invokeBoolean(res, "success", false);
@@ -592,8 +843,15 @@ public final class TaovWeaponCompat {
         return new FireOutcome(ok, detail);
     }
 
-    private static FireOutcome fireByLauncher(BlockEntity be, String reason) {
+    
 
+
+
+
+
+    private static FireOutcome fireByLauncher(BlockEntity be, String reason) {
+        
+        
         int ammoBefore = WeaponLink.invokeInt(be, "remainingAmmo", -1);
         float cdBefore = WeaponLink.invokeFloat(be, "fireCooldownProgress", 0.0f);
 
@@ -606,7 +864,8 @@ public final class TaovWeaponCompat {
             } else {
                 int ammoAfter = WeaponLink.invokeInt(be, "remainingAmmo", -1);
                 float cdAfter = WeaponLink.invokeFloat(be, "fireCooldownProgress", 0.0f);
-
+                
+                
                 boolean ammoDropped = ammoBefore >= 0 && ammoAfter >= 0 && ammoAfter < ammoBefore;
                 boolean cdRaised = cdAfter > cdBefore + 1.0e-4f;
                 if (ammoDropped || cdRaised) {
@@ -619,7 +878,7 @@ public final class TaovWeaponCompat {
         java.lang.reflect.Method burst = WeaponLink.findMethod(be.getClass(),
                 "setPlantBurstInput", boolean.class);
         if (burst != null) {
-
+            
             WeaponLink.invokeDetailed(be, burst, Boolean.FALSE);
             WeaponLink.InvokeResult r = WeaponLink.invokeDetailed(be, burst, Boolean.TRUE);
             if (r.ok()) {
@@ -631,6 +890,25 @@ public final class TaovWeaponCompat {
         warnNoFireMethodOnce("TAOV 发射器找不到 tryFireOnce / setPlantBurstInput");
         return FireOutcome.failure("找不到开火方法");
     }
+
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static double aimErrorDeg(@Nullable BlockEntity be, @Nullable Vector3dc dir) {
         if (be == null || dir == null) {
@@ -655,6 +933,7 @@ public final class TaovWeaponCompat {
             double dy = dir.y() / len;
             double dz = dir.z() / len;
 
+            
             Object front = WeaponLink.invokeGetter(be, "front");
             if (front instanceof Vector3dc f) {
                 double fl = Math.sqrt(f.x() * f.x() + f.y() * f.y() + f.z() * f.z());
@@ -663,6 +942,7 @@ public final class TaovWeaponCompat {
                 }
             }
 
+            
             BlockState state = be.getBlockState();
             Direction facing = state.hasProperty(BlockStateProperties.FACING)
                     ? state.getValue(BlockStateProperties.FACING)
@@ -677,12 +957,17 @@ public final class TaovWeaponCompat {
         }
     }
 
+    
     private static double angleDeg(double ax, double ay, double az,
                                    double bx, double by, double bz) {
         double dot = ax * bx + ay * by + az * bz;
         dot = Math.max(-1.0, Math.min(1.0, dot));
         return Math.toDegrees(Math.acos(dot));
     }
+
+    
+    
+    
 
     private static synchronized void warnReflectOnce(String what, @Nullable Throwable t) {
         if (warnedReflectFailure) {
@@ -700,6 +985,7 @@ public final class TaovWeaponCompat {
         HelicopterFireControl.LOGGER.warn("[武器] {}（本条只报一次）", what);
     }
 
+    
     public static synchronized void resetWarnFlags() {
         warnedReflectFailure = false;
         warnedNoFireMethod = false;

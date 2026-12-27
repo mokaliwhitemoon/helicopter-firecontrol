@@ -7,6 +7,17 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
+
+
+
+
+
+
+
+
+
+
+
 public class HfcGyroBearingBlock extends GyroscopicPropellerBearingBlock {
 
     public HfcGyroBearingBlock(BlockBehaviour.Properties properties) {
@@ -18,6 +29,7 @@ public class HfcGyroBearingBlock extends GyroscopicPropellerBearingBlock {
         return new HfcGyroBearingBlockEntity(pos, state);
     }
 
+    
     public static Class<GyroscopicPropellerBearingBlockEntity> beClass() {
         return GyroscopicPropellerBearingBlockEntity.class;
     }

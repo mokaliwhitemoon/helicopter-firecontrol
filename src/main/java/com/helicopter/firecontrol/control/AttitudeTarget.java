@@ -1,8 +1,91 @@
 package com.helicopter.firecontrol.control;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class AttitudeTarget {
 
+    
+
+
+
+
+
+
+
+
+
+
+
     public static final double MAX_TILT_DEG = 22.5;
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static double smoothTilt(double currentDeg, double targetDeg, double dtSeconds) {
         if (!Double.isFinite(currentDeg)) {
@@ -18,7 +101,7 @@ public final class AttitudeTarget {
         if (Math.abs(diff) < 1.0e-6) {
             return targetDeg;
         }
-
+        
         boolean increasing = Math.abs(targetDeg) > Math.abs(currentDeg);
         double seconds = increasing ? TILT_ATTACK_SECONDS : TILT_RELEASE_SECONDS;
         double maxStep = MAX_TILT_DEG * dtSeconds / Math.max(0.05, seconds);
@@ -28,12 +111,40 @@ public final class AttitudeTarget {
         return currentDeg + Math.signum(diff) * maxStep;
     }
 
+    
+
+
+
+
+
     public static final double TILT_ATTACK_SECONDS = 0.15;
+
+    
+
+
+
+
 
     public static final double TILT_RELEASE_SECONDS = 0.20;
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static final double HEAD_AIM_MAX_DEG = 45.0;
 
+    
     private static double clampTo(double deg, double max) {
         if (!Double.isFinite(deg)) {
             return 0.0;
@@ -41,8 +152,16 @@ public final class AttitudeTarget {
         return Math.max(-max, Math.min(max, deg));
     }
 
+    
+
+
+
+
+
+
     public static final long COMMAND_TTL_MS = 750L;
 
+    
     private static final class Command {
         final double[] up;
         final long stamp;
@@ -53,11 +172,29 @@ public final class AttitudeTarget {
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
     private static final java.util.Map<Object, Command> COMMANDS =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     private AttitudeTarget() {
     }
+
+    
+
+
+
+
 
     public static void setCurrentUp(Object owner, double[] up) {
         if (owner == null) {
@@ -72,6 +209,14 @@ public final class AttitudeTarget {
         }
     }
 
+    
+
+
+
+
+
+
+
     public static void clearCurrentUp(Object owner) {
         if (owner == null) {
             return;
@@ -80,6 +225,10 @@ public final class AttitudeTarget {
             COMMANDS.remove(owner);
         }
     }
+
+    
+
+
 
     public static void forceStampForTest(Object owner, long stampMillis) {
         if (owner == null) {
@@ -93,6 +242,10 @@ public final class AttitudeTarget {
         }
     }
 
+    
+
+
+
     public static void refreshStamp(Object owner) {
         if (owner == null) {
             return;
@@ -104,6 +257,12 @@ public final class AttitudeTarget {
             }
         }
     }
+
+    
+
+
+
+
 
     public static double[] currentUpVector(Object owner) {
         if (owner == null) {
@@ -117,12 +276,25 @@ public final class AttitudeTarget {
             return null;
         }
         if (System.currentTimeMillis() - c.stamp > COMMAND_TTL_MS) {
-
+            
+            
+            
+            
             clearCurrentUp(owner);
-            return null;
+            return null;   
         }
         return c.up;
     }
+
+    
+
+
+
+
+
+
+
+
 
     public static boolean isExpired(Object owner) {
         if (owner == null) {
@@ -138,14 +310,22 @@ public final class AttitudeTarget {
         return System.currentTimeMillis() - c.stamp > COMMAND_TTL_MS;
     }
 
+    
+    
+    
+    
+    
+
+    
     public static final int PEEK_UNAVAILABLE = -1;
-
+    
     public static final int PEEK_ABSENT = 0;
-
+    
     public static final int PEEK_VALID = 1;
-
+    
     public static final int PEEK_EXPIRED = 2;
 
+    
     public static final class PeekSnapshot {
         public final int state;
         public final double[] up;
@@ -155,6 +335,13 @@ public final class AttitudeTarget {
             this.up = up;
         }
     }
+
+    
+
+
+
+
+
 
     public static PeekSnapshot peekCurrentUp(Object owner) {
         if (owner == null) {
@@ -171,9 +358,56 @@ public final class AttitudeTarget {
         }
     }
 
+    
+
+
+
+
+
+
+
+
     public static double[] upVector(double forwardInput, double lateralInput) {
         return upVector(forwardInput, lateralInput, 0.0, 0.0, false);
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static double[] upVector(double forwardInput, double lateralInput,
                                      double lookPitchDeg, double lookYawDeg,
@@ -182,14 +416,29 @@ public final class AttitudeTarget {
         double rollDeg;
 
         if (useHeadAim && Double.isFinite(lookPitchDeg) && Double.isFinite(lookYawDeg)) {
-
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             double headMax = HEAD_AIM_MAX_DEG;
 
+            
             pitchDeg = clampTo(-lookPitchDeg, headMax);
 
+            
             rollDeg = clampTo(lookYawDeg, headMax);
         } else {
-
+            
             pitchDeg = MAX_TILT_DEG * clampInput(forwardInput);
             rollDeg = MAX_TILT_DEG * clampInput(lateralInput);
         }
@@ -198,11 +447,26 @@ public final class AttitudeTarget {
         double rollRad = Math.toRadians(clampTo(rollDeg, HEAD_AIM_MAX_DEG));
 
         double x = Math.sin(rollRad);
-        double z = Math.sin(pitchRad);
+        double z = Math.sin(pitchRad);     
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         double horizSq = x * x + z * z;
         if (horizSq > 0.9999) {
-
+            
             double scale = Math.sqrt(0.9999 / horizSq);
             x *= scale;
             z *= scale;
@@ -210,6 +474,7 @@ public final class AttitudeTarget {
         }
         double y = Math.sqrt(Math.max(1.0e-4, 1.0 - horizSq));
 
+        
         double len = Math.sqrt(x * x + y * y + z * z);
         if (len < 1.0e-9) {
             return new double[]{0, 1, 0};
@@ -217,6 +482,7 @@ public final class AttitudeTarget {
         return new double[]{x / len, y / len, z / len};
     }
 
+    
     public static boolean hasAttitudeCommand(double forwardInput, double lateralInput) {
         return Math.abs(clampInput(forwardInput)) > 1.0e-6
                 || Math.abs(clampInput(lateralInput)) > 1.0e-6;
@@ -229,3 +495,4 @@ public final class AttitudeTarget {
         return Math.max(-1.0, Math.min(1.0, v));
     }
 }
+

@@ -9,11 +9,48 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @Mixin(KeyMapping.class)
 public class DrivingKeyGuardMixin {
 
+    
     @Shadow
     private int clickCount;
+
+    
+
 
     @Inject(method = "consumeClick", at = @At("HEAD"), cancellable = true, require = 0)
     private void hfc$blockRiskyClick(CallbackInfoReturnable<Boolean> cir) {
@@ -30,6 +67,9 @@ public class DrivingKeyGuardMixin {
         }
     }
 
+    
+
+
     @Inject(method = "click", at = @At("HEAD"), cancellable = true, require = 0)
     private static void hfc$blockRiskyPress(
             com.mojang.blaze3d.platform.InputConstants.Key key, CallbackInfo ci) {
@@ -41,6 +81,9 @@ public class DrivingKeyGuardMixin {
             DrivingKeyGuard.reportFailure(t);
         }
     }
+
+    
+
 
     @Inject(method = "isDown", at = @At("HEAD"), cancellable = true, require = 0)
     private void hfc$blockRiskyDown(CallbackInfoReturnable<Boolean> cir) {

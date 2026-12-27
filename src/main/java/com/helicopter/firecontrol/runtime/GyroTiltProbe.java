@@ -11,20 +11,59 @@ import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class GyroTiltProbe {
 
     private GyroTiltProbe() {
     }
 
+    
     private static final Map<Class<?>, Field[]> FIELD_CACHE = new ConcurrentHashMap<>();
 
+    
     private static long lastLogTick = Long.MIN_VALUE;
 
+    
     private static final int LOG_INTERVAL = 20;
 
+    
     public static volatile boolean enabled = false;
 
+    
     public static volatile String lastVerdict = "";
+
+    
+
+
+
+
+
+
 
     public static void probe(Level level, BlockPos pos, org.joml.Quaterniondc pose, long gameTime) {
         if (!enabled || level == null || pos == null) {
@@ -48,14 +87,20 @@ public final class GyroTiltProbe {
                 return;
             }
 
+            
             Vector3d bodyUpInBody = TiltGeometry.worldUpInBody(pose, new Vector3d(0, 1, 0));
 
+            
             double bodyTiltDeg = TiltGeometry.angleDeg(
                     pose == null ? new Vector3d(0, 1, 0) : pose.transform(new Vector3d(0, 1, 0)),
                     new Vector3d(0, 1, 0));
 
             double tiltVsNormal = TiltGeometry.angleDeg(tilt, normal);
 
+            
+            
+            
+            
             lastLogTick = gameTime;
             if (bodyTiltDeg <= 3.0 && tiltVsNormal <= 3.0) {
                 lastVerdict = "平坦（机身≈0°，桨≈0°）—— 无法判定，请把飞机弄歪";
@@ -76,13 +121,14 @@ public final class GyroTiltProbe {
                     f1(bodyTiltDeg),
                     v.describe());
         } catch (Throwable t) {
-
+            
             if (enabled) {
                 HelicopterFireControl.LOGGER.debug("[倾斜探针] 读取失败 @ {}", pos, t);
             }
         }
     }
 
+    
     private static Field[] fieldsOf(Class<?> cls) {
         return FIELD_CACHE.computeIfAbsent(cls, c -> {
             try {
@@ -100,12 +146,13 @@ public final class GyroTiltProbe {
         });
     }
 
+    
     private static Field findField(Class<?> c, String name) {
         for (Class<?> k = c; k != null && k != Object.class; k = k.getSuperclass()) {
             try {
                 return k.getDeclaredField(name);
             } catch (NoSuchFieldException ignored) {
-
+                
             }
         }
         return null;
@@ -121,7 +168,7 @@ public final class GyroTiltProbe {
                 return new Vector3d(vec);
             }
         } catch (Throwable ignored) {
-
+            
         }
         return null;
     }

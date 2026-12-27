@@ -26,10 +26,28 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public class FireControlBlock extends BaseEntityBlock implements IWrenchable {
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
+    
     public static final MapCodec<FireControlBlock> CODEC = simpleCodec(FireControlBlock::new);
 
     public FireControlBlock() {
@@ -72,12 +90,20 @@ public class FireControlBlock extends BaseEntityBlock implements IWrenchable {
         return new FireControlBlockEntity(pos, state);
     }
 
+    
+
+
+
+
+
     @Nullable
     @Override
     public <T extends BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(
             Level level, BlockState state, net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
         if (level.isClientSide) {
-
+            
+            
+            
             return (lvl, pos, st, be) -> {
                 if (be instanceof FireControlBlockEntity fc) {
                     fc.tickClient();
@@ -91,11 +117,31 @@ public class FireControlBlock extends BaseEntityBlock implements IWrenchable {
         };
     }
 
+    
+
+    
+
+
+
+
+
+
+
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
-
+        
         return InteractionResult.SUCCESS;
     }
+
+    
+
+
+
+
+
+
+
+
 
     @Override
     public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
@@ -108,11 +154,30 @@ public class FireControlBlock extends BaseEntityBlock implements IWrenchable {
         return InteractionResult.SUCCESS;
     }
 
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
         if (level.isClientSide) {
-
+            
             return InteractionResult.SUCCESS;
         }
         BlockEntity be = level.getBlockEntity(pos);
@@ -123,16 +188,20 @@ public class FireControlBlock extends BaseEntityBlock implements IWrenchable {
             return InteractionResult.PASS;
         }
 
+        
         boolean seated = isSeatedOnBoundSeat(fc, sp);
 
+        
         if (!seated) {
             com.helicopter.firecontrol.network.OpenScreenPayload.sendTo(sp, pos);
-
+            
+            
             sp.displayClientMessage(net.minecraft.network.chat.Component.literal(
                     "§7[火控] 已打开火控界面（绑定用扳手右键方块）"), true);
             return InteractionResult.SUCCESS;
         }
 
+        
         var session = fc.pilotSession();
         long now = level.getGameTime();
 
@@ -156,10 +225,22 @@ public class FireControlBlock extends BaseEntityBlock implements IWrenchable {
             return InteractionResult.SUCCESS;
         }
 
+        
         sp.displayClientMessage(Component.literal(
                 "§c[火控] 该飞行器正被他人操控，无法接管"), false);
         return InteractionResult.SUCCESS;
     }
+
+    
+
+
+
+
+
+
+
+
+
 
     private static boolean isSeatedOnBoundSeat(FireControlBlockEntity fc, Player player) {
         var seated = com.helicopter.firecontrol.control.SeatDetector.findRiddenSeatPos(player);
@@ -173,6 +254,25 @@ public class FireControlBlock extends BaseEntityBlock implements IWrenchable {
         }
         return false;
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private static void broadcastPilot(net.minecraft.world.level.Level level, BlockPos pos,
                                        java.util.UUID user) {
@@ -189,6 +289,7 @@ public class FireControlBlock extends BaseEntityBlock implements IWrenchable {
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, payload);
         }
 
+        
         if (user != null) {
             net.minecraft.server.level.ServerPlayer self =
                     sl.getServer().getPlayerList().getPlayer(user);
@@ -197,6 +298,12 @@ public class FireControlBlock extends BaseEntityBlock implements IWrenchable {
             }
         }
     }
+
+    
+
+
+
+
 
     static net.minecraft.world.phys.Vec3 projectToWorld(net.minecraft.world.level.Level level,
                                                          BlockPos pos) {

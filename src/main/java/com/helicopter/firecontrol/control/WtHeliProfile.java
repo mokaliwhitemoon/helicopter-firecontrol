@@ -2,49 +2,85 @@ package com.helicopter.firecontrol.control;
 
 import java.util.Locale;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class WtHeliProfile {
 
     public enum Id {
         MI24V, KA50, KA52, AH64D, MI28N, AH1F
     }
 
+    
     public static final double NA = Double.NaN;
 
+    
     public static final double GAME_TOP_SPEED_MPS = 25.0;
-
+    
     public static final double GAME_HORIZ_SOFT_START_MPS = 22.0;
-
+    
     public static final double GAME_DESCENT_LOW_VH_MPS = 11.11111;
     public static final double GAME_DESCENT_HIGH_VH_MPS = 22.22222;
     public static final double GAME_DESCENT_LOW_MPS = 2.0;
     public static final double GAME_DESCENT_HIGH_MPS = 4.0;
 
+    
     public final Id id;
     public final String displayName;
-
+    
     public final double takeoffMassKg;
-
+    
     public final double[] momentOfInertia;
-
+    
     public final double vneKmh;
-
+    
     public final double vneControlKmh;
     public final double maxSpeedNearGroundKmh;
     public final double maxSpeedAtAltitudeKmh;
     public final double vneMach;
-
+    
     public final double[] rateMaxDps;
-
+    
     public final double[] angleMaxDeg;
-
+    
     public final double[] velMax;
-
+    
     public final String engineType;
     public final double engineThrust;
     public final double rpmMin;
     public final double rpmMax;
     public final double engineMassKg;
-
+    
     public final double[] climbMaxMps;
     public final double[] throttleLimits;
     public final double[] climbMinLimByHorSpeed;
@@ -76,11 +112,12 @@ public final class WtHeliProfile {
         this.climbMinLimByHorSpeed = climbMinLimByHorSpeed.clone();
     }
 
+    
     private static final double[] ANGLE_R45_P30 = {45.0, 30.0};
     private static final double[] VEL_30_100 = {30.0, 100.0};
     private static final double[] CLIMB_MAX = {-5.0, 6.0};
     private static final double[] THROTTLE_LIMITS = {0.05, 0.95};
-
+    
     private static final double[] CLIMB_MIN_BY_HOR = {40.0, -3.0, 80.0, -15.0};
 
     private static final WtHeliProfile[] ALL = {
@@ -96,7 +133,7 @@ public final class WtHeliProfile {
                     CLIMB_MAX, THROTTLE_LIMITS, CLIMB_MIN_BY_HOR),
             new WtHeliProfile(Id.KA52, "Ka-52", 11200.0, new double[]{30500, 60500, 60500},
                     540.0, 310.0, 299.88, 300.0, 0.79,
-
+                    
                     new double[]{NA, NA, NA}, ANGLE_R45_P30, VEL_30_100,
                     "TurboProp", 8000.0, 7000.0, 15000.0, 320.0,
                     CLIMB_MAX, THROTTLE_LIMITS, CLIMB_MIN_BY_HOR),
@@ -112,7 +149,7 @@ public final class WtHeliProfile {
                     CLIMB_MAX, THROTTLE_LIMITS, CLIMB_MIN_BY_HOR),
             new WtHeliProfile(Id.AH1F, "AH-1F", 4535.0, new double[]{6000, 11000, 11000},
                     450.0, NA, 250.0, 200.0, 0.79,
-
+                    
                     new double[]{NA, NA, 60.0}, ANGLE_R45_P30, VEL_30_100,
                     "TurboProp", 8000.0, 3000.0, 6600.0, 900.0,
                     CLIMB_MAX, THROTTLE_LIMITS, CLIMB_MIN_BY_HOR)
@@ -124,6 +161,7 @@ public final class WtHeliProfile {
         return DEFAULT;
     }
 
+    
     public static WtHeliProfile byId(String name) {
         if (name == null) {
             return DEFAULT;
@@ -140,6 +178,12 @@ public final class WtHeliProfile {
     public static WtHeliProfile[] all() {
         return ALL.clone();
     }
+
+    
+
+    
+
+
 
     public static double interp4(double[] t, double x) {
         if (t == null || t.length < 4 || !Double.isFinite(x)) {
@@ -162,6 +206,7 @@ public final class WtHeliProfile {
         return y0 + (y1 - y0) * r;
     }
 
+    
     public static double climbMinLimMpsForHorSpeed(double horSpeedMps, WtHeliProfile profile) {
         if (!Double.isFinite(horSpeedMps)) {
             return Double.NaN;
@@ -169,6 +214,11 @@ public final class WtHeliProfile {
         WtHeliProfile p = profile == null ? DEFAULT : profile;
         return interp4(p.climbMinLimByHorSpeed, horSpeedMps * 3.6);
     }
+
+    
+
+
+
 
     public static double gameDescentLimitForHorSpeed(double horSpeedMps) {
         if (!Double.isFinite(horSpeedMps)) {
@@ -184,13 +234,22 @@ public final class WtHeliProfile {
         return GAME_DESCENT_LOW_MPS + (GAME_DESCENT_HIGH_MPS - GAME_DESCENT_LOW_MPS) * r;
     }
 
+    
     public static double fallbackOr(double value, double fallback) {
         return Double.isFinite(value) ? value : fallback;
     }
 
+    
     public double vneControlMps() {
         return Double.isFinite(vneControlKmh) ? vneControlKmh / 3.6 : Double.NaN;
     }
+
+    
+
+    
+
+
+
 
     public static java.util.List<String> validate() {
         java.util.List<String> issues = new java.util.ArrayList<>();
@@ -235,7 +294,7 @@ public final class WtHeliProfile {
             if (!(p.engineMassKg > 0.0)) {
                 issues.add(p.id + " engineMassKg 非法");
             }
-
+            
             for (String f : new String[]{"vneKmh", "vneControlKmh", "maxSpeedNearGroundKmh", "maxSpeedAtAltitudeKmh"}) {
                 double v = switch (f) {
                     case "vneKmh" -> p.vneKmh;
@@ -250,7 +309,7 @@ public final class WtHeliProfile {
             if (!Double.isNaN(p.vneMach) && !(p.vneMach > 0.0 && p.vneMach < 1.5)) {
                 issues.add(p.id + " vneMach 非法: " + p.vneMach);
             }
-
+            
         }
         return issues;
     }

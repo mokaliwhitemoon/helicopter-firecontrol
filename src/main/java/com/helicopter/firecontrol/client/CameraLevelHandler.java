@@ -3,6 +3,7 @@ package com.helicopter.firecontrol.client;
 import com.helicopter.firecontrol.HelicopterFireControl;
 import com.helicopter.firecontrol.config.HandlingTuning;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.api.distmarker.Dist;
@@ -12,12 +13,89 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 import java.lang.reflect.Field;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @EventBusSubscriber(modid = HelicopterFireControl.MOD_ID, value = Dist.CLIENT)
 public final class CameraLevelHandler {
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
     public static final boolean HEAD_AIM_CAMERA_WORLD_LOCK = true;
 
+    
     private static boolean cameraWorldLockLogged = false;
+
+    
+
+
+
+
+
+
+
+
+
 
     public static boolean cameraWorldLock() {
         HandlingTuning.Snapshot tune = HandlingTuning.get();
@@ -31,7 +109,16 @@ public final class CameraLevelHandler {
         return locked;
     }
 
+    
+
+
+
     public static final int HEAD_AIM_MODE_POINTER = 0;
+
+    
+
+
+
 
     private static volatile boolean headAimCameraAligned = false;
 
@@ -43,6 +130,22 @@ public final class CameraLevelHandler {
         return headAimCameraAligned;
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static boolean headAimWorldLockActive() {
         final boolean cfg = cameraWorldLock();
         final boolean driving = ClientPilotState.amDriving();
@@ -53,9 +156,21 @@ public final class CameraLevelHandler {
         return on;
     }
 
+    
     private static long lastLockDiagMs = 0L;
 
+    
     private static String lastLockDiagKey = "";
+
+    
+
+
+
+
+
+
+
+
 
     private static void logWorldLockConditions(boolean cfg, boolean driving, boolean received,
                                                int mode, boolean on) {
@@ -74,24 +189,43 @@ public final class CameraLevelHandler {
                 cfg, driving, received, mode, on);
     }
 
+    
     public static final int VIEW_NONE = 0;
+
+    
+
+
+
+
+
 
     public static final int VIEW_WORLD_YAW = 1;
 
+    
+
+
+
+
     public static final int VIEW_BODY_RELATIVE = 2;
 
+    
     private static CameraType lockedType;
 
+    
     private static CameraType unlockedType;
 
     private static boolean lookupTried = false;
 
+    
     private static boolean wasDriving = false;
 
+    
     private static boolean forcedThisDrive = false;
 
+    
     private static int lastChaseMode = VIEW_NONE;
 
+    
     private static boolean failureLogged = false;
 
     private CameraLevelHandler() {
@@ -106,8 +240,59 @@ public final class CameraLevelHandler {
         }
     }
 
-    private static void tick() {
+    
 
+
+
+
+
+
+    public static boolean handlePerspectiveToggle(KeyMapping keyMapping) {
+        try {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.options == null || keyMapping == null
+                    || mc.options.keyTogglePerspective != keyMapping) {
+                return false;
+            }
+            LocalPlayer player = mc.player;
+            if (player == null || mc.level == null || !player.isPassenger()
+                    || !ClientPilotState.amDriving()) {
+                return false;
+            }
+            CameraType current = mc.options.getCameraType();
+            if (current == CameraType.FIRST_PERSON) {
+                CameraType third = unlockedType();
+                if (third == null) {
+                    third = CameraType.THIRD_PERSON_BACK;
+                }
+                mc.options.setCameraType(third);
+                HelicopterFireControl.LOGGER.info(
+                        "[镜头] F5 (HFC驾驶)：第一人称 → 稳定第三人称 {}", third);
+            } else {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                HelicopterFireControl.LOGGER.info(
+                        "[镜头] F5 (HFC驾驶)：{} → 第一人称", current);
+            }
+            forcedThisDrive = true;
+            ChaseCamera.resetSmoothing();
+            return true;
+        } catch (Throwable t) {
+            reportCameraFailure(t);
+            return false;
+        }
+    }
+
+    
+
+
+
+
+
+    private static void tick() {
+        
+        
+        
+        
         ChaseCameraConfig.ensureLoaded();
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
@@ -116,6 +301,14 @@ public final class CameraLevelHandler {
                 && ClientPilotState.amDriving();
         CameraType current = mc.options.getCameraType();
 
+        
+        
+        
+        
+        
+        
+        
+        
         int chaseMode = chaseCameraMode(current);
         boolean chaseEdge = isChaseView(chaseMode) != isChaseView(lastChaseMode);
         boolean yawConventionChanged = isChaseView(chaseMode) && isChaseView(lastChaseMode)
@@ -138,18 +331,26 @@ public final class CameraLevelHandler {
         if (forcedThisDrive) {
             return;
         }
-
+        
         CameraType unlocked = unlockedType();
         if (unlocked != null && current == CameraType.THIRD_PERSON_BACK) {
             mc.options.setCameraType(unlocked);
             forcedThisDrive = true;
-
+            
             ChaseCamera.resetSmoothing();
             HelicopterFireControl.LOGGER.info(
                     "[镜头] 驾驶开始：视角 {} → {}（自写追尾镜头接管）",
                     CameraType.THIRD_PERSON_BACK, unlocked);
         }
     }
+
+    
+
+
+
+
+
+
 
     private static void onDismount(Minecraft mc, CameraType current) {
         if (!isSableType(current)) {
@@ -161,6 +362,26 @@ public final class CameraLevelHandler {
                 current, CameraType.THIRD_PERSON_BACK);
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static int chaseCameraMode(CameraType type) {
         if (type == null) {
             return VIEW_NONE;
@@ -169,21 +390,23 @@ public final class CameraLevelHandler {
         if (unlocked != null && type == unlocked) {
             return VIEW_WORLD_YAW;
         }
-
+        
         if (lockedType != null && type == lockedType) {
             return VIEW_BODY_RELATIVE;
         }
         if (type == CameraType.THIRD_PERSON_BACK) {
             return VIEW_BODY_RELATIVE;
         }
-
+        
         return VIEW_NONE;
     }
 
+    
     public static boolean isChaseView(int mode) {
         return mode == VIEW_WORLD_YAW || mode == VIEW_BODY_RELATIVE;
     }
 
+    
     public static boolean isSableType(CameraType type) {
         if (type == null) {
             return false;
@@ -192,6 +415,12 @@ public final class CameraLevelHandler {
         return (unlockedType != null && type == unlockedType)
                 || (lockedType != null && type == lockedType);
     }
+
+    
+
+
+
+
 
     public static void reportCameraFailure(Throwable t) {
         if (failureLogged) {
@@ -202,10 +431,21 @@ public final class CameraLevelHandler {
                 "[镜头] 自写追尾镜头本帧失败，已退回原版相机（后续同类错误不再刷屏）", t);
     }
 
+    
+
+
+
+
     private static CameraType unlockedType() {
         lookupSableTypes();
         return unlockedType;
     }
+
+    
+
+
+
+
 
     private static void lookupSableTypes() {
         if (lookupTried) {
@@ -229,6 +469,7 @@ public final class CameraLevelHandler {
         }
     }
 
+    
     private static CameraType readCameraType(Class<?> owner, String fieldName) {
         try {
             Field f = owner.getField(fieldName);

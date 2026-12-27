@@ -5,6 +5,11 @@ import org.junit.jupiter.api.BeforeEach;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+
+
+
+
+
 class FlightControllerTest {
 
     private FlightController fc;
@@ -13,6 +18,8 @@ class FlightControllerTest {
     void setUp() {
         fc = new FlightController();
     }
+
+    
 
     @Test
     void 默认是头瞄模式() {
@@ -33,6 +40,8 @@ class FlightControllerTest {
         assertFalse(fc.toggleMode(), "C 期间必须拒绝模式切换");
         assertEquals(ControlMode.POINTER, fc.getMode(), "模式不应改变");
     }
+
+    
 
     @Test
     void 常态俯仰限制在正负75度() {
@@ -56,17 +65,22 @@ class FlightControllerTest {
         assertEquals(75.0, fc.clampPitch(90.0), 0.001);
     }
 
+    
+
     @Test
     void 按住C期间拒绝所有飞控输入() {
         fc.pressFreeLook();
         assertTrue(fc.shouldRejectInput());
 
+        
         fc.setPointerTarget(90.0, 45.0);
         assertEquals(0.0, fc.getTargetPitch(), 0.001, "C 期间目标姿态应冻结");
 
+        
         fc.adjustThrustMultiplier(0.5);
         assertEquals(1.0, fc.getThrustMultiplier(), 0.001, "C 期间推力应冻结");
 
+        
         fc.setLimitOverride(true);
         assertFalse(fc.isLimitOverride(), "C 期间不能解除限制");
     }
@@ -97,6 +111,8 @@ class FlightControllerTest {
         assertTrue(ticks < 20, "回正应该很快，实际用了 " + ticks + " tick");
     }
 
+    
+
     @Test
     void WASD可提升推力但不超过上限() {
         double v = fc.adjustThrustMultiplier(0.5);
@@ -120,6 +136,8 @@ class FlightControllerTest {
         fc.adjustThrustMultiplier(-100.0);
         assertEquals(0.0, fc.getThrustMultiplier(), 0.001);
     }
+
+    
 
     @Test
     void 滚轮首次锁定当前高度() {

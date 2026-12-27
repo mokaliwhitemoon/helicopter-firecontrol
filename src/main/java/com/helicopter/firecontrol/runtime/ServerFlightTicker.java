@@ -13,11 +13,28 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 import java.util.List;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class ServerFlightTicker {
 
     private ServerFlightTicker() {
     }
 
+    
     public static void onLevelTick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
@@ -47,12 +64,14 @@ public final class ServerFlightTicker {
             return;
         }
 
+        
         controller.tickServer(pilot);
     }
 
     private static FireControlBlockEntity findControllerForSeat(ServerLevel level, ServerPlayer player, BlockPos seatPos) {
         BlockPos base = player.blockPosition();
-
+        
+        
         int range = 8;
 
         for (BlockPos p : BlockPos.betweenClosed(

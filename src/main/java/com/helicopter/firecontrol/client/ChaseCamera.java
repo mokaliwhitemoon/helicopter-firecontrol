@@ -3,44 +3,181 @@ package com.helicopter.firecontrol.client;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class ChaseCamera {
 
+    
+
+    
     public static final double DEFAULT_DISTANCE = 8.0;
 
+    
     public static final double DEFAULT_HEIGHT = 2.2;
 
+    
     public static final double COLLISION_MARGIN = 0.3;
 
+    
     public static final float MAX_PITCH_DEG = 80.0f;
 
+    
     public static final double DIST_MIN = 4.0;
+    
+
+
+
+
+
+
+
+
+
+
 
     public static final double DIST_MAX = 24.0;
+
+    
+
+
+
+
 
     public static final double HEIGHT_MIN = 1.0;
     public static final double HEIGHT_MAX = 6.0;
 
+    
     public static final double MIN_DISTANCE = 2.5;
 
+    
     public static final double LIFT_STEP = 1.1;
     public static final int LIFT_LEVELS = 3;
 
+    
     public static final double OCCLUSION_RADIUS = 0.30;
+
+    
+
+
+
+
+
+
+
+
+
+
 
     public static final double OCCLUSION_MAX_DISTANCE = 64.0;
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static final double BODY_TOP_CLEARANCE = 5.0;
+
+    
+
+
+
+
 
     public static final double PITCH_LIFT_FRACTION = 0.6;
 
+    
+
+
+
+
+
+
+
     public static final double PITCH_LIFT_MAX = 12.0;
+
+    
+
+    
+
+
+
+
 
     public static final double ZOOM_MIN = 0.5;
     public static final double ZOOM_MAX = 20.0;
 
+    
+
+
+
+
+
+
+
     public static final double ZOOM_STEP = 1.25;
 
+    
     private static volatile double chaseZoom = 1.0;
+
+    
+
+
+
+
+
+
 
     public static void zoomBy(double notches) {
         if (!Double.isFinite(notches) || notches == 0.0) {
@@ -56,10 +193,26 @@ public final class ChaseCamera {
 
     public static void resetZoom() {
         chaseZoom = 1.0;
-        lastLoggedZoom = Double.NaN;
+        lastLoggedZoom = Double.NaN;   
     }
 
+    
     private static double lastLoggedZoom = Double.NaN;
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static void reportAppliedDistance(double distance) {
         if (!Double.isFinite(distance)) {
@@ -67,7 +220,7 @@ public final class ChaseCamera {
         }
         double zoom = chaseZoom;
         if (Double.isFinite(lastLoggedZoom) && Math.abs(zoom - lastLoggedZoom) < 1.0e-9) {
-            return;
+            return;   
         }
         lastLoggedZoom = zoom;
         com.helicopter.firecontrol.HelicopterFireControl.LOGGER.info(
@@ -75,26 +228,63 @@ public final class ChaseCamera {
                 String.format(java.util.Locale.ROOT, "%.2f", zoom),
                 String.format(java.util.Locale.ROOT, "%.2f", distance));
     }
+    
 
+    
     public static final double ANG_K = 20.0;
+
+    
+
+
+
+
+
+
 
     public static final double DIST_CONTRACT_K = 25.0;
 
+    
     public static final double DIST_RELEASE_K = 8.0;
+
+    
+
+
+
+
+
 
     public static final double LIFT_CONTRACT_K = 25.0;
 
+    
     public static final double LIFT_RELEASE_K = 5.0;
+
+    
+
+
+
+
+
 
     public static final double DIST_HYSTERESIS = 0.25;
 
+    
     public static final double LIFT_HYSTERESIS = 0.10;
 
+    
     private static final double MIN_DT = 1.0 / 240.0;
     private static final double MAX_DT = 0.1;
 
     private ChaseCamera() {
     }
+
+    
+
+    
+
+
+
+
+
 
     public static double yawFromWorldForward(double fx, double fz) {
         if (!Double.isFinite(fx) || !Double.isFinite(fz)) {
@@ -106,6 +296,19 @@ public final class ChaseCamera {
         return wrapDeg(Math.toDegrees(Math.atan2(-fx, fz)));
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
     public static double aimYawDeg(double viewYawDeg, double bodyYawDeg, boolean inheritBodyYaw) {
         if (!Double.isFinite(viewYawDeg)) {
             return 0.0;
@@ -116,6 +319,12 @@ public final class ChaseCamera {
         return wrapDeg(viewYawDeg + bodyYawDeg);
     }
 
+    
+
+
+
+
+
     public static double pitchDeg(double viewPitchDeg) {
         if (!Double.isFinite(viewPitchDeg)) {
             return 0.0;
@@ -124,8 +333,28 @@ public final class ChaseCamera {
         return Math.max(-max, Math.min(max, viewPitchDeg));
     }
 
-    public static double pitchDegWithPlayerOffset(double basePitchDeg, double offsetUpDeg) {
+    
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    public static double pitchDegWithPlayerOffset(double basePitchDeg, double offsetUpDeg) {
+        
         if (!Double.isFinite(offsetUpDeg) || offsetUpDeg == 0.0) {
             return basePitchDeg;
         }
@@ -136,7 +365,40 @@ public final class ChaseCamera {
         return Math.max(-MAX_PITCH_DEG, Math.min(MAX_PITCH_DEG, value));
     }
 
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static final float WORLD_LOCK_PITCH_LIMIT_DEG = 85.0f;
+
+    
+
+
+
+
 
     public static double clampWorldLockPitch(double pitchDeg) {
         if (!Double.isFinite(pitchDeg)) {
@@ -145,6 +407,30 @@ public final class ChaseCamera {
         double max = WORLD_LOCK_PITCH_LIMIT_DEG;
         return Math.max(-max, Math.min(max, pitchDeg));
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static boolean fillCameraBasis(float yawDeg, float pitchDeg,
                                           Quaternionf outRotation,
@@ -165,15 +451,30 @@ public final class ChaseCamera {
         return true;
     }
 
+    
+
+    
+
+
+
+
+
     public static double autoDistance(double width, double length) {
         if (!Double.isFinite(width) || !Double.isFinite(length)) {
             return DEFAULT_DISTANCE;
         }
         double span = Math.min(Math.max(width, length), 16.0);
-
+        
+        
+        
+        
+        
+        
+        
         return Math.max(DIST_MIN, Math.min(DIST_MAX, 3.5 + 0.30 * span));
     }
 
+    
     public static double autoHeight(double height) {
         if (!Double.isFinite(height)) {
             return DEFAULT_HEIGHT;
@@ -181,12 +482,46 @@ public final class ChaseCamera {
         return Math.max(HEIGHT_MIN, Math.min(HEIGHT_MAX, 1.2 + 0.08 * Math.min(height, 20.0)));
     }
 
+    
+
+
+
+
+
+
     public static double heightFloorAbovePivot(double pivotWorldY, double bodyTopWorldY) {
         if (!Double.isFinite(pivotWorldY) || !Double.isFinite(bodyTopWorldY)) {
             return Double.NaN;
         }
         return bodyTopWorldY + BODY_TOP_CLEARANCE - pivotWorldY;
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static double pitchHeightOffset(double pitchDeg, double distance) {
         if (!Double.isFinite(pitchDeg) || !Double.isFinite(distance) || distance <= 0.0) {
@@ -196,15 +531,43 @@ public final class ChaseCamera {
         if (!Double.isFinite(offset)) {
             return 0.0;
         }
-
+        
         double max = Math.min(PITCH_LIFT_FRACTION * distance, PITCH_LIFT_MAX);
         return Math.max(-max, Math.min(max, offset));
     }
+
+    
+
+    
+
+
+
+
+
+
+
+
 
     public static double[] cameraPosition(double pivotX, double pivotY, double pivotZ,
                                           double yawDeg, double distance, double height) {
         return cameraPosition(pivotX, pivotY, pivotZ, yawDeg, distance, height, Double.NaN);
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static double[] cameraPosition(double pivotX, double pivotY, double pivotZ,
                                           double yawDeg, double distance, double height,
@@ -220,7 +583,7 @@ public final class ChaseCamera {
         double dirX = -Math.sin(yawRad);
         double dirZ = Math.cos(yawRad);
         double camY = pivotY + height;
-
+        
         if (Double.isFinite(bodyTopWorldY)) {
             double floorY = bodyTopWorldY + BODY_TOP_CLEARANCE;
             if (floorY > camY) {
@@ -234,6 +597,39 @@ public final class ChaseCamera {
         };
     }
 
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static double[] applyPlayerOffset(double[] camPos, double yawDeg,
                                              double heightOffset, double sideOffset) {
         if (camPos == null || camPos.length < 3) {
@@ -241,13 +637,13 @@ public final class ChaseCamera {
         }
         double dh = Double.isFinite(heightOffset) ? heightOffset : 0.0;
         double ds = Double.isFinite(sideOffset) ? sideOffset : 0.0;
-
+        
         if (dh == 0.0 && ds == 0.0) {
             return camPos;
         }
         double yaw = Double.isFinite(yawDeg) ? yawDeg : 0.0;
         double rad = Math.toRadians(yaw);
-
+        
         double rightX = -Math.cos(rad);
         double rightZ = -Math.sin(rad);
         return new double[]{
@@ -257,12 +653,39 @@ public final class ChaseCamera {
         };
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static double distanceWithPlayerScale(double distance, double scale) {
         if (!Double.isFinite(distance) || !Double.isFinite(scale) || scale <= 0.0) {
             return distance;
         }
         return distance * scale;
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
 
     public static String formatPlayerAdjustHint(double heightOffset, double sideOffset,
                                                 double pitchOffsetUpDeg, double distanceScale) {
@@ -273,6 +696,42 @@ public final class ChaseCamera {
                 Double.isFinite(pitchOffsetUpDeg) ? pitchOffsetUpDeg : 0.0,
                 Double.isFinite(distanceScale) ? distanceScale : 1.0);
     }
+
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static double[] antiClipPosition(double[] camPos,
                                             double minX, double minY, double minZ,
@@ -288,7 +747,7 @@ public final class ChaseCamera {
             return camPos;
         }
         double m = (Double.isFinite(margin) && margin > 0.0) ? margin : 0.0;
-
+        
         double bx0 = Math.min(minX, maxX) - m, bx1 = Math.max(minX, maxX) + m;
         double by0 = Math.min(minY, maxY) - m, by1 = Math.max(minY, maxY) + m;
         double bz0 = Math.min(minZ, maxZ) - m, bz1 = Math.max(minZ, maxZ) + m;
@@ -301,7 +760,7 @@ public final class ChaseCamera {
         double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (!Double.isFinite(len) || len < 1.0e-9) {
             dx = 0.0;
-            dy = 1.0;
+            dy = 1.0;   
             dz = 0.0;
             len = 1.0;
         }
@@ -331,7 +790,7 @@ public final class ChaseCamera {
             py = cy + dy * (t + eps);
             pz = cz + dz * (t + eps);
         }
-
+        
         if (px > bx0 && px < bx1 && py > by0 && py < by1 && pz > bz0 && pz < bz1) {
             double dX = Math.min(px - bx0, bx1 - px);
             double dY = Math.min(py - by0, by1 - py);
@@ -350,6 +809,31 @@ public final class ChaseCamera {
         return new double[]{px, py, pz};
     }
 
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static double smoothLimitedAngle(double prevDeg, double targetDeg, double tauSec,
                                             double dtSec, double maxRateDegPerSec,
                                             boolean shortestArc) {
@@ -357,18 +841,18 @@ public final class ChaseCamera {
             return prevDeg;
         }
         if (!Double.isFinite(prevDeg)) {
-            return targetDeg;
+            return targetDeg;   
         }
         if (!Double.isFinite(dtSec) || dtSec <= 0.0) {
             return prevDeg;
         }
         double delta = shortestArc ? wrapDeg(targetDeg - prevDeg) : (targetDeg - prevDeg);
-
+        
         double step = delta;
         if (Double.isFinite(tauSec) && tauSec > 0.0) {
             step = delta * (1.0 - Math.exp(-dtSec / tauSec));
         }
-
+        
         if (Double.isFinite(maxRateDegPerSec) && maxRateDegPerSec > 0.0) {
             double maxStep = maxRateDegPerSec * dtSec;
             step = Math.max(-maxStep, Math.min(maxStep, step));
@@ -377,6 +861,16 @@ public final class ChaseCamera {
         out = shortestArc ? wrapDeg(out) : out;
         return Double.isFinite(out) ? out : prevDeg;
     }
+
+    
+
+    
+
+
+
+
+
+
 
     public static double[] occlusionSamplePoints(double pivotX, double pivotY, double pivotZ,
                                                  double camX, double camY, double camZ,
@@ -387,6 +881,16 @@ public final class ChaseCamera {
         }
         return out;
     }
+
+    
+
+
+
+
+
+
+
+
 
     public static boolean fillOcclusionSamplePoints(double pivotX, double pivotY, double pivotZ,
                                                     double camX, double camY, double camZ,
@@ -412,6 +916,16 @@ public final class ChaseCamera {
         return true;
     }
 
+    
+
+
+
+
+
+
+
+
+
     public static double allowedDistance(double desiredDistance, double[] hitDistances) {
         if (!Double.isFinite(desiredDistance)) {
             return Double.NaN;
@@ -428,12 +942,25 @@ public final class ChaseCamera {
         return Math.max(MIN_DISTANCE, allowed);
     }
 
+    
+
+    
     private static double alpha(double k, double dt) {
         if (!Double.isFinite(k) || !Double.isFinite(dt) || dt <= 0.0) {
             return 0.0;
         }
         return 1.0 - Math.exp(-k * dt);
     }
+
+    
+
+
+
+
+
+
+
+
 
     public static double easeDistance(double current, double target, double dt) {
         if (!Double.isFinite(current)) {
@@ -443,7 +970,7 @@ public final class ChaseCamera {
             return current;
         }
         if (target <= current) {
-
+            
             return current + (target - current) * alpha(DIST_CONTRACT_K, dt);
         }
         if (target - current <= DIST_HYSTERESIS) {
@@ -451,6 +978,13 @@ public final class ChaseCamera {
         }
         return current + (target - current) * alpha(DIST_RELEASE_K, dt);
     }
+
+    
+
+
+
+
+
 
     public static double easeLift(double current, double target, double dt) {
         if (!Double.isFinite(current)) {
@@ -460,7 +994,7 @@ public final class ChaseCamera {
             return current;
         }
         if (target >= current) {
-
+            
             return current + (target - current) * alpha(LIFT_CONTRACT_K, dt);
         }
         if (current - target <= LIFT_HYSTERESIS) {
@@ -468,6 +1002,8 @@ public final class ChaseCamera {
         }
         return current + (target - current) * alpha(LIFT_RELEASE_K, dt);
     }
+
+    
 
     private static long lastFrameNanos = 0L;
     private static double frameDt = 1.0 / 60.0;
@@ -478,6 +1014,15 @@ public final class ChaseCamera {
     private static double smoothLift = Double.NaN;
 
     private static boolean smoothInit = false;
+
+    
+
+
+
+
+
+
+
 
     public static void beginFrame() {
         long now = System.nanoTime();
@@ -491,10 +1036,12 @@ public final class ChaseCamera {
         frameDt = dt;
     }
 
+    
     public static double frameDt() {
         return frameDt;
     }
 
+    
     public static void resetSmoothing() {
         lastFrameNanos = 0L;
         smoothInit = false;
@@ -503,6 +1050,7 @@ public final class ChaseCamera {
         frameDt = 1.0 / 60.0;
     }
 
+    
     public static double smoothDistance(double target) {
         if (!Double.isFinite(target)) {
             return Double.isFinite(smoothDist) ? smoothDist : DEFAULT_DISTANCE;
@@ -515,6 +1063,7 @@ public final class ChaseCamera {
         return smoothDist;
     }
 
+    
     public static double smoothLift(double target) {
         if (!Double.isFinite(target)) {
             return Double.isFinite(smoothLift) ? smoothLift : 0.0;
@@ -527,6 +1076,7 @@ public final class ChaseCamera {
         return smoothLift;
     }
 
+    
     public static double smoothAngleDeg(double target, boolean yawAxis) {
         if (!Double.isFinite(target)) {
             return yawAxis ? smoothYaw : smoothPitch;
@@ -548,10 +1098,14 @@ public final class ChaseCamera {
         return smoothPitch;
     }
 
+    
     public static void markSmoothInitialized() {
         smoothInit = true;
     }
 
+    
+
+    
     public static double wrapDeg(double deg) {
         double d = deg % 360.0;
         if (d <= -180.0) {
@@ -562,9 +1116,12 @@ public final class ChaseCamera {
         return d;
     }
 
+    
+
     private static long lastGeomLogAt = 0L;
     private static double lastGeomDist = -1.0;
 
+    
     public static void logGeometry(double w, double h, double l, double dist, double height) {
         long now = System.currentTimeMillis();
         if (now - lastGeomLogAt < 2000L && Math.abs(dist - lastGeomDist) < 0.5) {

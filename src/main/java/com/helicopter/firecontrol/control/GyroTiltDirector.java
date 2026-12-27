@@ -3,15 +3,86 @@ package com.helicopter.firecontrol.control;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class GyroTiltDirector {
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static final double DRIVING_DAMPING_SCALE = 0.7;
 
     private GyroTiltDirector() {
     }
 
+    
+
+
+
+
+
+
+
+
+
+
     public static final long TTL_MILLIS = 200L;
 
+    
     private static final class Entry {
         final double x;
         final double y;
@@ -28,13 +99,30 @@ public final class GyroTiltDirector {
 
     private static final ConcurrentHashMap<String, Entry> TARGETS = new ConcurrentHashMap<>();
 
+    
     private static final long PURGE_INTERVAL_MILLIS = 5000L;
 
     private static volatile long lastPurgeMillis = 0L;
 
+    
+
+
+
+
+
     public static String keyOf(String dimensionId, long posLong) {
         return (dimensionId == null ? "?" : dimensionId) + "@" + posLong;
     }
+
+    
+
+
+
+
+
+
+
+
 
     public static void set(Object level, Object pos, double[] localDir) {
         String key = keyOf(level, pos);
@@ -56,6 +144,12 @@ public final class GyroTiltDirector {
         maybePurge();
     }
 
+    
+
+
+
+
+
     public static double[] get(Object level, Object pos) {
         String key = keyOf(level, pos);
         if (key == null) {
@@ -72,6 +166,11 @@ public final class GyroTiltDirector {
         return new double[]{e.x, e.y, e.z};
     }
 
+    
+
+
+
+
     public static void clear(Object level, Object pos) {
         String key = keyOf(level, pos);
         if (key != null) {
@@ -79,14 +178,29 @@ public final class GyroTiltDirector {
         }
     }
 
+    
     public static int size() {
         purgeExpired();
         return TARGETS.size();
     }
 
+    
     public static void clearAll() {
         TARGETS.clear();
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
 
     private static String keyOf(Object level, Object pos) {
         if (!(level instanceof net.minecraft.world.level.Level lvl)
@@ -97,6 +211,7 @@ public final class GyroTiltDirector {
         return keyOf(side + lvl.dimension().location(), bp.asLong());
     }
 
+    
     private static void maybePurge() {
         long now = System.currentTimeMillis();
         if (now - lastPurgeMillis < PURGE_INTERVAL_MILLIS) {

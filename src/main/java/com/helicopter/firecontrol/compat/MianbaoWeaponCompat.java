@@ -16,6 +16,34 @@ import java.lang.reflect.Method;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class MianbaoWeaponCompat {
 
     private MianbaoWeaponCompat() {
@@ -25,6 +53,7 @@ public final class MianbaoWeaponCompat {
     public static final long COOLDOWN_MS = 1200L;
     private static final String PROC_PACKAGE = "net.mcreator.myfirstmod.procedures.";
 
+    
     private static final Map<String, String> FIRE_PROC = new java.util.HashMap<>();
 
     static {
@@ -55,7 +84,11 @@ public final class MianbaoWeaponCompat {
         FIRE_PROC.put("groundmissilelauncherhead", "GroundmissilelaunchergoProcedure");
         FIRE_PROC.put("heavy_rocketpod_2", "HeavyrocketpodgoProcedure");
         FIRE_PROC.put("heavy_rocketpod", "HeavyrocketpodgoProcedure");
-
+        
+        
+        
+        
+        
         FIRE_PROC.put("rocketpod_1", "RocketpodfireProcedure");
         FIRE_PROC.put("rocketpod_2", "RocketpodfireProcedure");
         FIRE_PROC.put("rocketpod_3", "RocketpodfireProcedure");
@@ -113,6 +146,7 @@ public final class MianbaoWeaponCompat {
         FIRE_PROC.put("portableantimissilesystemon", "PortableantimissilesystemgoProcedure");
     }
 
+    
     public static final Map<String, String> RACK_RELOAD = new java.util.HashMap<>();
 
     static {
@@ -135,10 +169,53 @@ public final class MianbaoWeaponCompat {
         RACK_RELOAD.put("nuclearcruisemissileitem", "nuclearcruisemissilerack");
     }
 
+    
+    private static final java.util.Set<String> EMPTY_MOUNT_PATHS = java.util.Set.of(
+            "rack",
+            "rocketpod", "rocketpodsecond",
+            "rocketpodsecondleft", "rocketpodsecondright",
+            "portableantimissilesystem");
+
+    
+
+
+
+    private static final Map<String, String[]> NBT_AMMO_KEYS = new java.util.HashMap<>();
+
+    static {
+        String[] heavy = {"高爆", "火焰", "制导"};
+        NBT_AMMO_KEYS.put("heavy_rocketpod", heavy);
+        NBT_AMMO_KEYS.put("heavy_rocketpod_2", heavy);
+        NBT_AMMO_KEYS.put("farrocketslauncherhead",
+                new String[]{"高爆", "火焰", "制导", "反导", "集束"});
+        NBT_AMMO_KEYS.put("mediumrocketpod", new String[]{"rockets"});
+        NBT_AMMO_KEYS.put("ag_mmissilemixed_rack",
+                new String[]{"missile1ammo", "missile2ammo"});
+        NBT_AMMO_KEYS.put("antiairmissilelauncherblock", new String[]{"missileammo"});
+        String[] at = {"missile1ammo", "missile2ammo"};
+        NBT_AMMO_KEYS.put("antitankemissilelauncher", at);
+        NBT_AMMO_KEYS.put("antitankemissilelauncherh_2", at);
+        NBT_AMMO_KEYS.put("countermeasurelauncher", new String[]{"ammo"});
+        NBT_AMMO_KEYS.put("countermeasurelauncher_2", new String[]{"ammo"});
+        NBT_AMMO_KEYS.put("missilelauncher", new String[]{"missileammo"});
+        NBT_AMMO_KEYS.put("groundmissilelauncherhead",
+                new String[]{"loadmissile", "loadmissile2", "loadmissile3", "loadmissile4"});
+        NBT_AMMO_KEYS.put("portableantimissilesystemon", new String[]{"装填"});
+    }
+
+    
+
+
+
     private static final class ProbeBlockEntity extends BlockEntity {
         ProbeBlockEntity(BlockPos pos, BlockState state) {
             super(null, pos, state);
         }
+
+        
+
+
+
 
         @Override
         public boolean isValidBlockState(BlockState state) {
@@ -163,6 +240,50 @@ public final class MianbaoWeaponCompat {
         return i >= 0 ? id.substring(i + 1) : id;
     }
 
+    private static String statePath(BlockState state) {
+        try {
+            ResourceLocation key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+            if (key == null || !NAMESPACE.equals(key.getNamespace())) {
+                return "";
+            }
+            return key.getPath();
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    private static boolean isEmptyMountPath(String path) {
+        return path != null && EMPTY_MOUNT_PATHS.contains(path);
+    }
+
+    
+
+
+    @Nullable
+    private static Integer nbtAmmoReading(@Nullable BlockEntity be) {
+        if (be == null) {
+            return null;
+        }
+        try {
+            String[] keys = NBT_AMMO_KEYS.get(path(be));
+            if (keys == null) {
+                return null;
+            }
+            var data = be.getPersistentData();
+            double total = 0.0;
+            for (String key : keys) {
+                double v = data.getDouble(key);
+                if (Double.isFinite(v) && v > 0.0) {
+                    total += v;
+                }
+            }
+            return total > 0.0 ? 1 : 0;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    
     public static boolean isFireBlockState(@Nullable BlockState state) {
         if (state == null) {
             return false;
@@ -178,6 +299,15 @@ public final class MianbaoWeaponCompat {
         }
     }
 
+    
+
+
+
+
+
+
+
+
     @Nullable
     public static BlockEntity probe(Level level, BlockPos pos) {
         if (level == null || pos == null) {
@@ -189,7 +319,7 @@ public final class MianbaoWeaponCompat {
                 return real;
             }
             BlockState state = level.getBlockState(pos);
-            if (!isFireBlockState(state)) {
+            if (!isFireBlockState(state) && !isEmptyMountPath(statePath(state))) {
                 return null;
             }
             ProbeBlockEntity shadow = new ProbeBlockEntity(pos, state);
@@ -200,6 +330,7 @@ public final class MianbaoWeaponCompat {
         }
     }
 
+    
     public static boolean isWeapon(@Nullable BlockEntity be) {
         if (be == null) {
             return false;
@@ -209,7 +340,7 @@ public final class MianbaoWeaponCompat {
             if (!id.startsWith(NAMESPACE + ":")) {
                 return false;
             }
-            return FIRE_PROC.containsKey(path(be));
+            return FIRE_PROC.containsKey(path(be)) || isEmptyMountPath(path(be));
         } catch (Throwable ignored) {
             return false;
         }
@@ -220,6 +351,7 @@ public final class MianbaoWeaponCompat {
         return (lvl << 32) ^ be.getBlockPos().asLong();
     }
 
+    
     public static long cooldownRemainingMs(@Nullable BlockEntity be) {
         if (be == null) {
             return 0L;
@@ -232,6 +364,7 @@ public final class MianbaoWeaponCompat {
         return d >= COOLDOWN_MS ? 0L : COOLDOWN_MS - d;
     }
 
+    
     public static String describe(@Nullable BlockEntity be) {
         if (be == null) {
             return "面包武器";
@@ -239,6 +372,7 @@ public final class MianbaoWeaponCompat {
         return "面包·" + path(be);
     }
 
+    
     public static int kindOf(@Nullable BlockEntity be) {
         if (be == null) {
             return TaovWeaponCompat.KIND_UNKNOWN;
@@ -250,19 +384,31 @@ public final class MianbaoWeaponCompat {
         return TaovWeaponCompat.KIND_ROCKET;
     }
 
+    
     public static TaovWeaponCompat.WeaponReadiness readiness(@Nullable BlockEntity be, long ownCooldownMs) {
         String name = describe(be);
         if (be == null) {
             return new TaovWeaponCompat.WeaponReadiness(WeaponHudStatus.STATE_UNKNOWN, 0L, name);
         }
+        if (isEmptyMountPath(path(be))) {
+            return new TaovWeaponCompat.WeaponReadiness(WeaponHudStatus.STATE_NO_AMMO, 0L, name);
+        }
+        Integer ammo = nbtAmmoReading(be);
+        if (ammo != null && ammo <= 0) {
+            return new TaovWeaponCompat.WeaponReadiness(WeaponHudStatus.STATE_NO_AMMO, 0L, name);
+        }
         long cd = cooldownRemainingMs(be);
-        int state = WeaponHudStatus.decideState(null, Boolean.TRUE, cd, ownCooldownMs);
+        int state = WeaponHudStatus.decideState(ammo, Boolean.TRUE, cd, ownCooldownMs);
         return new TaovWeaponCompat.WeaponReadiness(state, WeaponHudStatus.effectiveCooldownMs(cd, ownCooldownMs), name);
     }
 
     public static double aimErrorDeg(@Nullable BlockEntity be, @Nullable Vector3dc dir) {
         return (be == null || dir == null) ? Double.NaN : 0.0;
     }
+
+    
+
+
 
     public static Object tryFireAt(@Nullable BlockEntity be, @Nullable Vector3dc target, @Nullable String reason) {
         if (be == null) {
@@ -272,6 +418,13 @@ public final class MianbaoWeaponCompat {
             return TaovWeaponCompat.FireOutcome.failure("目标点为空");
         }
         String p = path(be);
+        if (isEmptyMountPath(p)) {
+            return TaovWeaponCompat.FireOutcome.failure("无弹");
+        }
+        Integer ammo = nbtAmmoReading(be);
+        if (ammo != null && ammo <= 0) {
+            return TaovWeaponCompat.FireOutcome.failure("无弹");
+        }
         String proc = FIRE_PROC.get(p);
         if (proc == null) {
             return TaovWeaponCompat.FireOutcome.failure("不是面包可开火方块:" + p);
@@ -285,7 +438,7 @@ public final class MianbaoWeaponCompat {
         }
         try {
             BlockPos pos = be.getBlockPos();
-
+            
             var data = be.getPersistentData();
             data.putDouble("target_x", target.x());
             data.putDouble("target_y", target.y());
@@ -293,8 +446,10 @@ public final class MianbaoWeaponCompat {
             data.putBoolean("坐标模式", true);
             data.putBoolean("锁定模式", false);
 
+            
             Class<?> pc;
-
+            
+            
             ClassLoader procLoader = be.getClass().getClassLoader();
             try {
                 BlockState probeState = be.getBlockState();
@@ -333,7 +488,7 @@ public final class MianbaoWeaponCompat {
                 exec4.setAccessible(true);
                 exec4.invoke(null, level, (double) pos.getX(), (double) pos.getY(), (double) pos.getZ());
             } else {
-
+                
                 exec5.setAccessible(true);
                 exec5.invoke(null, level, (double) pos.getX(), (double) pos.getY(), (double) pos.getZ(),
                         be.getBlockState());
@@ -350,6 +505,7 @@ public final class MianbaoWeaponCompat {
         }
     }
 
+    
     public static Map<String, String> fireTable() {
         return java.util.Collections.unmodifiableMap(FIRE_PROC);
     }

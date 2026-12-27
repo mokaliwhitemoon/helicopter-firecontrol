@@ -14,7 +14,18 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+
+
+
+
+
+
+
+
+
+
 @GameTestHolder(HelicopterFireControl.MOD_ID)
+
 
 @PrefixGameTestTemplate(false)
 public final class RegistryGameTests {
@@ -24,6 +35,7 @@ public final class RegistryGameTests {
     private RegistryGameTests() {
     }
 
+    
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void blocks_are_registered(GameTestHelper helper) {
         ResourceLocation fireControl = BuiltInRegistries.BLOCK.getKey(BlockRegistry.FIRE_CONTROL.get());
@@ -44,6 +56,7 @@ public final class RegistryGameTests {
         helper.succeed();
     }
 
+    
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void items_are_registered(GameTestHelper helper) {
         for (var pair : new Object[][]{
@@ -60,6 +73,7 @@ public final class RegistryGameTests {
         helper.succeed();
     }
 
+    
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void block_entity_types_are_registered(GameTestHelper helper) {
         ResourceLocation fireControl = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(BlockEntityRegistry.FIRE_CONTROL.get());
@@ -77,6 +91,7 @@ public final class RegistryGameTests {
         helper.succeed();
     }
 
+    
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void fire_control_spawns_block_entity(GameTestHelper helper) {
         helper.setBlock(1, 1, 1, BlockRegistry.FIRE_CONTROL.get().defaultBlockState());
@@ -90,6 +105,7 @@ public final class RegistryGameTests {
         helper.succeed();
     }
 
+    
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void hfc_propeller_bearing_spawns_block_entity(GameTestHelper helper) {
         helper.setBlock(1, 1, 1, BlockRegistry.HFC_PROPELLER_BEARING.get().defaultBlockState());
@@ -104,6 +120,7 @@ public final class RegistryGameTests {
         helper.succeed();
     }
 
+    
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void hfc_gyro_bearing_spawns_block_entity(GameTestHelper helper) {
         helper.setBlock(1, 1, 1, BlockRegistry.HFC_GYRO_BEARING.get().defaultBlockState());

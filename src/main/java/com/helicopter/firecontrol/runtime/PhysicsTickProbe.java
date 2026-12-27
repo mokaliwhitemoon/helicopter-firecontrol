@@ -20,18 +20,52 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @EventBusSubscriber(modid = HelicopterFireControl.MOD_ID)
 public final class PhysicsTickProbe {
 
     private PhysicsTickProbe() {
     }
 
+    
     private static final int CHECK_EVERY = 40;
 
+    
     private static long eventCount = 0L;
 
+    
     private static final Map<UUID, Boolean> LAST_FINITE = new HashMap<>();
 
+    
     private static final Map<UUID, Boolean> NAN_REPORTED = new HashMap<>();
 
     private static Boolean enabledCache;
@@ -50,15 +84,18 @@ public final class PhysicsTickProbe {
         if (!enabledCache) {
             return;
         }
+        
+        
 
         try {
             check(event);
         } catch (Throwable t) {
-
+            
             HelicopterFireControl.LOGGER.debug("[物理探针] 检查异常", t);
         }
     }
 
+    
     private static void check(ForgeSablePrePhysicsTickEvent event) {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) {
@@ -75,7 +112,7 @@ public final class PhysicsTickProbe {
         int badForce = 0;
 
         StringBuilder detail = new StringBuilder();
-        java.util.Set<UUID> seen = new java.util.HashSet<>();
+        java.util.Set<UUID> seen = new java.util.HashSet<>();   
         for (ServerLevel level : server.getAllLevels()) {
             SubLevelContainer container;
             try {
@@ -94,6 +131,7 @@ public final class PhysicsTickProbe {
                 UUID id = sl.getUniqueId();
                 seen.add(id);
 
+                
                 boolean poseFinite = isPoseFinite(sl);
                 if (!poseFinite) {
                     badPose++;
@@ -101,6 +139,7 @@ public final class PhysicsTickProbe {
                 }
                 LAST_FINITE.put(id, poseFinite);
 
+                
                 if (sl instanceof ServerSubLevel ssl) {
                     ForceStats fs = forceStats(ssl);
                     if (!fs.allFinite) {
@@ -117,6 +156,8 @@ public final class PhysicsTickProbe {
             }
         }
 
+        
+        
         LAST_FINITE.keySet().retainAll(seen);
         NAN_REPORTED.keySet().retainAll(seen);
 
@@ -129,6 +170,7 @@ public final class PhysicsTickProbe {
         }
     }
 
+    
     private static boolean isPoseFinite(SubLevel sl) {
         try {
             var pose = sl.logicalPose();
@@ -146,6 +188,7 @@ public final class PhysicsTickProbe {
         }
     }
 
+    
     private record ForceStats(int count, double maxMagnitude, boolean allFinite) {
     }
 
@@ -188,6 +231,17 @@ public final class PhysicsTickProbe {
         }
         return new ForceStats(count, max, finite);
     }
+
+    
+
+
+
+
+
+
+
+
+
 
     private static void noteTransition(UUID id, StringBuilder detail) {
         Boolean prev = LAST_FINITE.get(id);

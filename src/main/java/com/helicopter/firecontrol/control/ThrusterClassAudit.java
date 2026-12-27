@@ -2,11 +2,18 @@ package com.helicopter.firecontrol.control;
 
 import java.util.Set;
 
+
+
+
+
+
+
 public final class ThrusterClassAudit {
 
     private ThrusterClassAudit() {
     }
 
+    
     public static final Set<String> FLIGHT_CONTROL_TARGET_BES = Set.of(
             "GyroscopicPropellerBearingBlockEntity",
             "PropellerBearingBlockEntity",
@@ -18,6 +25,7 @@ public final class ThrusterClassAudit {
             "AnalogSwivelBearingBlockEntity"
     );
 
+    
     public static final Set<String> OUR_BLOCK_NAMES = Set.of(
             "GyroscopicPropellerBearingBlock",
             "PropellerBearingBlock",
@@ -28,6 +36,11 @@ public final class ThrusterClassAudit {
             "CompactSwivelFlapBlock",
             "AnalogSwivelBearingBlock"
     );
+
+    
+
+
+
 
     public static boolean audit() {
         boolean allOk = true;

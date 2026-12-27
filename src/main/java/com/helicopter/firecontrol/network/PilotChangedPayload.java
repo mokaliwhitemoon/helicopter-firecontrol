@@ -9,8 +9,22 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.UUID;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 public record PilotChangedPayload(BlockPos pos, UUID user) implements CustomPacketPayload {
 
+    
     public static final UUID NO_USER = new UUID(0L, 0L);
 
     public static final ResourceLocation ID =
@@ -37,10 +51,12 @@ public record PilotChangedPayload(BlockPos pos, UUID user) implements CustomPack
         return TYPE;
     }
 
+    
     public boolean hasUser() {
         return user != null && !NO_USER.equals(user);
     }
 
+    
     public static PilotChangedPayload empty(BlockPos pos) {
         return new PilotChangedPayload(pos, NO_USER);
     }

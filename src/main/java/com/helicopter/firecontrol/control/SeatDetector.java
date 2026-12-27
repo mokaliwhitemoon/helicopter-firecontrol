@@ -11,30 +11,55 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class SeatDetector {
 
+    
     private static final double SEARCH_RADIUS = 1.5;
 
     private SeatDetector() {
     }
 
+    
+
+
+
+
+
+
+
     @Nullable
     public static BlockPos findRiddenSeatPos(Player player) {
         Level level = player.level();
 
+        
         Entity vehicle = player.getVehicle();
         if (vehicle != null) {
             BlockPos p = vehicle.blockPosition();
             if (isSeat(level, p)) {
                 return p;
             }
-
+            
             BlockPos below = p.below();
             if (isSeat(level, below)) {
                 return below;
             }
         }
 
+        
         BlockPos base = player.blockPosition();
         for (BlockPos candidate : List.of(base, base.below(), base.below(2))) {
             if (isSeat(level, candidate)) {
@@ -42,6 +67,7 @@ public final class SeatDetector {
             }
         }
 
+        
         AABB area = player.getBoundingBox().inflate(SEARCH_RADIUS);
         BlockPos min = BlockPos.containing(area.minX, area.minY, area.minZ);
         BlockPos max = BlockPos.containing(area.maxX, area.maxY, area.maxZ);
@@ -59,6 +85,7 @@ public final class SeatDetector {
         return best;
     }
 
+    
     public static boolean isSeat(Level level, BlockPos pos) {
         if (!level.isLoaded(pos)) {
             return false;
@@ -69,6 +96,12 @@ public final class SeatDetector {
         }
         return BindTarget.classify(state) == BindTarget.Kind.SEAT;
     }
+
+    
+
+
+
+
 
     public static boolean isPlayerOnSeat(Player player, BlockPos seatPos) {
         BlockPos ridden = findRiddenSeatPos(player);

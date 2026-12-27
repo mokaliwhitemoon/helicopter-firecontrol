@@ -1,17 +1,55 @@
 package com.helicopter.firecontrol.control;
 
+
 import java.util.UUID;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 public final class PilotSession {
 
+    
+
+
+
+
+
+
     public static final double MAX_DISTANCE = 8.0;
 
+    
     private UUID user;
 
+    
     private long lastSeenTick = Long.MIN_VALUE;
 
+    
     private long startedAtTick = Long.MIN_VALUE;
 
+    
     private boolean hasEverConnected = false;
 
     public UUID user() {
@@ -22,9 +60,18 @@ public final class PilotSession {
         return user != null;
     }
 
+    
     public boolean isUser(UUID id) {
         return id != null && user != null && user.equals(id);
     }
+
+    
+
+
+
+
+
+
 
     public boolean connect(UUID id, long gameTime) {
         if (id == null) {
@@ -40,6 +87,9 @@ public final class PilotSession {
         return true;
     }
 
+    
+
+
     public void forceConnectUuid(UUID id, long gameTime) {
         this.user = id;
         this.lastSeenTick = gameTime;
@@ -47,13 +97,46 @@ public final class PilotSession {
         this.hasEverConnected = id != null;
     }
 
-                       public UUID disconnect() {
+        public UUID disconnect() {
         UUID old = this.user;
         this.user = null;
         this.lastSeenTick = Long.MIN_VALUE;
         this.startedAtTick = Long.MIN_VALUE;
         return old;
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public boolean heartbeatUuid(UUID id, double distanceSq, long gameTime,
                                  boolean sameDimension, boolean alive) {
@@ -65,7 +148,7 @@ public final class PilotSession {
             return false;
         }
         if (!user.equals(id)) {
-
+            
             return false;
         }
         if (!sameDimension) {
@@ -80,11 +163,13 @@ public final class PilotSession {
         return true;
     }
 
+    
     public boolean heartbeatUuid(UUID id, double distanceSq, long gameTime,
                                  boolean sameDimension) {
         return heartbeatUuid(id, distanceSq, gameTime, sameDimension, true);
     }
 
+    
     public long ticksSinceSeen(long gameTime) {
         if (user == null || lastSeenTick == Long.MIN_VALUE) {
             return -1;
@@ -92,6 +177,7 @@ public final class PilotSession {
         return gameTime - lastSeenTick;
     }
 
+    
     public long connectedTicks(long gameTime) {
         if (user == null || startedAtTick == Long.MIN_VALUE) {
             return 0;

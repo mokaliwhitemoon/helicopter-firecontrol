@@ -2,6 +2,11 @@ package com.helicopter.firecontrol.control;
 
 import org.joml.Vector3d;
 
+
+
+
+
+
 final class ManeuverMixerTest {
 
     private final java.util.function.BiConsumer<String, Boolean> check;
@@ -10,11 +15,13 @@ final class ManeuverMixerTest {
         this.check = check;
     }
 
+    
     private static java.util.List<ManeuverMixer.Geometry> helicopterLayout() {
-
+        
         ManeuverMixer.Geometry gyro = new ManeuverMixer.Geometry(
                 new double[]{0, 1.5, 0}, new double[]{0, 1, 0}, 120.0, 15.0);
 
+        
         ManeuverMixer.Geometry east = new ManeuverMixer.Geometry(
                 new double[]{1, 0, 0}, new double[]{1, 0, 0}, 60.0, 15.0);
         ManeuverMixer.Geometry west = new ManeuverMixer.Geometry(
@@ -39,6 +46,8 @@ final class ManeuverMixerTest {
         testNaNInputsIgnored();
     }
 
+    
+
     private void testProfiles() {
         java.util.List<ManeuverMixer.Geometry> geo = helicopterLayout();
         java.util.List<ManeuverMixer.Profile> p = ManeuverMixer.analyze(geo);
@@ -53,11 +62,16 @@ final class ManeuverMixerTest {
                 !ManeuverMixer.describe(p.get(1)).contains("上下"));
     }
 
+    
+
     private void testHoverOnlyLift() {
         java.util.List<ManeuverMixer.Geometry> geo = helicopterLayout();
         java.util.List<ManeuverMixer.Profile> prof = ManeuverMixer.analyze(geo);
         ManeuverMixer.Mixer m = new ManeuverMixer.Mixer();
 
+        
+        
+        
         double mass = 10.0;
         double g = 9.81;
         ManeuverMixer.Output out = ManeuverMixer.resolve(
@@ -72,22 +86,28 @@ final class ManeuverMixerTest {
                 Math.abs(out.forces()[1][0]) < 1.0e-9 && Math.abs(out.forces()[1][2]) < 1.0e-9);
     }
 
+    
+
     private void testLiftUp() {
         java.util.List<ManeuverMixer.Geometry> geo = helicopterLayout();
         java.util.List<ManeuverMixer.Profile> prof = ManeuverMixer.analyze(geo);
         ManeuverMixer.Mixer m = new ManeuverMixer.Mixer();
 
-        double mass = 6.0;
+        double mass = 6.0;   
         double g = 9.81;
         ManeuverMixer.Output idle = ManeuverMixer.resolve(
                 geo, prof, ManeuverMixer.Inputs.idle(), mass, g, m);
         ManeuverMixer.Output up = ManeuverMixer.resolve(
                 geo, prof, new ManeuverMixer.Inputs(1, 0, 0, 0, 0), mass, g, m);
 
+        
+        
         check.accept("mixer: 上升 > 悬停", up.forces()[0][1] > idle.forces()[0][1]);
         check.accept("mixer: 上升只有升力桨出力",
                 Math.abs(up.forces()[1][0] - idle.forces()[1][0]) < 1.0e-9);
     }
+
+    
 
     private void testLateralUsesSideProps() {
         java.util.List<ManeuverMixer.Geometry> geo = helicopterLayout();
@@ -108,17 +128,20 @@ final class ManeuverMixerTest {
         double sideX = right.forces()[1][0] + right.forces()[2][0];
         check.accept("mixer: 向右时侧推桨有正 X 力", sideX > 1.0);
         check.accept("mixer: 向右时侧推桨不出 Y", Math.abs(right.forces()[1][1]) < 1.0e-9);
-
+        
         check.accept("mixer: 向右时反方向桨不出力", Math.abs(right.forces()[2][0]) < 1.0e-9);
 
+        
         ManeuverMixer.Output left = ManeuverMixer.resolve(
                 geo, prof, new ManeuverMixer.Inputs(0, -1, 0, 0, 0), mass, g, m);
         check.accept("mixer: 向左时西向桨出负 X", left.forces()[2][0] < -1.0);
         check.accept("mixer: 向左时东向桨不出力", Math.abs(left.forces()[1][0]) < 1.0e-9);
     }
 
-    private void testNoSidePropsWarning() {
+    
 
+    private void testNoSidePropsWarning() {
+        
         java.util.List<ManeuverMixer.Geometry> geo = java.util.List.of(
                 new ManeuverMixer.Geometry(new double[]{0, 1.5, 0}, new double[]{0, 1, 0}, 120, 15));
         java.util.List<ManeuverMixer.Profile> prof = ManeuverMixer.analyze(geo);
@@ -129,27 +152,40 @@ final class ManeuverMixerTest {
         check.accept("mixer: 无侧推桨 -> 有警告", out.hasWarning());
         check.accept("mixer: 无侧推桨 -> 侧向力为 0",
                 Math.abs(out.forces()[0][0]) < 1.0e-9);
-
+        
         check.accept("mixer: 无侧推桨时升力仍在", out.forces()[0][1] > 90.0);
     }
 
+    
+
     private void testYawUsesBothSides() {
-
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         java.util.List<ManeuverMixer.Geometry> geo = java.util.List.of(
-
+                
                 new ManeuverMixer.Geometry(new double[]{1, 0, 0}, new double[]{0, 0, 1}, 60, 15),
-
+                
                 new ManeuverMixer.Geometry(new double[]{-1, 0, 0}, new double[]{0, 0, -1}, 60, 15));
         java.util.List<ManeuverMixer.Profile> prof = ManeuverMixer.analyze(geo);
         ManeuverMixer.Mixer m = new ManeuverMixer.Mixer();
 
         ManeuverMixer.Output out = ManeuverMixer.resolve(
                 geo, prof, new ManeuverMixer.Inputs(0, 0, 0, 1, 0), 5, 9.81, m);
-
+        
+        
         check.accept("mixer: 方向相反的桨对正向偏航不出力",
                 Math.abs(out.forces()[0][2]) < 1.0e-9
                         && Math.abs(out.forces()[1][2]) < 1.0e-9);
 
+        
         ManeuverMixer.Output neg = ManeuverMixer.resolve(
                 geo, prof, new ManeuverMixer.Inputs(0, 0, 0, -1, 0), 5, 9.81,
                 new ManeuverMixer.Mixer());
@@ -160,6 +196,7 @@ final class ManeuverMixerTest {
         }
         check.accept("mixer: 侧面法线桨在正确方向产生偏航力矩", tauY < -1.0e-6);
 
+        
         for (int i = 0; i < 2; i++) {
             double[] n = geo.get(i).normal();
             double[] f = neg.forces()[i];
@@ -167,14 +204,17 @@ final class ManeuverMixerTest {
             check.accept("mixer: 偏航出力沿法线正向 #" + i, par >= -1.0e-9);
         }
 
+        
         java.util.List<ManeuverMixer.Geometry> flat = java.util.List.of(
                 new ManeuverMixer.Geometry(new double[]{1, 0, 0}, new double[]{1, 0, 0}, 60, 15));
         ManeuverMixer.Profile fp = ManeuverMixer.analyze(flat).get(0);
         check.accept("mixer: 朝外水平侧推桨无偏航能力", fp.yawWeight() < 1.0e-9);
     }
 
-    private void testFreshnessBlocksReverse() {
+    
 
+    private void testFreshnessBlocksReverse() {
+        
         java.util.List<ManeuverMixer.Geometry> geo = java.util.List.of(
                 new ManeuverMixer.Geometry(new double[]{1, 0, 0}, new double[]{1, 0, 0}, 60, 15));
         java.util.List<ManeuverMixer.Profile> prof = ManeuverMixer.analyze(geo);
@@ -188,8 +228,10 @@ final class ManeuverMixerTest {
                 Math.abs(back.forces()[0][0]) < 1.0e-9);
     }
 
-    private void testClampToMaxThrust() {
+    
 
+    private void testClampToMaxThrust() {
+        
         java.util.List<ManeuverMixer.Geometry> geo = java.util.List.of(
                 new ManeuverMixer.Geometry(new double[]{0, 0, 0}, new double[]{0, 1, 0}, 5.0, 15));
         java.util.List<ManeuverMixer.Profile> prof = ManeuverMixer.analyze(geo);
@@ -202,6 +244,8 @@ final class ManeuverMixerTest {
                 + out.forces()[0][2] * out.forces()[0][2]);
         check.accept("mixer: 出力不超过 maxThrust", mag <= 5.0 + 1.0e-6);
     }
+
+    
 
     private void testNaNInputsIgnored() {
         java.util.List<ManeuverMixer.Geometry> geo = helicopterLayout();
@@ -222,6 +266,8 @@ final class ManeuverMixerTest {
         }
         check.accept("mixer: NaN/Inf 输入 -> 输出仍是有限值", finite);
     }
+
+    
 
     @SuppressWarnings("unused")
     private static Vector3d v(double x, double y, double z) {

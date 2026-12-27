@@ -4,15 +4,19 @@ import com.helicopter.firecontrol.block.FireControlBlockEntity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
+
+
+
 public final class BindingManager {
     private BindingManager() {
     }
 
+    
     public static void sendSummary(ServerPlayer player, FireControlBlockEntity fc) {
         var bindings = fc.getBindings();
-
+        
         int weapons = fc.weaponCount();
-
+        
         int directors = fc.directorCount();
 
         if (bindings.isEmpty() && weapons == 0 && directors == 0) {
@@ -41,7 +45,10 @@ public final class BindingManager {
                         + " §f" + directors), false);
 
         for (BindTarget t : bindings) {
-
+            
+            
+            
+            
             String sub = t.subLevelId() == null
                     ? ""
                     : " §8[结构 " + t.subLevelId().toString().substring(0, 8) + "]";
@@ -51,6 +58,8 @@ public final class BindingManager {
                             + sub), false);
         }
 
+        
+        
         for (BindTarget w : fc.getWeaponBindings()) {
             String wsub = w.subLevelId() == null
                     ? ""
@@ -61,6 +70,7 @@ public final class BindingManager {
                             + wsub), false);
         }
 
+        
         for (BindTarget d : fc.getDirectorBindings()) {
             String dsub = d.subLevelId() == null
                     ? ""
@@ -71,6 +81,7 @@ public final class BindingManager {
                             + dsub), false);
         }
 
+        
         String modeLabel = fc.getControlMode().label();
         player.displayClientMessage(
                 Component.literal("§7[火控] 当前模式: "

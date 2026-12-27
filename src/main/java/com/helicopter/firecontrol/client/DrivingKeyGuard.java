@@ -11,12 +11,30 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class DrivingKeyGuard {
 
+    
     private static final Set<Integer> BLOCKED_VK = new HashSet<>();
 
     static {
-
+        
+        
         BLOCKED_VK.add(GLFW.GLFW_KEY_Q);
         BLOCKED_VK.add(GLFW.GLFW_KEY_E);
         BLOCKED_VK.add(GLFW.GLFW_KEY_F);
@@ -24,6 +42,16 @@ public final class DrivingKeyGuard {
 
     private DrivingKeyGuard() {
     }
+
+    
+
+
+
+
+
+
+
+
 
     public static boolean shouldBlock(KeyMapping key) {
         if (key == null) {
@@ -33,7 +61,7 @@ public final class DrivingKeyGuard {
         if (mc == null || mc.player == null || mc.level == null) {
             return false;
         }
-
+        
         if (mc.screen != null) {
             return false;
         }
@@ -44,11 +72,16 @@ public final class DrivingKeyGuard {
         if (o == null) {
             return false;
         }
-
+        
+        
+        
         boolean blocked = key == o.keyDrop
                 || key == o.keyInventory
                 || key == o.keySwapOffhand;
 
+        
+        
+        
         if (blocked) {
             KeyLog.logBlocked(key);
         } else if (isRelevantKey(key, o)) {
@@ -56,6 +89,12 @@ public final class DrivingKeyGuard {
         }
         return blocked;
     }
+
+    
+
+
+
+
 
     private static boolean isRelevantKey(KeyMapping key, Options o) {
         return key == o.keyUse
@@ -68,6 +107,16 @@ public final class DrivingKeyGuard {
                 || key == o.keyShift
                 || key == o.keyPickItem;
     }
+
+    
+
+
+
+
+
+
+
+
 
     public static boolean shouldBlockKeyValue(com.mojang.blaze3d.platform.InputConstants.Key key) {
         if (key == null) {
@@ -101,8 +150,11 @@ public final class DrivingKeyGuard {
         }
     }
 
+    
+
     private static boolean failureLogged = false;
 
+    
     public static void reportFailure(Throwable t) {
         if (failureLogged) {
             return;
@@ -112,6 +164,12 @@ public final class DrivingKeyGuard {
                 "[火控] 驾驶按键屏蔽执行异常 —— 症状会是"
                         + "「驾驶中按键被吞但仍在累积，下座位时一次性触发」。请报告此日志。", t);
     }
+
+    
+
+
+
+
 
     public static void selfCheck() {
         try {
@@ -139,6 +197,7 @@ public final class DrivingKeyGuard {
                         clickOk, downOk, pressOk);
             }
 
+            
             double maxP = PowerLimitAccess.maxPercent();
             String src = PowerLimitAccess.sourcePath();
             com.helicopter.firecontrol.HelicopterFireControl.LOGGER.info(

@@ -10,15 +10,37 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public record FireControlConfigPayload(Action action, BlockPos pos, BlockPos target,
                                        int index, String name)
         implements CustomPacketPayload {
 
+    
     public enum Action {
         SET_AXIS,
         SET_KEY,
         CLEAR_KEY,
-
+        
         UNBIND
     }
 
@@ -27,6 +49,7 @@ public record FireControlConfigPayload(Action action, BlockPos pos, BlockPos tar
 
     public static final Type<FireControlConfigPayload> TYPE = new Type<>(ID);
 
+    
     private static final int MAX_NAME = 32;
 
     public static final StreamCodec<RegistryFriendlyByteBuf, FireControlConfigPayload> CODEC =
@@ -60,6 +83,8 @@ public record FireControlConfigPayload(Action action, BlockPos pos, BlockPos tar
         return TYPE;
     }
 
+    
+
     public static void sendSetAxis(BlockPos controller, BlockPos target, BindTarget.ThrustAxis axis) {
         net.neoforged.neoforge.network.PacketDistributor.sendToServer(
                 new FireControlConfigPayload(Action.SET_AXIS, controller.immutable(),
@@ -78,11 +103,14 @@ public record FireControlConfigPayload(Action action, BlockPos pos, BlockPos tar
                         BlockPos.ZERO, actionIndex, ""));
     }
 
+    
     public static void sendUnbind(BlockPos controller, BlockPos target) {
         net.neoforged.neoforge.network.PacketDistributor.sendToServer(
                 new FireControlConfigPayload(Action.UNBIND, controller.immutable(),
                         target.immutable(), 0, ""));
     }
+
+    
 
     public static void handle(FireControlConfigPayload p, IPayloadContext context) {
         context.enqueueWork(() -> {
@@ -94,6 +122,17 @@ public record FireControlConfigPayload(Action action, BlockPos pos, BlockPos tar
                 return;
             }
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             boolean isPilot = fc.pilotSession().isUser(player.getUUID());
             double distSq;
             try {
@@ -133,7 +172,9 @@ public record FireControlConfigPayload(Action action, BlockPos pos, BlockPos tar
                     fc.setChanged();
                 }
                 case UNBIND -> {
-
+                    
+                    
+                    
                     fc.unbindAt(player.level(), p.target());
                     HelicopterFireControl.LOGGER.info("[火控] 界面解绑 player={} target={}",
                             player.getName().getString(), p.target());

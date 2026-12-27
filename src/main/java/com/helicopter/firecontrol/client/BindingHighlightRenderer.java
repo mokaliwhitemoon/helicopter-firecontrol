@@ -17,6 +17,31 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @EventBusSubscriber(modid = com.helicopter.firecontrol.HelicopterFireControl.MOD_ID,
         value = Dist.CLIENT)
 public final class BindingHighlightRenderer {
@@ -24,18 +49,29 @@ public final class BindingHighlightRenderer {
     private BindingHighlightRenderer() {
     }
 
+    
     private static final float[] UNBOUND_COLOR = {0.25f, 0.6f, 1.0f, 0.8f};
-
+    
     private static final float[] BOUND_COLOR = {1.0f, 0.25f, 0.25f, 0.8f};
 
+    
     private static final double INFLATE = 0.002;
+
+    
+
+
+
+
+
+
+
 
     private static final Map<UUID, dev.ryanhcode.sable.sublevel.ClientSubLevel> SUBLEVEL_CACHE =
             new HashMap<>();
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
-
+        
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
             return;
         }
@@ -45,6 +81,23 @@ public final class BindingHighlightRenderer {
             return;
         }
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         renderNoseIndicator(event, mc);
 
         if (!ClientBindingState.isActive()) {
@@ -56,14 +109,20 @@ public final class BindingHighlightRenderer {
             return;
         }
 
+        
         refreshCache(mc);
 
+        
+        
+        
         logDiagnostics(mc, candidates);
 
         Vec3 camPos = event.getCamera().getPosition();
-
+        
+        
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
 
+        
         var buffers = mc.renderBuffers().bufferSource();
         var lineBuffer = buffers.getBuffer(net.minecraft.client.renderer.RenderType.lines());
 
@@ -85,13 +144,32 @@ public final class BindingHighlightRenderer {
         buffers.endBatch(net.minecraft.client.renderer.RenderType.lines());
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
     private static void renderNoseIndicator(RenderLevelStageEvent event, Minecraft mc) {
         try {
-
+            
+            
+            
+            
             if (!ClientNoseConfig.isConfiguring()) {
                 return;
             }
 
+            
+            
+            
             if (ClientPilotState.amDriving()) {
                 return;
             }
@@ -99,6 +177,19 @@ public final class BindingHighlightRenderer {
                 return;
             }
 
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
             var pose = noseRenderPose(mc, partialTick);
             if (pose == null) {
@@ -113,7 +204,7 @@ public final class BindingHighlightRenderer {
                 AABB box = pose != null ? cornerBox(pose, head) : plotBox(head);
                 AABB moved = box.inflate(0.05).move(-camPos.x, -camPos.y, -camPos.z);
                 LevelRenderer.renderLineBox(event.getPoseStack(), lineBuffer, moved,
-                        1.0f, 0.15f, 0.15f, 1.0f);
+                        1.0f, 0.15f, 0.15f, 1.0f);   
             }
 
             BlockPos tail = ClientNoseConfig.tailPos();
@@ -121,14 +212,28 @@ public final class BindingHighlightRenderer {
                 AABB box = pose != null ? cornerBox(pose, tail) : plotBox(tail);
                 AABB moved = box.inflate(0.05).move(-camPos.x, -camPos.y, -camPos.z);
                 LevelRenderer.renderLineBox(event.getPoseStack(), lineBuffer, moved,
-                        0.6f, 0.6f, 0.6f, 1.0f);
+                        0.6f, 0.6f, 0.6f, 1.0f);     
             }
 
             buffers.endBatch(net.minecraft.client.renderer.RenderType.lines());
         } catch (Throwable ignored) {
-
+            
         }
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
 
     private static dev.ryanhcode.sable.companion.math.Pose3dc noseRenderPose(Minecraft mc, float partialTick) {
         BlockPos controller = ClientNoseConfig.controllerPos();
@@ -149,12 +254,21 @@ public final class BindingHighlightRenderer {
         }
     }
 
+    
     private static AABB plotBox(BlockPos pos) {
         return new AABB(pos.getX(), pos.getY(), pos.getZ(),
                 pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1);
     }
 
+    
     private static long lastNoseDiagMs = 0L;
+
+    
+
+
+
+
+
 
     private static void logNoseDiag() {
         long now = System.currentTimeMillis();
@@ -168,16 +282,33 @@ public final class BindingHighlightRenderer {
                             + " controller={}",
                     ClientNoseConfig.controllerPos());
         } catch (Throwable ignored) {
-
+            
         }
     }
+
+    
+
+
+
+
 
     private static java.util.UUID currentControllerId(net.minecraft.core.BlockPos pos) {
         return java.util.UUID.nameUUIDFromBytes((
                 pos.getX() + ":" + pos.getY() + ":" + pos.getZ()).getBytes());
     }
 
+    
     private static long lastDiagMs = 0L;
+
+    
+
+
+
+
+
+
+
+
 
     private static void logDiagnostics(Minecraft mc, List<BindingCandidate> candidates) {
         long now = System.currentTimeMillis();
@@ -203,10 +334,11 @@ public final class BindingHighlightRenderer {
                     "[绑定框诊断] 候选={} SubLevel缓存={} 第一个: {}",
                     candidates.size(), SUBLEVEL_CACHE.size(), firstInfo);
         } catch (Throwable ignored) {
-
+            
         }
     }
 
+    
     private static void refreshCache(Minecraft mc) {
         int liveCount;
         boolean needsRebuild = false;
@@ -231,17 +363,23 @@ public final class BindingHighlightRenderer {
                 }
             }
         } catch (Throwable t) {
-
+            
         }
     }
 
-    private static AABB worldBox(Minecraft mc, BindingCandidate c, float partialTick) {
+    
 
+
+
+
+    private static AABB worldBox(Minecraft mc, BindingCandidate c, float partialTick) {
+        
         if (c.subLevelId() == null) {
             Vec3 corner = Vec3.atLowerCornerOf(c.pos());
             return new AABB(corner, corner.add(1, 1, 1));
         }
 
+        
         var sl = SUBLEVEL_CACHE.get(c.subLevelId());
         if (sl != null) {
             try {
@@ -250,23 +388,27 @@ public final class BindingHighlightRenderer {
                     org.joml.Vector3d local = new org.joml.Vector3d(
                             c.pos().getX(), c.pos().getY(), c.pos().getZ());
                     org.joml.Vector3d world = pose.transformPosition(local, new org.joml.Vector3d());
-
+                    
+                    
                     return cornerBox(pose, c.pos());
                 }
             } catch (Throwable ignored) {
-
+                
             }
         }
 
+        
         if (c.hasWorldPos()) {
             return new AABB(c.worldX(), c.worldY(), c.worldZ(),
                     c.worldX() + 1, c.worldY() + 1, c.worldZ() + 1);
         }
 
+        
         Vec3 corner = Vec3.atLowerCornerOf(c.pos());
         return new AABB(corner, corner.add(1, 1, 1));
     }
 
+    
     private static AABB cornerBox(dev.ryanhcode.sable.companion.math.Pose3dc pose,
                                   net.minecraft.core.BlockPos pos) {
         double minX = Double.POSITIVE_INFINITY, minY = Double.POSITIVE_INFINITY,
@@ -289,6 +431,7 @@ public final class BindingHighlightRenderer {
         return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
+    
     public static void resetCache() {
         SUBLEVEL_CACHE.clear();
     }

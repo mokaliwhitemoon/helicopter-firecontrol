@@ -25,11 +25,44 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @EventBusSubscriber(modid = HelicopterFireControl.MOD_ID)
 public final class BindingInteractionHandler {
 
     private BindingInteractionHandler() {
     }
+
+    
+
+    
+
+
+
+
+
+
+
 
     @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
@@ -37,6 +70,56 @@ public final class BindingInteractionHandler {
         Player player = event.getEntity();
         ItemStack stack = event.getItemStack();
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         boolean simServer = !level.isClientSide;
         boolean binderSessionActive;
         if (simServer) {
@@ -47,27 +130,68 @@ public final class BindingInteractionHandler {
         }
         boolean noseConfiguring = !simServer && ClientNoseConfig.isConfiguring();
         if (!RemoteItemHelper.isBinder(stack) && !noseConfiguring && !binderSessionActive) {
-
+            
             PilotingBlockLock.diagRightClick("BindingInteractionHandler/无会话无工具", "放行", event);
             return;
         }
 
+        
+        
         boolean usingRemote = RemoteItemHelper.isRemoteController(stack);
 
         BlockPos clicked = event.getPos();
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         if (level.isClientSide && ClientNoseConfig.isConfiguring()) {
             boolean clickedFireControl =
                     level.getBlockEntity(clicked) instanceof FireControlBlockEntity;
 
+            
+            
+            
+            
+            
             if (isTaovWeaponOrDirector(level, clicked)) {
                 PilotingBlockLock.diagRightClick(
                         "BindingInteractionHandler/机头配置-TAOV方块", "放行", event);
             } else if (!clickedFireControl) {
-
+                
                 PilotingBlockLock.diagRightClick("BindingInteractionHandler/机头配置", "取消", event);
                 BlockState st = level.getBlockState(clicked);
 
+                
                 if (st.isAir() || st.getCollisionShape(level, clicked).isEmpty()) {
                     event.setCanceled(true);
                     event.setCancellationResult(InteractionResult.FAIL);
@@ -77,6 +201,7 @@ public final class BindingInteractionHandler {
                     return;
                 }
 
+                
                 BlockPos ctrl = ClientNoseConfig.controllerPos();
                 if (ctrl != null && !sameSubLevel(level, ctrl, clicked)) {
                     event.setCanceled(true);
@@ -106,7 +231,7 @@ public final class BindingInteractionHandler {
                             Component.literal("§a[机头配置] 机尾已记录，方向已更新"), true);
                     return;
                 }
-
+                
                 if (tail != null) {
                     event.setCanceled(true);
                     event.setCancellationResult(InteractionResult.FAIL);
@@ -116,12 +241,17 @@ public final class BindingInteractionHandler {
                     return;
                 }
             }
-
+            
         }
 
+        
         if (level.getBlockEntity(clicked) instanceof FireControlBlockEntity fc) {
             PilotingBlockLock.diagRightClick("BindingInteractionHandler/火控方块", "取消", event);
-
+            
+            
+            
+            
+            
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
 
@@ -134,15 +264,16 @@ public final class BindingInteractionHandler {
             return;
         }
 
+        
         if (level.isClientSide) {
-
+            
             if (com.helicopter.firecontrol.client.ClientBindingState.isActive()) {
                 PilotingBlockLock.diagRightClick(
                         "BindingInteractionHandler/会话中客户端", "取消", event);
                 event.setCanceled(true);
                 event.setCancellationResult(InteractionResult.SUCCESS);
             } else {
-
+                
                 PilotingBlockLock.diagRightClick(
                         "BindingInteractionHandler/无会话客户端", "放行", event);
             }
@@ -155,12 +286,13 @@ public final class BindingInteractionHandler {
 
         BindingSession session = BindingSessions.get(sp, level.getGameTime());
         if (session == null) {
-
+            
             PilotingBlockLock.diagRightClick(
                     "BindingInteractionHandler/无会话服务端", "放行", event);
-            return;
+            return;   
         }
 
+        
         BlockEntity controllerBe = level.getBlockEntity(session.controllerPos());
         if (!(controllerBe instanceof FireControlBlockEntity fc)) {
             BindingSessions.end(sp, "火控方块不见了");
@@ -173,6 +305,18 @@ public final class BindingInteractionHandler {
                 clicked, result.ok(), result.message());
         sp.displayClientMessage(Component.literal(result.message()), true);
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         if (result.ok()) {
             PilotingBlockLock.diagRightClick("BindingInteractionHandler/绑定成功", "取消", event);
             BindingSessions.refreshCandidates(sp, level.getGameTime());
@@ -181,12 +325,13 @@ public final class BindingInteractionHandler {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
         } else {
-
+            
             PilotingBlockLock.diagRightClick("BindingInteractionHandler/绑定失败", "放行", event);
-
+            
         }
     }
 
+    
     private static boolean isTaovWeaponOrDirector(Level level, BlockPos pos) {
         if (level == null || pos == null) {
             return false;
@@ -200,6 +345,7 @@ public final class BindingInteractionHandler {
         }
     }
 
+    
     private static void toggleSession(ServerPlayer player, FireControlBlockEntity fc, BlockPos pos,
                                       boolean usingRemote) {
         Level level = player.level();
@@ -208,7 +354,7 @@ public final class BindingInteractionHandler {
 
         BindingSession existing = BindingSessions.get(player, now);
         if (existing != null) {
-
+            
             BindingSessions.end(player, tool + "再次右键");
             syncToClient(player, null);
             player.displayClientMessage(
@@ -216,6 +362,7 @@ public final class BindingInteractionHandler {
             return;
         }
 
+        
         BindingSession session = BindingSessions.begin(
                 player, pos, findSubLevelId(level, pos), now);
         syncToClient(player, session);
@@ -228,6 +375,7 @@ public final class BindingInteractionHandler {
                 pos, session.candidates().size(), tool);
     }
 
+    
     private static java.util.UUID findSubLevelId(Level level, BlockPos pos) {
         try {
             var sl = dev.ryanhcode.sable.Sable.HELPER.getContaining(level, pos);
@@ -237,27 +385,36 @@ public final class BindingInteractionHandler {
         }
     }
 
+    
+
+
+
+
+
+
     private static boolean sameSubLevel(Level level, BlockPos a, BlockPos b) {
         try {
             var sa = dev.ryanhcode.sable.Sable.HELPER.getContaining(level, a);
             var sb = dev.ryanhcode.sable.Sable.HELPER.getContaining(level, b);
-
+            
             if (sa == null && sb == null) {
                 return true;
             }
             if (sa == null || sb == null) {
-                return false;
+                return false;   
             }
             return sa.getUniqueId().equals(sb.getUniqueId());
         } catch (Throwable t) {
-            return true;
+            return true;        
         }
     }
 
+    
     private static String shortCoord(BlockPos pos) {
         return pos.getX() + "," + pos.getY() + "," + pos.getZ();
     }
 
+    
     private static void syncToClient(ServerPlayer player, BindingSession session) {
         BindingSessionPayload payload = session == null
                 ? BindingSessionPayload.inactive()
@@ -265,6 +422,9 @@ public final class BindingInteractionHandler {
         PacketDistributor.sendToPlayer(player, payload);
     }
 
+    
+
+    
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer sp)) {
@@ -272,6 +432,8 @@ public final class BindingInteractionHandler {
         }
         long now = sp.level().getGameTime();
 
+        
+        
         BindingSession session = BindingSessions.peek(sp);
         if (session == null) {
             return;
@@ -280,12 +442,14 @@ public final class BindingInteractionHandler {
             return;
         }
 
+        
         BindingSessions.end(sp, "超时");
         syncToClient(sp, null);
         sp.displayClientMessage(
                 Component.literal("§7[火控] 绑定模式已超时退出"), true);
     }
 
+    
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer sp) {
@@ -293,12 +457,13 @@ public final class BindingInteractionHandler {
         }
     }
 
+    
     @SubscribeEvent
     public static void onBlockBroken(BlockEvent.BreakEvent event) {
         if (!(event.getPlayer() instanceof ServerPlayer sp)) {
             return;
         }
-
+        
         Level level = sp.level();
         long now = level.getGameTime();
 
@@ -308,35 +473,55 @@ public final class BindingInteractionHandler {
         }
 
         if (!event.getPos().equals(session.controllerPos())) {
-
+            
             BindingSessions.refreshCandidates(sp, now);
             BindingSession fresh = BindingSessions.peek(sp);
             syncToClient(sp, fresh);
             return;
         }
 
+        
         BindingSessions.end(sp, "火控方块被拆");
         syncToClient(sp, null);
     }
 
+    
     @SubscribeEvent
     public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer sp)) {
             return;
         }
-
+        
         if (event.getSlot() != net.minecraft.world.entity.EquipmentSlot.MAINHAND) {
             return;
         }
         Level level = sp.level();
-
+        
         if (RemoteItemHelper.isBinder(event.getTo())) {
             return;
         }
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         boolean emptyHand = event.getTo().isEmpty();
         if (emptyHand) {
-            return;
+            return;   
         }
 
         BindingSession session = BindingSessions.get(sp, level.getGameTime());

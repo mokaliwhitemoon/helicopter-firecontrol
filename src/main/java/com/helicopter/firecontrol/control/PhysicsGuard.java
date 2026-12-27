@@ -6,32 +6,79 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class PhysicsGuard {
 
+    
     public enum Mode {
-
+        
         OFF,
-
+        
         PROBE,
-
+        
         FULL
     }
 
+    
     private static final String CONFIG_NAME = "helicopter_firecontrol_force.txt";
 
+    
     private static final String[] CANDIDATE_PATHS = {
             "config/" + CONFIG_NAME,
             CONFIG_NAME
     };
 
+    
     private static Mode mode = Mode.FULL;
 
+    
     private static boolean loaded = false;
 
+    
     private static String loadedRaw;
 
     private PhysicsGuard() {
     }
+
+    
+
 
     public static Mode mode() {
         if (!loaded) {
@@ -40,21 +87,29 @@ public final class PhysicsGuard {
         return mode;
     }
 
+    
     public static void setMode(Mode m) {
         mode = m == null ? Mode.FULL : m;
         loaded = true;
         loadedRaw = "forced:" + mode;
     }
 
+    
     public static void reset() {
         loaded = false;
         loadedRaw = null;
         mode = Mode.FULL;
     }
 
+    
     public static boolean allowsForce() {
         return mode() != Mode.OFF;
     }
+
+    
+
+
+
 
     public static void applyMode(double[][] forces) {
         if (forces == null || forces.length == 0) {
@@ -66,7 +121,8 @@ public final class PhysicsGuard {
             return;
         }
         if (m == Mode.PROBE) {
-
+            
+            
             double maxAbs = 0.0;
             for (double[] f : forces) {
                 for (double v : f) {
@@ -96,6 +152,7 @@ public final class PhysicsGuard {
         }
     }
 
+    
     private static void loadOnce() {
         loaded = true;
         for (String p : CANDIDATE_PATHS) {
@@ -109,12 +166,13 @@ public final class PhysicsGuard {
                 mode = parse(raw);
                 return;
             } catch (IOException | RuntimeException ignored) {
-
+                
             }
         }
         mode = Mode.FULL;
     }
 
+    
     static Mode parse(String raw) {
         if (raw == null) {
             return Mode.FULL;
@@ -138,9 +196,23 @@ public final class PhysicsGuard {
         return Mode.FULL;
     }
 
+    
     public static String loadedRaw() {
         return loadedRaw;
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
 
     public static boolean flag(String key, boolean defFlag) {
         if (!loaded) {
@@ -170,6 +242,7 @@ public final class PhysicsGuard {
         return defFlag;
     }
 
+    
     public static String describe() {
         return switch (mode()) {
             case OFF -> "关闭（不出力）";

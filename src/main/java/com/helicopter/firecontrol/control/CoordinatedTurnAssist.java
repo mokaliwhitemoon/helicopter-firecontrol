@@ -1,20 +1,30 @@
 package com.helicopter.firecontrol.control;
 
+
+
+
+
+
+
+
+
 public final class CoordinatedTurnAssist {
 
+    
     public static final double MAX_DEG = 5.0;
-
+    
     public static final double DEADZONE = 0.08;
-
+    
     public static final double RISE_SEC = 0.30;
-
+    
     public static final double RETURN_SEC = 0.20;
-
+    
     public static final double MAX_RATE_DEG_PER_SEC = 20.0;
 
     private CoordinatedTurnAssist() {
     }
 
+    
     public static boolean sameDirection(double lateralInput, double yawInput) {
         if (!Double.isFinite(lateralInput) || !Double.isFinite(yawInput)) {
             return false;
@@ -23,6 +33,10 @@ public final class CoordinatedTurnAssist {
         double yaw = clampUnit(yawInput);
         return Math.abs(lat) > DEADZONE && Math.abs(yaw) > DEADZONE && lat * yaw < 0.0;
     }
+
+    
+
+
 
     public static double targetDeg(double lateralInput, double yawInput) {
         if (!Double.isFinite(lateralInput) || !Double.isFinite(yawInput)) {
@@ -37,6 +51,10 @@ public final class CoordinatedTurnAssist {
         double sYaw = smoothstep(clamp01((Math.abs(yaw) - DEADZONE) / (1.0 - DEADZONE)));
         return Math.signum(lat) * MAX_DEG * sLat * sYaw;
     }
+
+    
+
+
 
     public static double step(double currentDeg, double targetDeg, double dtSec) {
         double cur = Double.isFinite(currentDeg) ? clamp(currentDeg, -MAX_DEG, MAX_DEG) : 0.0;

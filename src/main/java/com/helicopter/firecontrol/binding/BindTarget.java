@@ -16,6 +16,45 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public record BindTarget(
         BlockPos pos,
         Kind kind,
@@ -26,18 +65,39 @@ public record BindTarget(
         @Nullable ResourceLocation blockId,
         boolean expectsBlockEntity) {
 
+    
+
+
+
+
+
+
     public static final boolean ENABLE_EXTENDED_IDENTITY = true;
 
+    
     public BindTarget(BlockPos pos, Kind kind, Direction facing,
                       @Nullable UUID subLevelId, @Nullable ResourceLocation dimensionId) {
         this(pos, kind, facing, subLevelId, dimensionId, null, null, false);
     }
 
+    
     public BindTarget(BlockPos pos, Kind kind, Direction facing,
                       @Nullable UUID subLevelId, @Nullable ResourceLocation dimensionId,
                       @Nullable ThrustAxis thrustAxis) {
         this(pos, kind, facing, subLevelId, dimensionId, thrustAxis, null, false);
     }
+
+    
+
+    
+
+
+
+
+
+
+
+
 
     public boolean sameIdentity(BindTarget other) {
         if (other == null) {
@@ -56,6 +116,19 @@ public record BindTarget(
                 || java.util.Objects.equals(this.blockId, other.blockId);
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
     public BindTarget migrateToSubLevel(@Nullable UUID newSubLevelId) {
         if (newSubLevelId == null || newSubLevelId.equals(this.subLevelId)) {
             return this;
@@ -64,10 +137,15 @@ public record BindTarget(
                 thrustAxis, blockId, expectsBlockEntity);
     }
 
+    
     public boolean inDifferentSubLevel(@Nullable UUID ownerSubLevelId) {
         return subLevelId != null && ownerSubLevelId != null
                 && !subLevelId.equals(ownerSubLevelId);
     }
+
+    
+
+
 
     @Override
     public boolean equals(Object o) {
@@ -88,6 +166,9 @@ public record BindTarget(
         return h;
     }
 
+    
+
+
     public String identityString() {
         return "pos=" + pos.getX() + "," + pos.getY() + "," + pos.getZ()
                 + " sub=" + (subLevelId == null ? "-" : subLevelId.toString().substring(0, 8))
@@ -95,14 +176,24 @@ public record BindTarget(
                 + " block=" + (blockId == null ? "-" : blockId);
     }
 
+    
+
+
+
+
+
+
+
+
+
     public enum ThrustAxis {
-
+        
         LIFT("上下"),
-
+        
         LATERAL("左右"),
-
+        
         LONGITUDINAL("前后"),
-
+        
         STABILIZER("平衡");
 
         private final String display;
@@ -115,6 +206,7 @@ public record BindTarget(
             return display;
         }
 
+        
         public ThrustAxis next() {
             return switch (this) {
                 case LIFT -> LATERAL;
@@ -124,9 +216,30 @@ public record BindTarget(
             };
         }
 
+        
+
+
+
+
+
+
+
+
+
+
+
+
         public static ThrustAxis autoFromFacing(@Nullable Direction facing,
                                                 boolean facingIsGuessed) {
-
+            
+            
+            
+            
+            
+            
+            
+            
+            
             if (facing == null || facingIsGuessed) {
                 return null;
             }
@@ -137,47 +250,91 @@ public record BindTarget(
             };
         }
 
+        
         public static ThrustAxis autoFromFacing(@Nullable Direction facing) {
             return autoFromFacing(facing, facing == null);
         }
     }
 
+    
+
+
+
+
     @Nullable
     public ThrustAxis resolvedThrustAxis() {
-
+        
+        
         if (kind == Kind.GYROSCOPE_STABILIZER) {
             return ThrustAxis.STABILIZER;
         }
         if (kind == Kind.REMOTE_TERMINAL || kind == Kind.SEAT) {
-            return null;
+            return null;   
         }
-
+        
+        
         return ThrustAxis.autoFromFacing(facing, facing == null);
     }
 
+    
     public enum Kind {
-
+        
         PROPELLER_UP("升力螺旋桨"),
-
+        
         PROPELLER_TILTED("侧推螺旋桨"),
-
+        
         GYROSCOPE("陀螺仪螺旋桨轴承"),
-
+        
         HOT_AIR("热气燃烧器"),
-
+        
         STEAM_VENT("蒸汽喷口"),
-
+        
         RCS_THRUSTER("RCS 推进器"),
-
+        
         SWIVEL_BEARING("回转轴承"),
-
+        
         THRUSTER("推力器"),
+        
+
+
+
+
+
+
+
+
+
+
+
+
 
         GYROSCOPE_STABILIZER("姿态稳定器"),
+        
+
+
+
+
+
+
+
+
+
+
 
         REMOTE_TERMINAL("遥控终端"),
-
+        
         SEAT("驾驶座"),
+        
+
+
+
+
+
+
+
+
+
+
 
         NOSE_MARKER("机头控制器"),
         UNKNOWN("未知");
@@ -193,6 +350,7 @@ public record BindTarget(
         }
     }
 
+    
     public record Result(boolean ok, String message) {
         public static Result success(String msg) {
             return new Result(true, msg);
@@ -203,6 +361,12 @@ public record BindTarget(
         }
     }
 
+    
+
+    
+
+
+
     private static final Set<String> PROPELLER_CLASSES = Set.of(
             "AndesitePropellerBlock",
             "WoodenPropellerBlock",
@@ -212,9 +376,15 @@ public record BindTarget(
             "GyroscopicPropellerBearingBlock"
     );
 
+    
+
+
     private static final Set<String> GYROSCOPE_CLASSES = Set.of(
             "GyroscopicPropellerBearingBlock"
     );
+
+    
+
 
     private static final Set<String> SEAT_CLASSES = Set.of(
             "com.simibubi.create.content.contraptions.actors.seat.SeatBlock",
@@ -225,17 +395,31 @@ public record BindTarget(
             "com.aesefficio.interiors.content.block.CushionBlock"
     );
 
+    
+
+    
+
+
+
+
+
+
     public static BindTarget capture(Level level, BlockPos pos, Kind kind) {
         UUID subLevelId = findSubLevelId(level, pos);
         ResourceLocation dim = level.dimension().location();
         BlockState state = level.getBlockState(pos);
         Direction facing = readDirection(state);
-
+        
+        
         ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         boolean expectsBlockEntity = level.getBlockEntity(pos) != null;
         return new BindTarget(pos.immutable(), kind, facing, subLevelId, dim, null,
                 blockId, expectsBlockEntity);
     }
+
+    
+
+
 
     @Nullable
     public static UUID containingSubLevelId(Level level, BlockPos pos) {
@@ -245,6 +429,7 @@ public record BindTarget(
         return findSubLevelId(level, pos);
     }
 
+    
     public static String describeAt(Level level, BlockPos pos) {
         if (level == null) {
             return "pos=" + pos + " <level=null>";
@@ -262,57 +447,102 @@ public record BindTarget(
         }
     }
 
+    
+
+
     @Nullable
     private static UUID findSubLevelId(Level level, BlockPos pos) {
         try {
             var sl = dev.ryanhcode.sable.Sable.HELPER.getContaining(level, pos);
             return sl == null ? null : sl.getUniqueId();
         } catch (Throwable t) {
-
+            
             return null;
         }
     }
 
+    
     public boolean isOnSubLevel() {
         return subLevelId != null;
     }
 
+    
+
+
+
+
+
+
     public enum Check {
-
+        
         OK,
-
+        
         BAD,
-
+        
         UNKNOWN
     }
 
+    
+
+
+
+
+
+
+
     public record WorldView(Check dimension, Check subLevel, Check block, Check blockEntity) {
 
+        
         public static WorldView ok() {
             return new WorldView(Check.OK, Check.OK, Check.OK, Check.OK);
         }
 
+        
         public boolean shouldRemove() {
             return dimension == Check.BAD || subLevel == Check.BAD
                     || block == Check.BAD || blockEntity == Check.BAD;
         }
     }
 
+    
+
+
+
     public boolean isValidAgainst(WorldView view) {
         return !view.shouldRemove();
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public WorldView observe(Level level, @Nullable UUID ownerSubLevelId) {
         if (level == null) {
-
+            
             return WorldView.ok();
         }
 
+        
         Check dimension = Check.UNKNOWN;
         if (dimensionId != null) {
             dimension = level.dimension().location().equals(dimensionId) ? Check.OK : Check.BAD;
         }
 
+        
+        
         Check subLevel = Check.UNKNOWN;
         dev.ryanhcode.sable.sublevel.SubLevel containing = null;
         boolean subQueryOk = true;
@@ -324,24 +554,27 @@ public record BindTarget(
         if (subQueryOk) {
             UUID current = containing == null ? null : containing.getUniqueId();
             if (containing != null && containing.isRemoved()) {
-                subLevel = Check.BAD;
+                subLevel = Check.BAD;                    
             } else if (subLevelId != null) {
-
+                
                 subLevel = (current != null && current.equals(subLevelId)) ? Check.OK : Check.BAD;
             } else if (blockId != null) {
-
+                
                 subLevel = (current == null) ? Check.OK : Check.BAD;
             } else {
-
+                
+                
                 subLevel = (current == null
                         || (ownerSubLevelId != null && current.equals(ownerSubLevelId)))
                         ? Check.OK : Check.BAD;
             }
         }
 
+        
         Check block = Check.UNKNOWN;
         Check blockEntity = Check.UNKNOWN;
-
+        
+        
         boolean readable = containing != null || level.isLoaded(pos);
         if (readable) {
             BlockState state = level.getBlockState(pos);
@@ -350,7 +583,7 @@ public record BindTarget(
                         BuiltInRegistries.BLOCK.getKey(state.getBlock());
                 block = blockId.equals(currentBlock) ? Check.OK : Check.BAD;
             } else {
-
+                
                 block = classify(state) == kind ? Check.OK : Check.BAD;
             }
             if (expectsBlockEntity) {
@@ -363,6 +596,19 @@ public record BindTarget(
         return new WorldView(dimension, subLevel, block, blockEntity);
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
     public static boolean looksLikeStructureCopy(WorldView view, boolean blockMatches) {
         if (view == null) {
             return false;
@@ -371,6 +617,9 @@ public record BindTarget(
                 && view.block() == Check.OK && view.blockEntity() != Check.BAD
                 && blockMatches;
     }
+
+    
+
 
     @Nullable
     public String invalidReason(Level level, @Nullable UUID ownerSubLevelId) {
@@ -397,13 +646,34 @@ public record BindTarget(
         return sb.length() == 0 ? "失效" : sb.toString();
     }
 
+    
     public boolean isValidIn(Level level) {
         return isValidIn(level, null);
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public boolean isValidIn(Level level, @Nullable UUID ownerSubLevelId) {
         return isValidAgainst(observe(level, ownerSubLevelId));
     }
+
+    
+
 
     @Nullable
     public BlockEntity resolve(Level level) {
@@ -411,18 +681,30 @@ public record BindTarget(
         return level.getBlockEntity(pos);
     }
 
+    
+
+    
+
+
+
+
+
     public static boolean isThrusterKind(Kind kind) {
         return switch (kind) {
             case PROPELLER_UP, PROPELLER_TILTED, GYROSCOPE,
                  HOT_AIR, STEAM_VENT, RCS_THRUSTER, SWIVEL_BEARING, THRUSTER -> true;
-
+            
             case GYROSCOPE_STABILIZER, REMOTE_TERMINAL, SEAT, NOSE_MARKER, UNKNOWN -> false;
         };
     }
 
+    
     public static boolean isStabilizerKind(Kind kind) {
         return kind == Kind.GYROSCOPE_STABILIZER;
     }
+
+    
+
 
     public static Kind classify(BlockState state) {
         Block block = state.getBlock();
@@ -430,15 +712,20 @@ public record BindTarget(
         String simpleName = block.getClass().getSimpleName();
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
 
+        
         if (SEAT_CLASSES.contains(className)) {
             return Kind.SEAT;
         }
 
+        
+        
+        
         Kind specific = classifySpecific(simpleName, state);
         if (specific != null) {
             return specific;
         }
 
+        
         if (PROPELLER_CLASSES.contains(simpleName)) {
             Direction normal = readDirection(state);
             if (normal != null && normal.getAxis() == Direction.Axis.Y) {
@@ -447,17 +734,43 @@ public record BindTarget(
             return Kind.PROPELLER_TILTED;
         }
 
+        
         return classifyById(id, state);
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private static Kind classifySpecific(String blockSimpleName, BlockState state) {
         switch (blockSimpleName) {
             case "GyroscopicPropellerBearingBlock":
                 return Kind.GYROSCOPE;
 
+            
+            
+            
             case "GyroscopeBlock":
                 return Kind.GYROSCOPE_STABILIZER;
 
+            
+            
+            
             case "TweakedControllerHubBlock":
             case "ControllerHubBlock":
                 return Kind.REMOTE_TERMINAL;
@@ -484,6 +797,14 @@ public record BindTarget(
                 return Kind.PROPELLER_TILTED;
             }
 
+            
+            
+            
+            
+            
+            
+            
+            
             case "HfcPropellerBearingBlock": {
                 Direction normal = readDirection(state);
                 if (normal != null && normal.getAxis() == Direction.Axis.Y) {
@@ -495,6 +816,7 @@ public record BindTarget(
             case "HfcGyroBearingBlock":
                 return Kind.GYROSCOPE;
 
+            
             case "NoseControlBlock":
                 return Kind.NOSE_MARKER;
 
@@ -503,9 +825,24 @@ public record BindTarget(
         }
     }
 
+    
+
+
     private static Kind classifyById(ResourceLocation id, BlockState state) {
         String path = id.getPath();
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         if (path.contains("thruster")) {
             if (path.contains("rcs")) {
                 return Kind.RCS_THRUSTER;
@@ -533,6 +870,7 @@ public record BindTarget(
         return Kind.UNKNOWN;
     }
 
+    
     public static Direction readDirection(BlockState state) {
         if (state.hasProperty(BlockStateProperties.FACING)) {
             return state.getValue(BlockStateProperties.FACING);
@@ -550,24 +888,29 @@ public record BindTarget(
         return Direction.UP;
     }
 
+    
+
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putLong("Pos", pos.asLong());
         tag.putString("Kind", kind.name());
         tag.putString("Facing", facing == null ? "" : facing.getName());
 
+        
         if (subLevelId != null) {
             tag.putUUID("SubLevelId", subLevelId);
         }
         if (dimensionId != null) {
             tag.putString("Dim", dimensionId.toString());
         }
-
+        
+        
+        
         if (blockId != null) {
             tag.putString("Block", blockId.toString());
         }
         tag.putBoolean("HasBlockEntity", expectsBlockEntity);
-
+        
         if (thrustAxis != null) {
             tag.putString("ThrustAxis", thrustAxis.name());
         }
@@ -586,12 +929,16 @@ public record BindTarget(
                     ? ResourceLocation.tryParse(tag.getString("Dim"))
                     : null;
 
+            
+            
+            
             ResourceLocation blockId = tag.contains("Block")
                     ? ResourceLocation.tryParse(tag.getString("Block"))
                     : null;
             boolean expectsBlockEntity = tag.contains("HasBlockEntity")
                     && tag.getBoolean("HasBlockEntity");
 
+            
             ThrustAxis axis = null;
             if (tag.contains("ThrustAxis")) {
                 try {

@@ -9,19 +9,50 @@ import java.lang.reflect.Method;
 import java.util.Collections;
 import java.util.Map;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class ControllerSignalReader {
 
+    
     private static final String SIGNAL_STORE =
             "edn.stratodonut.drivebywire.compat.ControllerSignalStore";
 
+    
     private static Class<?> storeClass;
     private static boolean storeClassResolved = false;
 
+    
     private static Method getSignalsMethod;
     private static boolean getSignalsResolved = false;
 
     private ControllerSignalReader() {
     }
+
+    
+
+
+
+
+
 
     @SuppressWarnings("unchecked")
     public static Map<Integer, Integer> readSignals(Level level, BlockPos pos) {
@@ -39,7 +70,7 @@ public final class ControllerSignalReader {
         try {
             Object result = m.invoke(null, level, pos);
             if (result instanceof Map<?, ?> map) {
-
+                
                 Map<Integer, Integer> out = new java.util.HashMap<>();
                 for (Map.Entry<?, ?> e : map.entrySet()) {
                     if (e.getKey() instanceof Number k && e.getValue() instanceof Number v) {
@@ -49,15 +80,17 @@ public final class ControllerSignalReader {
                 return out;
             }
         } catch (Throwable t) {
-
+            
         }
         return Collections.emptyMap();
     }
 
+    
     public static boolean isAvailable() {
         return resolveStoreClass() != null;
     }
 
+    
     public static void reset() {
         storeClass = null;
         storeClassResolved = false;

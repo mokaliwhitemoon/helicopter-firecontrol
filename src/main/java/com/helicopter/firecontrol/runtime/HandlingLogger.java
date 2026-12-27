@@ -14,48 +14,104 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class HandlingLogger {
 
     private static final Logger LOG = LoggerFactory.getLogger("HelicopterFireControl");
 
+    
     private static final int FLUSH_EVERY = 20;
 
+    
     private static final String LOG_DIR = "logs";
 
+    
     private static final String FILE_PREFIX = "hfc-handling-";
 
     private static final String HEADER = "tick,mode,inputWS,inputAD,inputQE,"
             + "pitchDeg,rollDeg,yawRateDegS,pitchRateDegS,rollRateDegS,"
             + "vyMps,collectivePct,shapedCollectivePct,note";
 
+    
     private static BufferedWriter writer;
 
+    
     private static File currentFile;
 
+    
     private static int rowCount;
 
+    
     private static int sinceFlush;
 
+    
     private static long lastLoggedTick = Long.MIN_VALUE;
 
+    
     private static boolean failureReported;
 
+    
+    
+    
+    
     private static boolean autoSession;
 
+    
     private static int autoLimitRows;
 
+    
     private static int autoRows;
 
     private HandlingLogger() {
     }
 
+    
     public static synchronized boolean isRunning() {
         return writer != null;
     }
 
+    
     public static synchronized boolean isAutoSession() {
         return writer != null && autoSession;
     }
+
+    
+
+
+
+
+
 
     public static synchronized String startAuto(int limitRows) {
         if (writer != null) {
@@ -70,9 +126,15 @@ public final class HandlingLogger {
         return path;
     }
 
+    
     public static synchronized String currentFilePath() {
         return currentFile == null ? null : currentFile.getAbsolutePath();
     }
+
+    
+
+
+
 
     public static synchronized String start() {
         if (writer != null) {
@@ -101,13 +163,18 @@ public final class HandlingLogger {
         sinceFlush = 0;
         lastLoggedTick = Long.MIN_VALUE;
         failureReported = false;
-
+        
         autoSession = false;
         autoLimitRows = 0;
         autoRows = 0;
         LOG.info("[手感测量] 开始 文件={}", file.getAbsolutePath());
         return file.getAbsolutePath();
     }
+
+    
+
+
+
 
     public static synchronized int stop() {
         if (writer == null) {
@@ -118,6 +185,27 @@ public final class HandlingLogger {
         LOG.info("[手感测量] 停止 行数={}", rows);
         return rows;
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static synchronized void sample(long tick,
                                            String mode,
@@ -133,7 +221,7 @@ public final class HandlingLogger {
             return;
         }
         if (tick == lastLoggedTick) {
-            return;
+            return;   
         }
         try {
             StringBuilder sb = new StringBuilder(160);
@@ -160,7 +248,7 @@ public final class HandlingLogger {
                 sinceFlush = 0;
                 writer.flush();
             }
-
+            
             if (autoSession && autoLimitRows > 0 && autoRows > autoLimitRows) {
                 int rows = rowCount;
                 closeQuietly();
@@ -172,6 +260,11 @@ public final class HandlingLogger {
         }
     }
 
+    
+    
+    
+
+    
     private static void num(StringBuilder sb, double v, int decimals) {
         if (Double.isFinite(v)) {
             sb.append(String.format(Locale.ROOT, "%." + decimals + "f", v));
@@ -179,6 +272,7 @@ public final class HandlingLogger {
         sb.append(',');
     }
 
+    
     private static String sanitizeNote(String note) {
         if (note == null || note.isEmpty()) {
             return "";
@@ -186,6 +280,7 @@ public final class HandlingLogger {
         return note.replace(',', ';').replace('\n', ' ').replace('\r', ' ');
     }
 
+    
     private static void closeQuietly() {
         BufferedWriter w = writer;
         writer = null;
@@ -201,11 +296,12 @@ public final class HandlingLogger {
                 w.flush();
                 w.close();
             } catch (IOException | RuntimeException ignored) {
-
+                
             }
         }
     }
 
+    
     private static void reportFailureOnce(String message) {
         if (failureReported) {
             return;

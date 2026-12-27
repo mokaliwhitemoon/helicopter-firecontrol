@@ -3,56 +3,118 @@ package com.helicopter.firecontrol.control;
 import java.util.ArrayList;
 import java.util.List;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class ManeuverMixer {
 
+    
+
+
+
+
+
+
     public static final class Speed {
-
+        
         public static final double VERTICAL = 5.0;
-
+        
         public static final double LATERAL = 4.0;
-
+        
         public static final double LONGITUDINAL = 6.0;
-
+        
         public static final double YAW_RATE = 60.0;
-
+        
         public static final double PITCH_RATE = 45.0;
 
         private Speed() {
         }
     }
 
+    
     private static final double TICKS_PER_SECOND = 20.0;
+
+    
+
+
+
+
 
     private static final double FRESHNESS_SLACK = 1.5;
 
+    
     public record Geometry(double[] offset, double[] normal, double maxThrust, double halfAngleDeg) {
     }
 
+    
     public record Profile(
-
+            
             int bindingIndex,
-
+            
             double liftWeight,
-
+            
             double lateralWeight,
-
+            
             double longitudinalWeight,
-
+            
             double yawWeight,
-
+            
             double pitchWeight) {
 
+        
         public boolean canLift() {
             return liftWeight > 1.0e-6;
         }
 
+        
         public boolean canMoveHorizontally() {
             return lateralWeight > 1.0e-6 || longitudinalWeight > 1.0e-6;
         }
     }
 
+    
     public record Output(double[][] forces, String warning) {
 
+        
         public boolean anyForce() {
             for (double[] f : forces) {
                 if (f[0] * f[0] + f[1] * f[1] + f[2] * f[2] > 1.0e-12) {
@@ -62,19 +124,23 @@ public final class ManeuverMixer {
             return false;
         }
 
+        
         public boolean hasWarning() {
             return warning != null && !warning.isEmpty();
         }
     }
 
+    
     public static final class Mixer {
-
+        
         private double[][] lastUnit = new double[0][];
 
+        
         public double[][] lastUnit() {
             return lastUnit;
         }
 
+        
         private void remember(double[][] forces) {
             double[][] next = new double[forces.length][];
             for (int i = 0; i < forces.length; i++) {
@@ -87,6 +153,7 @@ public final class ManeuverMixer {
             this.lastUnit = next;
         }
 
+        
         public void forget() {
             this.lastUnit = new double[0][];
         }
@@ -95,9 +162,34 @@ public final class ManeuverMixer {
     private ManeuverMixer() {
     }
 
+    
+
+    
+
+
+
+
+
+
+
+
+
     public static List<Profile> analyze(List<Geometry> geometries) {
         return analyze(geometries, null);
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
 
     public static List<Profile> analyze(List<Geometry> geometries,
                                         List<String> axes) {
@@ -105,23 +197,33 @@ public final class ManeuverMixer {
         for (int i = 0; i < geometries.size(); i++) {
             Geometry g = geometries.get(i);
             double[] n = normalize(g.normal());
-
+            
             double up = Math.abs(n[1]);
             double side = Math.abs(n[0]);
             double front = Math.abs(n[2]);
 
+            
             double armSide = Math.abs(g.offset()[0]);
             double armFront = Math.abs(g.offset()[2]);
             double armUp = Math.abs(g.offset()[1]);
 
+            
+            
+            
+            
+            
+            
+            
             double yaw = Math.abs(g.offset()[2] * n[0] - g.offset()[0] * n[2]);
-
+            
             double pitch = up * armFront + front * armUp;
 
             double liftW = up * up;
             double lateralW = side * side;
             double longW = front * front;
 
+            
+            
             String axis = (axes != null && i < axes.size()) ? axes.get(i) : null;
             if (axis != null) {
                 switch (axis) {
@@ -140,7 +242,7 @@ public final class ManeuverMixer {
                         lateralW = 0.0;
                         longW = 1.0;
                     }
-
+                    
                     default -> {
                     }
                 }
@@ -156,17 +258,48 @@ public final class ManeuverMixer {
         return out;
     }
 
+    
+
+    
+
+
+
+
+
+
+
+
     public record Inputs(double lift, double lateral, double longitudinal, double yaw, double pitch) {
         public static Inputs idle() {
             return new Inputs(0, 0, 0, 0, 0);
         }
 
+        
         public boolean any() {
             return Math.abs(lift) > 1.0e-6 || Math.abs(lateral) > 1.0e-6
                     || Math.abs(longitudinal) > 1.0e-6 || Math.abs(yaw) > 1.0e-6
                     || Math.abs(pitch) > 1.0e-6;
         }
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static Output resolve(List<Geometry> geometries,
                                  List<Profile> profiles,
@@ -180,6 +313,10 @@ public final class ManeuverMixer {
             return new Output(forces, "没有绑定任何推力器 —— 手持扳手右键火控方块开始绑定螺旋桨");
         }
 
+        
+        
+        
+        
         double hoverForce = 0.0;
         if (mass > 0 && gravity > 0) {
             double weight = 0.0;
@@ -187,22 +324,29 @@ public final class ManeuverMixer {
                 weight += p.liftWeight();
             }
             if (weight > 1.0e-6) {
-                hoverForce = mass * gravity;
+                hoverForce = mass * gravity;   
             }
         }
         if (!Double.isFinite(hoverForce)) {
             hoverForce = 0.0;
         }
 
+        
+        
+        
+        
+        
         double verticalTotal = 0.0;
         if (mass > 0) {
             verticalTotal = mass * Speed.VERTICAL * clampInput(inputs.lift());
-
+            
         }
         double lateralTotal = mass > 0 ? mass * Speed.LATERAL * clampInput(inputs.lateral()) : 0.0;
         double longitudinalTotal = mass > 0 ? mass * Speed.LONGITUDINAL * clampInput(inputs.longitudinal()) : 0.0;
 
         String warning = null;
+
+        
 
         boolean hasLift = false;
         boolean hasLateral = false;
@@ -219,13 +363,22 @@ public final class ManeuverMixer {
             }
         }
 
+        
+        
         if (!hasLift) {
             warning = "没有负责上下（升力）的螺旋桨 —— 需要陀螺仪螺旋桨轴承，且必须朝上安装";
         }
 
+        
         double needLift = hoverForce + verticalTotal;
         boolean liftApplied = distribute(geometries, profiles, 1, needLift, forces, mixer, 0.0);
 
+        
+        
+        
+        
+        
+        
         if (hasLift && !liftApplied && needLift > 1.0e-9 && warning == null) {
             warning = "升力桨全部朝向反方向，未被分配到任何升力 —— "
                     + "螺旋桨只能朝自己法线正向吹，请把升力桨翻转到朝上";
@@ -235,7 +388,7 @@ public final class ManeuverMixer {
             if (hasLateral) {
                 distribute(geometries, profiles, 0, lateralTotal, forces, mixer, 0.0);
             } else if (warning == null) {
-
+                
                 warning = "没有可控制左右的螺旋桨（需要普通螺旋桨轴承朝东西方向）";
             }
         }
@@ -244,22 +397,44 @@ public final class ManeuverMixer {
             if (hasLongitudinal) {
                 distribute(geometries, profiles, 2, longitudinalTotal, forces, mixer, 0.0);
             } else if (hasLateral) {
-
+                
                 distribute(geometries, profiles, 2, longitudinalTotal, forces, mixer, 0.0);
             } else if (warning == null) {
                 warning = "没有可控制前后的螺旋桨";
             }
         }
 
+        
+        
+        
         if (Math.abs(inputs.pitch()) > 1.0e-6 && mass > 0) {
             double pitchForceTotal = mass * Speed.PITCH_RATE * clampInput(inputs.pitch());
                 distribute(geometries, profiles, 3, pitchForceTotal, forces, mixer, 0.0);
         }
 
+        
         if (Math.abs(inputs.yaw()) > 1.0e-6) {
             distributeYaw(geometries, profiles, inputs.yaw(), forces, mixer);
         }
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         for (int i = 0; i < count; i++) {
             if (!isFinite(forces[i])) {
                 forces[i][0] = 0.0;
@@ -271,7 +446,7 @@ public final class ManeuverMixer {
             double mag = Math.sqrt(forces[i][0] * forces[i][0]
                     + forces[i][1] * forces[i][1] + forces[i][2] * forces[i][2]);
             if (!(max > 1.0e-9)) {
-
+                
                 forces[i][0] = 0.0;
                 forces[i][1] = 0.0;
                 forces[i][2] = 0.0;
@@ -289,6 +464,15 @@ public final class ManeuverMixer {
         return new Output(forces, warning);
     }
 
+    
+
+
+
+
+
+
+
+
     private static boolean distribute(List<Geometry> geometries, List<Profile> profiles,
                                    int axisIndex, double totalForce,
                                    double[][] forces, Mixer mixer, double unused) {
@@ -298,6 +482,7 @@ public final class ManeuverMixer {
         double dirSign = totalForce >= 0 ? 1.0 : -1.0;
         double absTotal = Math.abs(totalForce);
 
+        
         int count = geometries.size();
         double[] w = new double[count];
         double weightSum = 0.0;
@@ -322,15 +507,19 @@ public final class ManeuverMixer {
             }
             double[] n = normalize(g.normal());
 
+            
+            
             double aligned = dot(n, targetDir);
             if (aligned <= 1.0e-6) {
-
+                
                 continue;
             }
 
+            
             double cosLimit = Math.cos(Math.toRadians(g.halfAngleDeg()));
             if (aligned < cosLimit) {
-
+                
+                
                 aligned = aligned * aligned;
             }
 
@@ -338,11 +527,11 @@ public final class ManeuverMixer {
             if (mixer != null) {
                 double[] prev = mixer.lastUnit().length > i ? mixer.lastUnit()[i] : null;
                 if (prev != null) {
-
+                    
                     double cosFresh = Math.cos(Math.toRadians(g.halfAngleDeg() * FRESHNESS_SLACK));
                     double dotPrev = dot(prev, targetDir);
                     if (dotPrev < cosFresh) {
-                        fresh = 0.0;
+                        fresh = 0.0;   
                     }
                 }
             }
@@ -352,10 +541,18 @@ public final class ManeuverMixer {
         }
 
         if (weightSum <= 1.0e-9) {
-
+            
+            
+            
+            
             return false;
         }
 
+        
+        
+        
+        
+        
         for (int i = 0; i < count; i++) {
             if (w[i] <= 1.0e-9) {
                 continue;
@@ -367,8 +564,31 @@ public final class ManeuverMixer {
             forces[i][2] += n[2] * share;
         }
 
-        return true;
+        
+        
+        
+        
+        return true;   
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private static void distributeYaw(List<Geometry> geometries, List<Profile> profiles,
                                       double yawInput, double[][] forces, Mixer mixer) {
@@ -383,16 +603,17 @@ public final class ManeuverMixer {
             }
             Geometry g = geometries.get(i);
             double[] n = normalize(g.normal());
-
+            
+            
             double tauY = g.offset()[2] * n[0] - g.offset()[0] * n[2];
             if (Math.abs(tauY) < 1.0e-6) {
-                continue;
+                continue;   
             }
-
+            
             if (tauY * yawInput < 0) {
                 continue;
             }
-
+            
             if (mixer != null) {
                 double[] prev = mixer.lastUnit().length > i ? mixer.lastUnit()[i] : null;
                 if (prev != null) {
@@ -411,6 +632,7 @@ public final class ManeuverMixer {
             return;
         }
 
+        
         for (int i = 0; i < count; i++) {
             if (w[i] <= 1.0e-9) {
                 continue;
@@ -426,6 +648,8 @@ public final class ManeuverMixer {
             forces[i][2] += n[2] * s * share;
         }
     }
+
+    
 
     private static double clampInput(double v) {
         if (!Double.isFinite(v)) {
@@ -450,6 +674,7 @@ public final class ManeuverMixer {
         return Double.isFinite(v[0]) && Double.isFinite(v[1]) && Double.isFinite(v[2]);
     }
 
+    
     public static String describe(Profile p) {
         List<String> parts = new ArrayList<>();
         if (p.canLift()) {

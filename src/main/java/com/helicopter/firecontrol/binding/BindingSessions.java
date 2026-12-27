@@ -15,29 +15,73 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class BindingSessions {
 
     private BindingSessions() {
     }
 
+    
+
+
+
+
     public static final int TIMEOUT_TICKS = 20 * 60;
+
+    
+
+
+
+
+
+
+
+
+
+
+
 
     private static final int WORLD_RADIUS = 12;
 
+    
     private static final double MAX_DIST_SQR = 9216.0;
+
+    
+
+
+
+
 
     private static final long MAX_CHECKS = 60_000L;
 
+    
     private static final int MAX_CANDIDATES = 1024;
 
+    
     private static final Map<UUID, BindingSession> SESSIONS = new ConcurrentHashMap<>();
 
+    
+
+    
     public static BindingSession begin(ServerPlayer player, BlockPos controllerPos,
                                        UUID controllerSubLevel, long nowTick) {
         BindingSession session = new BindingSession(
                 player.getUUID(), controllerPos.immutable(), controllerSubLevel,
                 nowTick + TIMEOUT_TICKS, List.of());
 
+        
         session = session.withCandidates(collectCandidates(player, session));
         SESSIONS.put(player.getUUID(), session);
 
@@ -49,10 +93,12 @@ public final class BindingSessions {
         return session;
     }
 
+    
     public static BindingSession peek(ServerPlayer player) {
         return SESSIONS.get(player.getUUID());
     }
 
+    
     public static BindingSession get(ServerPlayer player, long nowTick) {
         BindingSession s = SESSIONS.get(player.getUUID());
         if (s == null) {
@@ -65,6 +111,7 @@ public final class BindingSessions {
         return s;
     }
 
+    
     public static void end(ServerPlayer player, String reason) {
         BindingSession removed = SESSIONS.remove(player.getUUID());
         if (removed != null) {
@@ -73,10 +120,12 @@ public final class BindingSessions {
         }
     }
 
+    
     public static void onLogout(UUID playerId) {
         SESSIONS.remove(playerId);
     }
 
+    
     public static void tickPlayer(ServerPlayer player, long nowTick) {
         BindingSession s = SESSIONS.get(player.getUUID());
         if (s != null && s.isExpired(nowTick)) {
@@ -84,6 +133,7 @@ public final class BindingSessions {
         }
     }
 
+    
     public static void refreshCandidates(ServerPlayer player, long nowTick) {
         BindingSession s = SESSIONS.get(player.getUUID());
         if (s == null) {
@@ -91,6 +141,23 @@ public final class BindingSessions {
         }
         SESSIONS.put(player.getUUID(), s.withCandidates(collectCandidates(player, s)));
     }
+
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static List<BindingCandidate> collectCandidates(ServerPlayer player, BindingSession session) {
         Level level = player.level();
@@ -103,6 +170,7 @@ public final class BindingSessions {
 
         List<BindTarget> existing = fc.getBindings();
 
+        
         Vec3 controllerWorld;
         try {
             controllerWorld = dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(
@@ -111,11 +179,13 @@ public final class BindingSessions {
             controllerWorld = Vec3.atCenterOf(session.controllerPos());
         }
 
+        
         BlockPos worldCenter = BlockPos.containing(controllerWorld);
         scanBox(level, worldCenter.offset(-WORLD_RADIUS, -WORLD_RADIUS, -WORLD_RADIUS),
                 worldCenter.offset(WORLD_RADIUS, WORLD_RADIUS, WORLD_RADIUS),
                 controllerWorld, null, existing, out);
 
+        
         try {
             var container = dev.ryanhcode.sable.api.sublevel.SubLevelContainer.getContainer(level);
             if (container != null) {
@@ -124,7 +194,7 @@ public final class BindingSessions {
                         continue;
                     }
                     var bounds = subLevel.boundingBox();
-
+                    
                     double cx = Math.max(bounds.minX(), Math.min(bounds.maxX(), controllerWorld.x));
                     double cy = Math.max(bounds.minY(), Math.min(bounds.maxY(), controllerWorld.y));
                     double cz = Math.max(bounds.minZ(), Math.min(bounds.maxZ(), controllerWorld.z));
@@ -132,6 +202,7 @@ public final class BindingSessions {
                         continue;
                     }
 
+                    
                     var localMin = new org.joml.Vector3d(
                             Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY);
                     var localMax = new org.joml.Vector3d(
@@ -162,6 +233,7 @@ public final class BindingSessions {
         return out;
     }
 
+    
     private static void scanBox(Level level, BlockPos min, BlockPos max, Vec3 controllerWorld,
                                 UUID subLevelId, List<BindTarget> existing, List<BindingCandidate> out) {
         long sizeX = (long) max.getX() - min.getX() + 1;
@@ -191,6 +263,12 @@ public final class BindingSessions {
                         continue;
                     }
 
+                    
+                    
+                    
+                    
+                    
+                    
                     if (BindTarget.isThrusterKind(kind)) {
                         BlockEntity targetBe = level.getBlockEntity(cursor);
                         if (!com.helicopter.firecontrol.runtime.NeoForgeThrustSink.isThruster(targetBe)) {
@@ -198,6 +276,7 @@ public final class BindingSessions {
                         }
                     }
 
+                    
                     Vec3 world;
                     try {
                         world = dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(
@@ -211,7 +290,11 @@ public final class BindingSessions {
 
                     BlockPos immutable = cursor.immutable();
                     boolean bound = existing.stream().anyMatch(t -> t.pos().equals(immutable));
-
+                    
+                    
+                    
+                    
+                    
                     out.add(BindingCandidate.of(immutable, subLevelId, bound,
                             world.x - 0.5, world.y - 0.5, world.z - 0.5));
                 }

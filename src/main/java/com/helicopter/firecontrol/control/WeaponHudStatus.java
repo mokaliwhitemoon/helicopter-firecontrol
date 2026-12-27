@@ -1,22 +1,56 @@
 package com.helicopter.firecontrol.control;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class WeaponHudStatus {
 
     private WeaponHudStatus() {
     }
 
+    
+    
+    
+
+    
     public static final int STATE_READY = 0;
-
+    
     public static final int STATE_RELOADING = 1;
-
+    
     public static final int STATE_COOLING = 2;
-
+    
     public static final int STATE_NO_AMMO = 3;
-
+    
     public static final int STATE_UNKNOWN = 4;
+    
+
+
+
+
 
     public static final int STATE_WAIT_LOCK = 5;
 
+    
     public static String stateLabel(int state) {
         return switch (state) {
             case STATE_READY -> "就绪";
@@ -27,6 +61,12 @@ public final class WeaponHudStatus {
             default -> "未知";
         };
     }
+
+    
+
+
+
+
 
     public static String aggregateText(int weaponCount, int readyCount, int noAmmoCount,
                                        int reloadingCount, int coolingCount) {
@@ -43,8 +83,16 @@ public final class WeaponHudStatus {
         if (reloadingCount > 0 || coolingCount > 0) {
             return "装填中";
         }
+        
+        if (ready <= 0) {
+            return "未知";
+        }
         return "就绪 " + ready + "/" + weaponCount;
     }
+
+    
+
+
 
     public static String cooldownText(long cooldownMs) {
         if (cooldownMs <= 0L) {
@@ -52,6 +100,10 @@ public final class WeaponHudStatus {
         }
         return String.format(java.util.Locale.ROOT, "%.1fs", cooldownMs / 1000.0);
     }
+
+    
+
+
 
     public static String distanceText(double meters) {
         if (!Double.isFinite(meters) || meters < 0.0) {
@@ -63,16 +115,28 @@ public final class WeaponHudStatus {
         return String.format(java.util.Locale.ROOT, "%.2f km", meters / 1000.0);
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
     public static int decideState(Integer ammo, Boolean hasPayload,
                                   long taovCooldownMs, long ownCooldownMs) {
         if (ammo != null && ammo <= 0) {
-            return STATE_NO_AMMO;
+            return STATE_NO_AMMO;   
         }
         boolean ammoKnownPositive = ammo != null && ammo > 0;
         boolean payloadKnown = hasPayload != null;
         if (ammoKnownPositive || (payloadKnown && hasPayload)) {
             if (payloadKnown && !hasPayload) {
-                return STATE_RELOADING;
+                return STATE_RELOADING;   
             }
             if (taovCooldownMs > 0L) {
                 return STATE_RELOADING;
@@ -83,7 +147,7 @@ public final class WeaponHudStatus {
             return STATE_READY;
         }
         if (payloadKnown) {
-            return STATE_RELOADING;
+            return STATE_RELOADING;       
         }
         if (taovCooldownMs > 0L) {
             return STATE_RELOADING;
@@ -94,35 +158,51 @@ public final class WeaponHudStatus {
         return STATE_UNKNOWN;
     }
 
+    
     public static long effectiveCooldownMs(long taovCooldownMs, long ownCooldownMs) {
         return Math.max(0L, Math.max(taovCooldownMs, ownCooldownMs));
     }
 
-    public static final int DESIGN_W = 2560;
+    
+    
+    
 
+    
+    public static final int DESIGN_W = 2560;
+    
     public static final int DESIGN_H = 1432;
 
+    
     public static final int MAX_ROWS = 4;
 
+    
     public static final int ROW_TOP_Y = 865;
-
+    
     public static final int ROW_H = 23;
-
+    
     public static final int ROW_PITCH = 33;
 
+    
     public static final int SYMBOL_X = 430;
-
+    
     public static final int NAME_X = 463;
-
+    
     public static final int STATUS_RIGHT_X = 1140;
-
+    
     public static final int COOLDOWN_X = 1180;
 
+    
     public static int rowY(int index) {
         return ROW_TOP_Y + Math.max(0, index) * ROW_PITCH;
     }
 
+    
     public static final int OVERFLOW_ROW_Y = ROW_TOP_Y + MAX_ROWS * ROW_PITCH;
+
+    
+
+
+
 
     public static String selfCheck() {
         StringBuilder err = new StringBuilder();
@@ -150,7 +230,23 @@ public final class WeaponHudStatus {
         return err.length() == 0 ? null : err.toString();
     }
 
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     public static final double NOSE_MIN_LENGTH = 1.0e-6;
+
+    
+
+
+
+
 
     public static boolean noseVectorUsable(double x, double y, double z) {
         if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)) {
@@ -160,6 +256,11 @@ public final class WeaponHudStatus {
         return Double.isFinite(len) && len > NOSE_MIN_LENGTH;
     }
 
+    
+
+
+
+
     public static double[] normalizeNoseVector(double x, double y, double z) {
         if (!noseVectorUsable(x, y, z)) {
             return null;
@@ -168,12 +269,33 @@ public final class WeaponHudStatus {
         return new double[]{x / len, y / len, z / len};
     }
 
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
+
+
+
+
+
+
     public static double rightAlignedLeftX(double rightX, double textWidthDesign) {
         if (!Double.isFinite(rightX) || !Double.isFinite(textWidthDesign)) {
             return rightX;
         }
         return rightX - Math.max(0.0, textWidthDesign);
     }
+
+    
+
+
+
 
     public static double keepAspectScale(double physicalWidth, double physicalHeight,
                                          double guiScale) {
@@ -185,6 +307,11 @@ public final class WeaponHudStatus {
         return Math.min(physicalWidth / DESIGN_W, physicalHeight / DESIGN_H) / guiScale;
     }
 
+    
+
+
+
+
     public static double keepAspectOffsetX(double physicalWidth, double physicalHeight,
                                            double guiScale) {
         final double s = keepAspectScale(physicalWidth, physicalHeight, guiScale);
@@ -193,6 +320,11 @@ public final class WeaponHudStatus {
         }
         return (physicalWidth / guiScale - DESIGN_W * s) * 0.5;
     }
+
+    
+
+
+
 
     public static double designXToGui(double designX, double physicalWidth,
                                       double physicalHeight, double guiScale) {
@@ -203,6 +335,10 @@ public final class WeaponHudStatus {
         }
         return designX * s + offX;
     }
+
+    
+
+
 
     public static double designXToPhysical(double designX, double physicalWidth,
                                            double physicalHeight, double guiScale) {

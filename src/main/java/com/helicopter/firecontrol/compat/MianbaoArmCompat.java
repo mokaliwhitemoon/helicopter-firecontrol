@@ -16,12 +16,57 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class MianbaoArmCompat {
 
     private MianbaoArmCompat() {
     }
 
     public static final String RACK_ID = "mianbaos_modernwarfare:rack";
+    
+
+
+
+
 
     public static final java.util.Set<String> HEAVY_POD_IDS = java.util.Set.of(
             "mianbaos_modernwarfare:heavy_rocketpod",
@@ -31,12 +76,14 @@ public final class MianbaoArmCompat {
 
     private static RackArmType TYPE;
 
+    
     public static synchronized void register() {
         try {
             if (TYPE == null) {
                 TYPE = new RackArmType();
             }
-
+            
+            
             try {
                 boolean present = CreateBuiltInRegistries.ARM_INTERACTION_POINT_TYPE.get(POINT_TYPE_ID) == TYPE;
                 if (!present) {
@@ -61,6 +108,7 @@ public final class MianbaoArmCompat {
         }
     }
 
+    
     static final class RackArmType extends ArmInteractionPointType {
         @Override
         public boolean canCreatePoint(Level level, BlockPos pos, BlockState state) {
@@ -83,10 +131,11 @@ public final class MianbaoArmCompat {
 
         @Override
         public int getPriority() {
-            return 100;
+            return 100;   
         }
     }
 
+    
     static final class RackArmPoint extends ArmInteractionPoint {
         RackArmPoint(ArmInteractionPointType type, Level level, BlockPos pos, BlockState state) {
             super(type, level, pos, state);
@@ -113,7 +162,7 @@ public final class MianbaoArmCompat {
                     return insertHeavyPod(stack, state, curKey, simulate);
                 }
                 if (!RACK_ID.equals(curKey)) {
-                    return stack;
+                    return stack;   
                 }
                 ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
                 if (itemId == null) {
@@ -121,7 +170,7 @@ public final class MianbaoArmCompat {
                 }
                 String loadedId = MianbaoWeaponCompat.RACK_RELOAD.get(itemId.toString());
                 if (loadedId == null) {
-                    return stack;
+                    return stack;   
                 }
                 ResourceLocation blockId = ResourceLocation.tryParse(loadedId);
                 if (blockId == null) {
@@ -133,7 +182,7 @@ public final class MianbaoArmCompat {
                 }
                 if (!simulate) {
                     BlockState ns = loaded.defaultBlockState();
-
+                    
                     for (Property<?> prop : ns.getProperties()) {
                         if (state.hasProperty(prop)) {
                             ns = copyProp(ns, state, prop);
@@ -151,6 +200,8 @@ public final class MianbaoArmCompat {
                 return stack;
             }
         }
+
+        
 
         private ItemStack insertHeavyPod(ItemStack stack, BlockState state, String curKey, boolean simulate) {
             try {
@@ -172,12 +223,12 @@ public final class MianbaoArmCompat {
                 var data = be.getPersistentData();
                 for (String other : new String[]{"高爆", "火焰", "制导"}) {
                     if (!other.equals(tag) && data.getDouble(other) > 0.0) {
-                        return stack;
+                        return stack;   
                     }
                 }
                 double cur = data.getDouble(tag);
                 if (cur >= 5.0) {
-                    return stack;
+                    return stack;       
                 }
                 if (!simulate) {
                     data.putDouble(tag, cur + 1.0);

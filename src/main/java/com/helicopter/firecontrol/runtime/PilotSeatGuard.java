@@ -19,16 +19,57 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @EventBusSubscriber(modid = HelicopterFireControl.MOD_ID)
 public final class PilotSeatGuard {
 
+    
     private static final String KEY_PREFIX = "hfc_lastSeat_";
 
     private static final String K_DIM = KEY_PREFIX + "dim";
     private static final String K_X = KEY_PREFIX + "x";
     private static final String K_Y = KEY_PREFIX + "y";
     private static final String K_Z = KEY_PREFIX + "z";
-
+    
     private static final String K_LX = KEY_PREFIX + "lx";
     private static final String K_LY = KEY_PREFIX + "ly";
     private static final String K_LZ = KEY_PREFIX + "lz";
@@ -39,18 +80,33 @@ public final class PilotSeatGuard {
     private static final String K_FC_Y = KEY_PREFIX + "fcy";
     private static final String K_FC_Z = KEY_PREFIX + "fcz";
 
+    
     public static final double MAX_LEGAL_Y = 320.0;
 
+    
     public static final double MAX_LEGAL_HORIZ = 3.0e7;
 
+    
     public static final double MAX_SPAWN_DIST = 10000.0;
+
+    
+
+
+
+
+
 
     public static final double PLOT_ISOLATION_BAND = 1.0e6;
 
+    
     private static final int SEARCH_RADIUS = 8;
 
     private PilotSeatGuard() {
     }
+
+    
+    
+    
 
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
@@ -60,24 +116,27 @@ public final class PilotSeatGuard {
         try {
             recordAndDismount(player);
         } catch (Throwable t) {
-
+            
             HelicopterFireControl.LOGGER.warn("[座位守卫] 退出记录失败（不影响退出）", t);
         }
     }
 
+    
     private static void recordAndDismount(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         FireControlBlockEntity fc = findDrivingController(player);
         if (fc == null) {
-
+            
             clearRecord(player.getPersistentData());
             return;
         }
 
+        
         BlockPos seatPos = SeatDetector.findRiddenSeatPos(player);
         BlockPos fcPos = fc.getBlockPos().immutable();
         BlockPos refPos = seatPos != null ? seatPos : fcPos;
 
+        
         Vec3 cur = player.position();
         Vec3 world;
         try {
@@ -88,12 +147,14 @@ public final class PilotSeatGuard {
         } catch (Throwable t) {
             world = cur;
         }
-
+        
+        
         boolean inPlotSpace = world.distanceToSqr(cur) > 1.0e-4;
         double localX = inPlotSpace ? cur.x : 0.0;
         double localY = inPlotSpace ? cur.y : 0.0;
         double localZ = inPlotSpace ? cur.z : 0.0;
 
+        
         String subUuid = "";
         try {
             SubLevel sub = dev.ryanhcode.sable.Sable.HELPER.getContaining(level, refPos);
@@ -107,9 +168,10 @@ public final class PilotSeatGuard {
                 subUuid = sub.getUniqueId().toString();
             }
         } catch (Throwable ignored) {
-
+            
         }
 
+        
         CompoundTag tag = player.getPersistentData();
         clearRecord(tag);
         tag.putString(K_DIM, level.dimension().location().toString());
@@ -128,6 +190,10 @@ public final class PilotSeatGuard {
         tag.putInt(K_FC_Y, fcPos.getY());
         tag.putInt(K_FC_Z, fcPos.getZ());
 
+        
+        
+        
+        
         dismount(player);
         player.setDeltaMovement(Vec3.ZERO);
         try {
@@ -143,15 +209,34 @@ public final class PilotSeatGuard {
                 inPlotSpace ? fmt(localX) + "," + fmt(localY) + "," + fmt(localZ) : "无");
     }
 
+    
+    
+    
+
+    
+
+
+
     public static void restoreOnLogin(ServerPlayer player) {
         try {
-
+            
+            
+            
+            
+            
+            
+            
             clearSableTrackingPoint(player);
             restoreOnLoginInternal(player);
         } catch (Throwable t) {
             HelicopterFireControl.LOGGER.warn("[座位守卫] 登录恢复失败（不影响登录）", t);
         }
     }
+
+    
+
+
+
 
     private static void clearSableTrackingPoint(ServerPlayer player) {
         try {
@@ -178,7 +263,7 @@ public final class PilotSeatGuard {
         CompoundTag tag = player.getPersistentData();
 
         if (!tag.contains(K_DIM)) {
-
+            
             fallbackIllegalPosition(player, level, "无记录");
             return;
         }
@@ -198,8 +283,10 @@ public final class PilotSeatGuard {
         int fcY = tag.getInt(K_FC_Y);
         int fcZ = tag.getInt(K_FC_Z);
 
+        
         clearRecord(tag);
 
+        
         if (!dim.equals(level.dimension().location().toString())) {
             HelicopterFireControl.LOGGER.warn(
                     "[座位守卫] 登录记录的维度={} 与当前维度={} 不符 → 忽略记录",
@@ -211,6 +298,7 @@ public final class PilotSeatGuard {
         Vec3 target = null;
         String source = null;
 
+        
         if (hasLocal && !subUuid.isEmpty()) {
             try {
                 UUID id = UUID.fromString(subUuid);
@@ -233,11 +321,12 @@ public final class PilotSeatGuard {
                     }
                 }
             } catch (Throwable t) {
-
+                
                 HelicopterFireControl.LOGGER.debug("[座位守卫] 子层级换算失败，退回记录坐标", t);
             }
         }
 
+        
         if (target == null) {
             target = new Vec3(x, y, z);
             source = "记录";
@@ -253,6 +342,10 @@ public final class PilotSeatGuard {
                 fcX, fcY, fcZ);
     }
 
+    
+
+
+
     private static void fallbackIllegalPosition(ServerPlayer player, ServerLevel level, String reason) {
         double x = player.getX();
         double y = player.getY();
@@ -263,7 +356,7 @@ public final class PilotSeatGuard {
         try {
             onSubLevel = dev.ryanhcode.sable.Sable.HELPER.getContaining(level, player.blockPosition()) != null;
         } catch (Throwable ignored) {
-
+            
         }
 
         if (!isIllegalSavedPos(x, y, z, spawn.getX(), spawn.getZ(), onSubLevel)) {
@@ -280,6 +373,26 @@ public final class PilotSeatGuard {
                 reason, fmt(x) + "," + fmt(y) + "," + fmt(z), onSubLevel,
                 spawn.getX(), spawn.getY(), spawn.getZ());
     }
+
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static boolean isIllegalSavedPos(double x, double y, double z,
                                             double spawnX, double spawnZ,
@@ -302,6 +415,20 @@ public final class PilotSeatGuard {
         return false;
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static double[] seatLocalToWorld(double lx, double ly, double lz,
                                             double px, double py, double pz,
                                             double rpx, double rpy, double rpz,
@@ -313,7 +440,7 @@ public final class PilotSeatGuard {
                 return null;
             }
         }
-
+        
         double n = Math.sqrt(qx * qx + qy * qy + qz * qz + qw * qw);
         if (n < 1.0e-9) {
             qx = 0.0;
@@ -326,11 +453,11 @@ public final class PilotSeatGuard {
             qz /= n;
             qw /= n;
         }
-
+        
         double vx = (lx - rpx) * sx;
         double vy = (ly - rpy) * sy;
         double vz = (lz - rpz) * sz;
-
+        
         double tx = 2.0 * (qy * vz - qz * vy);
         double ty = 2.0 * (qz * vx - qx * vz);
         double tz = 2.0 * (qx * vy - qy * vx);
@@ -340,10 +467,19 @@ public final class PilotSeatGuard {
         return new double[]{rx + px, ry + py, rz + pz};
     }
 
+    
+    
+    
+
+    
+
+
+
     private static FireControlBlockEntity findDrivingController(ServerPlayer player) {
         UUID id = player.getUUID();
         ServerLevel level = player.serverLevel();
 
+        
         Set<BlockPos> bases = new LinkedHashSet<>();
         bases.add(player.blockPosition());
         Entity vehicle = player.getVehicle();
@@ -354,12 +490,13 @@ public final class PilotSeatGuard {
         try {
             seatPos = SeatDetector.findRiddenSeatPos(player);
         } catch (Throwable ignored) {
-
+            
         }
         if (seatPos != null) {
             bases.add(seatPos);
         }
 
+        
         Set<net.minecraft.world.level.Level> levels = new LinkedHashSet<>();
         levels.add(level);
         try {
@@ -368,7 +505,7 @@ public final class PilotSeatGuard {
                 levels.add(sub.getLevel());
             }
         } catch (Throwable ignored) {
-
+            
         }
 
         for (net.minecraft.world.level.Level lv : levels) {
@@ -396,12 +533,13 @@ public final class PilotSeatGuard {
                     return fc;
                 }
             } catch (Throwable ignored) {
-
+                
             }
         }
         return null;
     }
 
+    
     private static void dismount(ServerPlayer player) {
         try {
             if (player.isPassenger()) {

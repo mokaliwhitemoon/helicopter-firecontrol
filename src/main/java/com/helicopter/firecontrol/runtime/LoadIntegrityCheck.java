@@ -12,18 +12,61 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @EventBusSubscriber(modid = HelicopterFireControl.MOD_ID)
 public final class LoadIntegrityCheck {
 
+    
     private static long lastLogMillis = 0L;
 
+    
     private static int reportedCount = 0;
 
+    
     private static final java.util.Set<String> SEEN =
             java.util.concurrent.ConcurrentHashMap.newKeySet();
 
+    
     private static int tickCounter = 0;
 
+    
     private static final int SCAN_RADIUS_CHUNKS = 6;
 
     private LoadIntegrityCheck() {
@@ -39,6 +82,14 @@ public final class LoadIntegrityCheck {
         }
         scanChunk(level, chunk, "加载");
     }
+
+    
+
+
+
+
+
+
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
@@ -63,7 +114,7 @@ public final class LoadIntegrityCheck {
                 }
             }
         } catch (Throwable ignored) {
-
+            
         }
     }
 
@@ -83,7 +134,7 @@ public final class LoadIntegrityCheck {
                 logMismatch(level, pos, be, state, blockMissing, phase);
             }
         } catch (Throwable ignored) {
-
+            
         }
     }
 
@@ -91,7 +142,7 @@ public final class LoadIntegrityCheck {
                                     BlockState state, boolean blockMissing, String phase) {
         String key = level.dimension().location() + "@" + pos.asLong();
         if (!SEEN.add(key)) {
-            return;
+            return;   
         }
         reportedCount++;
         long now = System.currentTimeMillis();

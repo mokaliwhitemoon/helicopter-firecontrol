@@ -1,15 +1,88 @@
 package com.helicopter.firecontrol.control;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class AttitudeLoop {
+
+    
+
+
+
+
+
+
 
     public static final double KP = 0.35;
 
+    
+
+
+
+
+
     public static final double MAX_TILT_DEG = 22.5;
+
+    
+
+
+
+
 
     public static final double DEADZONE_DEG = 2.0;
 
     private AttitudeLoop() {
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
 
     public static double wrapDeg(double deg) {
         if (!Double.isFinite(deg)) {
@@ -25,20 +98,42 @@ public final class AttitudeLoop {
         return d;
     }
 
+    
+
+
+
+
+
+
     public static double tiltFor(double targetDeg, double currentDeg) {
         if (!Double.isFinite(targetDeg) || !Double.isFinite(currentDeg)) {
             return 0.0;
         }
-
+        
         double err = wrapDeg(targetDeg - currentDeg);
 
+        
         if (Math.abs(err) < DEADZONE_DEG) {
             return 0.0;
         }
 
+        
         double tilt = err * KP;
         return Math.max(-MAX_TILT_DEG, Math.min(MAX_TILT_DEG, tilt));
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
 
     public static double[] upVector(double pitchTiltDeg, double rollTiltDeg) {
         double p = clampTilt(pitchTiltDeg);
@@ -70,6 +165,24 @@ public final class AttitudeLoop {
         return Math.max(-MAX_TILT_DEG, Math.min(MAX_TILT_DEG, deg));
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static double[] errorsBetween(double curX, double curY, double curZ,
                                           double tgtX, double tgtY, double tgtZ) {
         double cl = Math.sqrt(curX * curX + curY * curY + curZ * curZ);
@@ -83,6 +196,9 @@ public final class AttitudeLoop {
         double curPitch = Math.toDegrees(Math.asin(Math.max(-1.0, Math.min(1.0, cy))));
         double tgtPitch = Math.toDegrees(Math.asin(Math.max(-1.0, Math.min(1.0, ty))));
 
+        
+        
+        
         double curHoriz = Math.hypot(cx, cz);
         double tgtHoriz = Math.hypot(tx, tz);
         double yawErr = (curHoriz < 1.0e-6 || tgtHoriz < 1.0e-6)

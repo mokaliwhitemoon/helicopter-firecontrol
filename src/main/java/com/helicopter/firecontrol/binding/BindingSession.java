@@ -5,6 +5,24 @@ import net.minecraft.core.BlockPos;
 import java.util.List;
 import java.util.UUID;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public record BindingSession(
         UUID playerId,
         BlockPos controllerPos,
@@ -12,6 +30,7 @@ public record BindingSession(
         long expireTick,
         List<BindingCandidate> candidates) {
 
+    
     public boolean isExpired(long nowTick) {
         return nowTick > expireTick;
     }

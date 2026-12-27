@@ -13,6 +13,24 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.List;
 import java.util.UUID;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public record BindingSessionPayload(boolean active, List<BindingCandidate> candidates)
         implements CustomPacketPayload {
 
@@ -20,6 +38,13 @@ public record BindingSessionPayload(boolean active, List<BindingCandidate> candi
             ResourceLocation.fromNamespaceAndPath(HelicopterFireControl.MOD_ID, "binding_session");
 
     public static final Type<BindingSessionPayload> TYPE = new Type<>(ID);
+
+    
+
+
+
+
+
 
     public static final StreamCodec<RegistryFriendlyByteBuf, BindingCandidate> CANDIDATE_CODEC =
             new StreamCodec<>() {
@@ -65,6 +90,7 @@ public record BindingSessionPayload(boolean active, List<BindingCandidate> candi
         return TYPE;
     }
 
+    
     public static BindingSessionPayload inactive() {
         return new BindingSessionPayload(false, List.of());
     }

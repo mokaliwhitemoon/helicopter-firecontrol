@@ -2,10 +2,39 @@ package com.helicopter.firecontrol.control;
 
 import java.util.Map;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class BalanceCenter {
 
     private BalanceCenter() {
     }
+
+    
+
+
+
+
+
 
     public static double[] resolve(java.util.List<double[]> liftRotorCenters,
                                    double[] fallback) {
@@ -32,6 +61,13 @@ public final class BalanceCenter {
         return new double[]{sx / n, sy / n, sz / n};
     }
 
+    
+
+
+
+
+
+
     public static boolean isLiftRotor(String kind, String axis) {
         if ("GYROSCOPE".equals(kind) || "PROPELLER_UP".equals(kind)) {
             return true;
@@ -39,9 +75,14 @@ public final class BalanceCenter {
         return "LIFT".equals(axis);
     }
 
+    
+
+
+
     private static final Map<Object, double[]> CENTERS =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
+    
     public static void set(Object owner, double[] center) {
         if (owner == null) {
             return;
@@ -55,6 +96,7 @@ public final class BalanceCenter {
         }
     }
 
+    
     public static double[] get(Object owner) {
         if (owner == null) {
             return null;
@@ -65,25 +107,42 @@ public final class BalanceCenter {
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static boolean isTiltAcceptable(double[] balanceCenterPlot,
                                            double[] physicalComPlot,
                                            double liftRadius) {
         if (balanceCenterPlot == null || balanceCenterPlot.length < 3
                 || physicalComPlot == null || physicalComPlot.length < 3) {
-            return false;
+            return false;   
         }
         double dx = physicalComPlot[0] - balanceCenterPlot[0];
         double dy = physicalComPlot[1] - balanceCenterPlot[1];
         double dz = physicalComPlot[2] - balanceCenterPlot[2];
         double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (!Double.isFinite(dist)) {
-            return false;
+            return false;   
         }
-
+        
         double r = Math.max(liftRadius, 0.5);
         return dist <= r;
     }
 
+    
     public static void clear(Object owner) {
         if (owner == null) {
             return;

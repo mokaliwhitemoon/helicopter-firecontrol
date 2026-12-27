@@ -2,7 +2,32 @@ package com.helicopter.firecontrol.client;
 
 import com.helicopter.firecontrol.control.CameraMode;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class CameraModeState {
+
+    
+
+
+
+
+
 
     private static volatile CameraMode mode = CameraMode.FOLLOW_NOSE;
 
@@ -19,11 +44,13 @@ public final class CameraModeState {
         }
     }
 
+    
     public static CameraMode cycle() {
         mode = mode.next();
         return mode;
     }
 
+    
     public static void reset() {
         mode = CameraMode.FOLLOW_NOSE;
     }

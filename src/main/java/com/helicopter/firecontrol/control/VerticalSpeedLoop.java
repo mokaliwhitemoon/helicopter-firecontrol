@@ -1,25 +1,79 @@
 package com.helicopter.firecontrol.control;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class VerticalSpeedLoop {
 
+    
     private static final double MIN_SPAN = 0.02;
 
+    
+
+
+
     public static final class Params {
-
+        
         public final double deadband;
-
+        
         public final double vzMaxUp;
-
+        
         public final double vzMaxDown;
-
+        
         public final double accMaxUp;
-
+        
         public final double accMaxDown;
-
+        
         public final double kp;
-
+        
         public final double ki;
-
+        
         public final double kiOutputLimit;
 
         public Params(double deadband, double vzMaxUp, double vzMaxDown,
@@ -35,6 +89,7 @@ public final class VerticalSpeedLoop {
             this.kiOutputLimit = kiOutputLimit;
         }
 
+        
         public boolean valid() {
             return Double.isFinite(deadband) && deadband >= 0.0
                     && Double.isFinite(vzMaxUp) && vzMaxUp >= 0.0
@@ -46,6 +101,12 @@ public final class VerticalSpeedLoop {
                     && Double.isFinite(kiOutputLimit) && kiOutputLimit >= 0.0;
         }
     }
+
+    
+
+
+
+
 
     public static final class Result {
         public final boolean engaged;
@@ -82,22 +143,57 @@ public final class VerticalSpeedLoop {
         }
     }
 
+    
     private double commandedVz = 0.0;
 
+    
     private double integral = 0.0;
 
+    
     public void reset() {
         commandedVz = 0.0;
         integral = 0.0;
     }
 
+    
     public double commandedVz() {
         return commandedVz;
     }
 
+    
     public double integral() {
         return integral;
     }
+
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static double targetVz(double pilotCollective, double holdCollective, double deadband,
                                   double vzMaxUp, double vzMaxDown, double maxCollective) {
@@ -110,7 +206,7 @@ public final class VerticalSpeedLoop {
         }
         double err = pilotCollective - holdCollective;
         if (Math.abs(err) <= deadband) {
-            return 0.0;
+            return 0.0;   
         }
         if (err > 0.0) {
             double span = Math.max(MIN_SPAN, maxCollective - holdCollective - deadband);
@@ -124,13 +220,27 @@ public final class VerticalSpeedLoop {
         return Double.isFinite(out) ? Math.max(-vzMaxDown, out) : Double.NaN;
     }
 
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
+
     public static double limitAccel(double currentVz, double targetVz, double dtSec,
                                     double accMaxUp, double accMaxDown) {
         if (!Double.isFinite(targetVz)) {
-            return currentVz;
+            return currentVz;   
         }
         if (!Double.isFinite(currentVz)) {
-            return 0.0;
+            return 0.0;          
         }
         if (!Double.isFinite(dtSec) || dtSec <= 0.0) {
             return currentVz;
@@ -138,7 +248,7 @@ public final class VerticalSpeedLoop {
         double delta = targetVz - currentVz;
         double acc = delta >= 0.0 ? accMaxUp : accMaxDown;
         if (!Double.isFinite(acc) || acc <= 0.0) {
-            return targetVz;
+            return targetVz;     
         }
         double step = acc * dtSec;
         if (!Double.isFinite(step) || step <= 0.0) {
@@ -152,6 +262,26 @@ public final class VerticalSpeedLoop {
         double out = currentVz + delta;
         return Double.isFinite(out) ? out : currentVz;
     }
+
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static double collectiveFor(double holdCollective, double commandedVz,
                                        double measuredVz, double kp, double integral,
@@ -170,6 +300,24 @@ public final class VerticalSpeedLoop {
         }
         return Math.max(0.0, Math.min(maxCollective, out));
     }
+
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
 
     public Result step(double pilotCollective, double holdCollective, double measuredVz,
                        double dtSec, Params params, double maxCollective) {
@@ -198,12 +346,14 @@ public final class VerticalSpeedLoop {
             return Result.notEngaged("目标垂速非法", pilotCollective, holdCollective, measuredVz);
         }
 
+        
         double nextVz = limitAccel(commandedVz, target, dtSec,
                 params.accMaxUp, params.accMaxDown);
         if (!Double.isFinite(nextVz)) {
             return Result.notEngaged("垂速限幅输出非法", pilotCollective, holdCollective, measuredVz);
         }
 
+        
         double integralNext = integral;
         if (params.ki > 0.0 && params.kiOutputLimit > 0.0) {
             double raw = integral + params.ki * (nextVz - measuredVz) * dtSec;
@@ -219,6 +369,7 @@ public final class VerticalSpeedLoop {
             return Result.notEngaged("闭环输出非法", pilotCollective, holdCollective, measuredVz);
         }
 
+        
         commandedVz = nextVz;
         integral = integralNext;
 
@@ -227,14 +378,25 @@ public final class VerticalSpeedLoop {
                 target, nextVz, measuredVz, collective, integralNext);
     }
 
+    
+    
+    
+
+    
+
+
+
+
+
     public static String selfCheck() {
         StringBuilder err = new StringBuilder();
-
+        
         Params p = new Params(0.08, 2.5, 1.5, 2.5, 2.5, 0.35, 0.0, 0.10);
         double dt = 0.05;
         double hold = 0.50;
         double maxP = 1.0;
 
+        
         if (!near(targetVz(hold, hold, p.deadband, p.vzMaxUp, p.vzMaxDown, maxP), 0.0, 1e-12)) {
             err.append("死区中心应给 0 垂速；");
         }
@@ -246,6 +408,7 @@ public final class VerticalSpeedLoop {
             err.append("出死区应立即给正垂速；");
         }
 
+        
         if (!near(targetVz(1.0, hold, p.deadband, p.vzMaxUp, p.vzMaxDown, maxP),
                 p.vzMaxUp, 1e-9)) {
             err.append("满杆应给满爬升率；");
@@ -255,6 +418,7 @@ public final class VerticalSpeedLoop {
             err.append("零杆应给满下降率；");
         }
 
+        
         double vz = 0.0;
         double maxStep = 0.0;
         for (int i = 0; i < 100; i++) {
@@ -269,6 +433,7 @@ public final class VerticalSpeedLoop {
             err.append("加速度限幅应最终到达目标垂速；");
         }
 
+        
         if (!near(collectiveFor(hold, 1.2, 1.2, p.kp, 0.0, maxP), hold, 1e-12)) {
             err.append("vy 与指令一致时输出应等于维持总距；");
         }
@@ -283,6 +448,7 @@ public final class VerticalSpeedLoop {
             err.append("闭环输出应钳到总距范围；");
         }
 
+        
         VerticalSpeedLoop loop = new VerticalSpeedLoop();
         double p0 = 0.42;
         VerticalSpeedLoop.Result r = loop.step(p0, Double.NaN, 0.0, dt, p, maxP);
@@ -296,6 +462,11 @@ public final class VerticalSpeedLoop {
             err.append("垂速缺失应原样返回杆位；");
         }
 
+        
+        
+        
+        
+        
         VerticalSpeedLoop sim = new VerticalSpeedLoop();
         double g = 11.0;
         double vy = 0.0;
@@ -339,6 +510,7 @@ public final class VerticalSpeedLoop {
         return err.length() == 0 ? null : err.toString();
     }
 
+    
     private static boolean near(double a, double b, double tol) {
         return Double.isFinite(a) && Math.abs(a - b) <= tol;
     }

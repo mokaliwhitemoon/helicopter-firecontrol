@@ -7,10 +7,38 @@ import net.minecraft.client.Minecraft;
 import java.util.HashMap;
 import java.util.Map;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class KeyLog {
 
+    
     private static final long THROTTLE_MS = 250L;
 
+    
     private static final int MAX_ENTRIES = 300;
 
     private static final Map<String, Long> LAST_LOGGED = new HashMap<>();
@@ -19,11 +47,18 @@ public final class KeyLog {
     private KeyLog() {
     }
 
+    
+
+
+
+
+
+
     public static void log(String what, String source, String result) {
         try {
             boolean blocked = result != null && result.contains("拦截");
             if (count >= MAX_ENTRIES && !blocked) {
-                return;
+                return;   
             }
             long now = System.currentTimeMillis();
             String key = what + "|" + source + "|" + result;
@@ -44,23 +79,27 @@ public final class KeyLog {
             }
             HelicopterFireControl.LOGGER.info("[按键] {} ({}) -> {}{}", what, source, result, ctx);
         } catch (Throwable ignored) {
-
+            
         }
     }
 
+    
     public static void logBlocked(KeyMapping mapping) {
         log(nameOf(mapping), "原版键", "已拦截");
     }
 
+    
     public static void logAllowed(KeyMapping mapping) {
         log(nameOf(mapping), "原版键", "放行");
     }
 
+    
     public static void reset() {
         LAST_LOGGED.clear();
         count = 0;
     }
 
+    
     private static String nameOf(KeyMapping m) {
         if (m == null) {
             return "<null>";

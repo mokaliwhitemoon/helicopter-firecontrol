@@ -15,27 +15,69 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @EventBusSubscriber(modid = HelicopterFireControl.MOD_ID, value = Dist.CLIENT)
 public final class ClientInputHandler {
 
     private ClientInputHandler() {
     }
 
+    
     private static float pendingScroll = 0.0f;
 
+    
     private static boolean pendingToggle = false;
 
+    
     private static boolean lastToggleDown = false;
 
+    
     private static boolean lastLimitDown = false;
 
+    
     private static boolean lastTiltPresetDown = false;
-
+    
     private static boolean lastCameraModeDown = false;
 
+    
     private static boolean yawSwapLogged = false;
 
+    
     private static boolean loggedWorldLookFallback = false;
+
+
+    
+
+
+
+
+
+
+
+
+
 
     private static void releaseDriving(String reason) {
         try {
@@ -49,9 +91,13 @@ public final class ClientInputHandler {
             com.helicopter.firecontrol.HelicopterFireControl.LOGGER.info(
                     "[火控] 客户端释放驾驶：{}", reason);
         } catch (Throwable ignored) {
-
+            
         }
     }
+
+    
+
+
 
     private static boolean suppressFlightInput = false;
 
@@ -59,19 +105,45 @@ public final class ClientInputHandler {
         suppressFlightInput = value;
     }
 
+    
+
     @SubscribeEvent
     public static void onMouseScroll(InputEvent.MouseScrollingEvent event) {
         if (!ClientPilotState.amDriving()) {
             return;
         }
-
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         pendingScroll = 0.0f;
     }
+
+    
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
 
+        
         if (!yawSwapLogged) {
             yawSwapLogged = true;
             HelicopterFireControl.LOGGER.info(
@@ -86,24 +158,62 @@ public final class ClientInputHandler {
             return;
         }
 
+        
         BlockPos activeController = ClientPilotState.myController();
         if (activeController == null) {
             resetState();
             return;
         }
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         if (!player.isPassenger()) {
             releaseDriving("未乘坐载具");
             resetState();
             return;
         }
 
+        
         if (!(mc.level.getBlockEntity(activeController) instanceof FireControlBlockEntity)) {
             ClientPilotState.setMyController(null);
             resetState();
             return;
         }
 
+        
+
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         Vec3 look;
         var mainCamera = mc.gameRenderer == null ? null : mc.gameRenderer.getMainCamera();
         org.joml.Vector3f camLook = (mainCamera != null && mainCamera.isInitialized())
@@ -129,13 +239,15 @@ public final class ClientInputHandler {
 
         boolean freeLook = KeyBindings.FREE_LOOK.isDown();
 
+        
         boolean toggleDown = KeyBindings.TOGGLE_MODE.isDown();
         if (toggleDown && !lastToggleDown) {
             pendingToggle = true;
-
+            
+            
             if (!freeLook) {
                 int curMode = ClientFlightStatus.getMode();
-
+                
                 com.helicopter.firecontrol.control.ControlMode cur =
                         com.helicopter.firecontrol.control.ControlMode.values()[
                                 Math.max(0, Math.min(com.helicopter.firecontrol.control.ControlMode.values().length - 1, curMode))];
@@ -150,14 +262,21 @@ public final class ClientInputHandler {
         boolean limitEdge = limitDown && !lastLimitDown;
         lastLimitDown = limitDown;
 
+        
+        
         boolean tiltPresetDown = KeyBindings.TILT_PRESET.isDown();
         boolean tiltPresetEdge = tiltPresetDown && !lastTiltPresetDown;
         lastTiltPresetDown = tiltPresetDown;
 
+        
+        
+        
+        
         boolean camDown = KeyBindings.CAMERA_MODE.isDown();
         if (camDown && !lastCameraModeDown) {
             CameraMode mode = CameraModeState.cycle();
-
+            
+            
             if (AcsBridge.active()) {
                 AcsBridge.onModeChanged();
             }
@@ -169,6 +288,9 @@ public final class ClientInputHandler {
         }
         lastCameraModeDown = camDown;
 
+        
+        
+        
         boolean blocked = suppressFlightInput || mc.screen != null;
 
         float verticalInput = 0.0f;
@@ -177,40 +299,59 @@ public final class ClientInputHandler {
         float yawInput = 0.0f;
         float thrustDelta = 0.0f;
 
+        
+        
+        
         FireControlBlockEntity fce = mc.level.getBlockEntity(activeController)
                 instanceof FireControlBlockEntity f ? f : null;
         var keys = fce == null ? null : fce.flightKeyConfig();
         boolean[] act = new boolean[com.helicopter.firecontrol.control.FlightKeyConfig.ACTION_COUNT];
 
         if (!blocked) {
-
+            
+            
+            
+            
+            
+            
+            
+            
+            
             if (keys != null) {
                 for (int i = 0; i < act.length; i++) {
                     act[i] = isActionDown(keys, i);
                 }
             }
 
+            
             if (act[com.helicopter.firecontrol.control.FlightKeyConfig.UP]) {
                 verticalInput = 1.0f;
             }
             if (act[com.helicopter.firecontrol.control.FlightKeyConfig.DOWN]) {
                 verticalInput -= 1.0f;
             }
-
+            
             if (act[com.helicopter.firecontrol.control.FlightKeyConfig.LEFT]) {
                 lateralInput = -1.0f;
             }
             if (act[com.helicopter.firecontrol.control.FlightKeyConfig.RIGHT]) {
                 lateralInput = 1.0f;
             }
-
+            
             if (act[com.helicopter.firecontrol.control.FlightKeyConfig.FORWARD]) {
                 forwardInput = 1.0f;
             }
             if (act[com.helicopter.firecontrol.control.FlightKeyConfig.BACK]) {
                 forwardInput = -1.0f;
             }
-
+            
+            
+            
+            
+            
+            
+            
+            
             if (act[com.helicopter.firecontrol.control.FlightKeyConfig.YAW_LEFT]) {
                 yawInput -= 1.0f;
             }
@@ -219,12 +360,25 @@ public final class ClientInputHandler {
             }
         }
 
+        
         suppressShiftDismount(player, mc);
 
+        
+        
+        
+        
         logInputDiag(blocked, verticalInput, mc, keys, act);
-
+        
+        
         logVerticalDiag(keys, act, verticalInput, blocked);
 
+        
+        
+        
+        
+        
+        
+        
         if (!blocked && mc.options != null && mc.options.keyAttack.isDown()) {
             com.helicopter.firecontrol.runtime.PilotingBlockLock.forwardFireIfDriving(player);
         }
@@ -243,15 +397,22 @@ public final class ClientInputHandler {
                 lateralInput,
                 forwardInput,
                 yawInput,
-
+                
+                
                 true,
-
+                
                 CameraLevelHandler.isHeadAimCameraAligned()
         ));
 
+        
         pendingToggle = false;
         pendingScroll = 0.0f;
     }
+
+    
+
+    
+
 
     @SubscribeEvent
     public static void onKeyInput(InputEvent.Key event) {
@@ -271,12 +432,31 @@ public final class ClientInputHandler {
         mc.player.input.shiftKeyDown = false;
     }
 
+    
+
+    
     private static int diagCounter = 0;
 
+    
     private static int lastUpDown = -1;
     private static int lastDownDown = -1;
-
+    
     private static long lastVerticalLogMs = 0L;
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private static void logInputDiag(boolean blocked, float verticalInput, Minecraft mc,
                                      com.helicopter.firecontrol.control.FlightKeyConfig keys,
@@ -285,7 +465,7 @@ public final class ClientInputHandler {
                 && act[com.helicopter.firecontrol.control.FlightKeyConfig.UP];
         boolean downDown = act != null && act.length > com.helicopter.firecontrol.control.FlightKeyConfig.DOWN
                 && act[com.helicopter.firecontrol.control.FlightKeyConfig.DOWN];
-
+        
         boolean interesting = blocked || Math.abs(verticalInput) < 1.0e-6
                 || upDown || downDown;
         if (!interesting) {
@@ -293,7 +473,7 @@ public final class ClientInputHandler {
             return;
         }
         if ((++diagCounter % 100) != 0) {
-            return;
+            return;   
         }
         String why;
         if (suppressFlightInput) {
@@ -301,7 +481,8 @@ public final class ClientInputHandler {
         } else if (mc.screen != null) {
             why = "mc.screen=" + mc.screen.getClass().getSimpleName() + "（有界面打开）";
         } else {
-
+            
+            
             String bind = keys == null ? "无方块实体"
                     : ("上升=" + keys.displayNameOf(com.helicopter.firecontrol.control.FlightKeyConfig.UP)
                     + " 下降=" + keys.displayNameOf(com.helicopter.firecontrol.control.FlightKeyConfig.DOWN));
@@ -312,6 +493,23 @@ public final class ClientInputHandler {
         HelicopterFireControl.LOGGER.info(
                 "[客户端输入] blocked={} 原因={}", blocked, why);
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private static void logVerticalDiag(com.helicopter.firecontrol.control.FlightKeyConfig keys,
                                         boolean[] act,
@@ -324,7 +522,7 @@ public final class ClientInputHandler {
         boolean pressed = up != 0 || down != 0;
         boolean changed = up != lastUpDown || down != lastDownDown;
         long now = System.currentTimeMillis();
-
+        
         if (!changed && !(pressed && now - lastVerticalLogMs >= 1000L)) {
             return;
         }
@@ -348,6 +546,15 @@ public final class ClientInputHandler {
                 sent, blocked);
     }
 
+    
+
+
+
+
+
+
+
+
     private static void suppressShiftDismount(LocalPlayer player, Minecraft mc) {
         if (!ClientPilotState.amDriving()) {
             return;
@@ -363,6 +570,19 @@ public final class ClientInputHandler {
         }
     }
 
+    
+
+
+    
+
+
+
+
+
+
+
+
+
     private static void resetState() {
         pendingScroll = 0.0f;
         pendingToggle = false;
@@ -370,12 +590,13 @@ public final class ClientInputHandler {
         lastLimitDown = false;
         lastTiltPresetDown = false;
         lastCameraModeDown = false;
-
+        
         lastUpDown = -1;
         lastDownDown = -1;
         lastVerticalLogMs = 0L;
     }
 
+    
     public static void resetAll() {
         resetState();
         lastLimitDown = false;
@@ -384,6 +605,15 @@ public final class ClientInputHandler {
         suppressFlightInput = false;
     }
 
+    
+
+    
+
+
+
+
+
+
     public static String[] currentKeyNames() {
         Minecraft mc = Minecraft.getInstance();
         BlockPos pos = ClientPilotState.myController();
@@ -391,7 +621,13 @@ public final class ClientInputHandler {
                 && mc.level.getBlockEntity(pos) instanceof FireControlBlockEntity fc) {
             return keyNamesOf(fc);
         }
-
+        
+        
+        
+        
+        
+        
+        
         long now = mc.level == null ? 0L : mc.level.getGameTime();
         if (nearCachePos != null && now - nearCacheTick < 40L
                 && mc.level != null
@@ -414,13 +650,15 @@ public final class ClientInputHandler {
         return DEFAULT_KEY_NAMES;
     }
 
+    
     private static BlockPos nearCachePos = null;
-
+    
     private static long nearCacheTick = -1L;
 
     private static final String[] DEFAULT_KEY_NAMES =
             new String[]{"↑ 空格", "↓ 左Alt", "W", "S", "A", "D", "Z", "R"};
 
+    
     private static String[] keyNamesOf(FireControlBlockEntity fc) {
         var k = fc.flightKeyConfig();
         return new String[]{
@@ -435,6 +673,7 @@ public final class ClientInputHandler {
         };
     }
 
+    
     private static BlockPos findNearestController(Minecraft mc, int radius) {
         BlockPos base = mc.player.blockPosition();
         BlockPos best = null;
@@ -456,6 +695,18 @@ public final class ClientInputHandler {
         return best;
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
     private static boolean isActionDown(com.helicopter.firecontrol.control.FlightKeyConfig keys, int action) {
         var combo = keys.get(action);
         if (!combo.isBound()) {
@@ -464,7 +715,7 @@ public final class ClientInputHandler {
         long window = Minecraft.getInstance().getWindow().getWindow();
         int key = combo.key();
         if (key <= com.helicopter.firecontrol.control.KeyCombo.MOUSE_BASE) {
-
+            
             int button = com.helicopter.firecontrol.control.KeyCombo.MOUSE_BASE - key;
             return org.lwjgl.glfw.GLFW.glfwGetMouseButton(window, button) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
         }

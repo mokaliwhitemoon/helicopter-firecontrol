@@ -9,6 +9,57 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public record FlightInputPayload(
         BlockPos controllerPos,
         float lookX, float lookY, float lookZ,
@@ -23,9 +74,10 @@ public record FlightInputPayload(
         float lateralInput,
         float forwardInput,
         float yawInput,
-
+        
         boolean lookIsWorld,
-
+        
+        
         boolean pointerAligned
 ) implements CustomPacketPayload {
 
@@ -53,9 +105,9 @@ public record FlightInputPayload(
         buf.writeFloat(p.lateralInput());
         buf.writeFloat(p.forwardInput());
         buf.writeFloat(p.yawInput());
-
+        
         buf.writeBoolean(p.lookIsWorld());
-
+        
         buf.writeBoolean(p.pointerAligned());
     }
 
@@ -65,13 +117,13 @@ public record FlightInputPayload(
                 buf.readFloat(), buf.readFloat(), buf.readFloat(),
                 buf.readBoolean(), buf.readBoolean(), buf.readBoolean(),
                 buf.readFloat(), buf.readFloat(), buf.readFloat(),
-                buf.readBoolean(),
-                buf.readBoolean(),
-                buf.readFloat(),
-                buf.readFloat(),
-                buf.readFloat(),
-                buf.readBoolean(),
-                buf.readBoolean()
+                buf.readBoolean(),   
+                buf.readBoolean(),   
+                buf.readFloat(),     
+                buf.readFloat(),     
+                buf.readFloat(),     
+                buf.readBoolean(),   
+                buf.readBoolean()    
         );
     }
 
@@ -79,6 +131,14 @@ public record FlightInputPayload(
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
+
+    
+
+
+
+
+
+
 
     public static void handle(FlightInputPayload p, IPayloadContext context) {
         context.enqueueWork(() -> {
@@ -94,6 +154,7 @@ public record FlightInputPayload(
                 return;
             }
 
+            
             if (!fc.pilotSession().isUser(player.getUUID())) {
                 return;
             }

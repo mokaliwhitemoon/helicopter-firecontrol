@@ -1,52 +1,157 @@
 package com.helicopter.firecontrol.control;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class WeaponLink {
 
     private WeaponLink() {
     }
 
+    
+
+
+
     public static final boolean ENABLE_TAOV_WEAPON_LINK = true;
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     public static final boolean ENFORCE_MISSILE_LOCK = false;
 
+    
     public static final String MISSILE_LOCK_REQUIRED_REASON = "未锁定";
+
+    
+
+
+
+
+
+
+
 
     public static boolean missileFireBlocked(boolean missileLike, boolean directorBound,
                                              boolean directorLocked, boolean requireLock) {
         if (!ENFORCE_MISSILE_LOCK) {
-            return false;
+            return false;          
         }
         if (!requireLock) {
             return false;
         }
         if (!missileLike) {
-            return false;
+            return false;          
         }
         if (!directorBound) {
-            return false;
+            return false;          
         }
         return !directorLocked;
     }
 
+    
     public static final double DEFAULT_AIM_DISTANCE = 400.0;
 
+    
     public static final int DEFAULT_FIRE_COOLDOWN_MS = 200;
 
+    
     public static final String TAOV_HANDLE_INTERFACE =
             "com.verr1.taov.core.airweapon.api.AirWeaponHandle";
+    
+
+
+
+
+
 
     public static final String TAOV_LAUNCHER_BE =
             "com.verr1.taov.weapons.content.launcher.AbstractSingleSlotLauncher" + "Block" + "Entity";
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static final String TAOV_DIRECTOR_BE =
             "com.verr1.taov.weapons.content.hellfire.HellFireDirector" + "Block" + "Entity";
 
+    
     public static final String TAOV_WEAPON_HUD_BINDABLE =
             "com.verr1.taov.weapons.weaponhud.WeaponHudBindable";
 
+    
+    
+    
+
+    
     public static final String DIRECTOR_SYMBOL = "◎";
 
+    
     public static final String DIRECTOR_UNKNOWN_TEXT = "--";
+
+    
+
+
+
+
+
 
     public static String directorDistanceText(double meters) {
         if (!Double.isFinite(meters) || meters < 0.0) {
@@ -58,6 +163,7 @@ public final class WeaponLink {
         return String.format(java.util.Locale.ROOT, "%.1f km", meters / 1000.0);
     }
 
+    
     public static String directorQualityText(double quality) {
         if (!Double.isFinite(quality)) {
             return DIRECTOR_UNKNOWN_TEXT;
@@ -65,6 +171,15 @@ public final class WeaponLink {
         double q = Math.max(0.0, Math.min(1.0, quality));
         return String.format(java.util.Locale.ROOT, "%.2f", q);
     }
+
+    
+
+
+
+
+
+
+
 
     public static double directorDistance(double eyeX, double eyeY, double eyeZ,
                                           double tx, double ty, double tz) {
@@ -79,6 +194,23 @@ public final class WeaponLink {
         return Double.isFinite(d) ? d : Double.NaN;
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static String directorLockLine(boolean known, boolean locked,
                                           double quality, double distanceM) {
         if (!known) {
@@ -91,6 +223,16 @@ public final class WeaponLink {
                 + directorQualityText(quality) + "  " + directorDistanceText(distanceM);
     }
 
+    
+    
+    
+
+    
+
+
+
+
+
     public static double[] normalizeLook(double lx, double ly, double lz) {
         if (!Double.isFinite(lx) || !Double.isFinite(ly) || !Double.isFinite(lz)) {
             return null;
@@ -101,6 +243,13 @@ public final class WeaponLink {
         }
         return new double[]{lx / len, ly / len, lz / len};
     }
+
+    
+
+
+
+
+
 
     public static double[] targetPoint(double ex, double ey, double ez,
                                        double[] dir, double distance) {
@@ -118,6 +267,7 @@ public final class WeaponLink {
         };
     }
 
+    
     public static double distance(double[] a, double[] b) {
         if (a == null || b == null || a.length < 3 || b.length < 3) {
             return 0.0;
@@ -129,6 +279,17 @@ public final class WeaponLink {
         return Double.isFinite(d) ? d : 0.0;
     }
 
+    
+    
+    
+
+    
+
+
+
+
+
+
     public static boolean cooldownReady(long nowMs, long lastMs, int cooldownMs) {
         if (cooldownMs <= 0) {
             return true;
@@ -137,9 +298,18 @@ public final class WeaponLink {
             return true;
         }
         long elapsed = nowMs - lastMs;
-
+        
+        
         return elapsed < 0 || elapsed >= cooldownMs;
     }
+
+    
+    
+    
+
+    
+
+
 
     public static boolean classPresent(String className) {
         if (className == null || className.isBlank()) {
@@ -153,6 +323,7 @@ public final class WeaponLink {
         }
     }
 
+    
     public static boolean implementsInterfaceNamed(Class<?> type, String interfaceName) {
         if (type == null || interfaceName == null) {
             return false;
@@ -176,6 +347,7 @@ public final class WeaponLink {
         return implementsInterfaceNamed(type.getSuperclass(), name, depth + 1);
     }
 
+    
     public static boolean hierarchyContainsClassNamed(Class<?> type, String className) {
         if (type == null || className == null) {
             return false;
@@ -195,6 +367,7 @@ public final class WeaponLink {
         }
     }
 
+    
     public static java.lang.reflect.Method findMethod(Class<?> type, String name,
                                                       Class<?>... params) {
         if (type == null || name == null) {
@@ -206,7 +379,7 @@ public final class WeaponLink {
             while (c != null && guard++ < 64) {
                 try {
                     java.lang.reflect.Method m = c.getDeclaredMethod(name, params);
-                    m.setAccessible(true);
+                    m.setAccessible(true);   
                     return m;
                 } catch (NoSuchMethodException ignored) {
                     c = c.getSuperclass();
@@ -218,6 +391,7 @@ public final class WeaponLink {
         }
     }
 
+    
     public static Object invokeQuiet(Object target, java.lang.reflect.Method m, Object... args) {
         if (target == null || m == null) {
             return null;
@@ -229,9 +403,16 @@ public final class WeaponLink {
         }
     }
 
+    
+
+
+
+
+
     public record InvokeResult(boolean ok, Object value, String error) {
     }
 
+    
     public static InvokeResult invokeDetailed(Object target,
                                               java.lang.reflect.Method m,
                                               Object... args) {
@@ -247,6 +428,7 @@ public final class WeaponLink {
         }
     }
 
+    
     public static int invokeInt(Object target, String name, int def) {
         Object v = invokeQuiet(target, findMethod(target == null ? null : target.getClass(), name));
         return v instanceof Number ? ((Number) v).intValue() : def;
@@ -262,10 +444,12 @@ public final class WeaponLink {
         return v instanceof Boolean ? (Boolean) v : def;
     }
 
+    
     public static Object invokeGetter(Object target, String name) {
         return invokeQuiet(target, findMethod(target == null ? null : target.getClass(), name));
     }
 
+    
     public static String describeThrowable(Throwable t) {
         if (t == null) {
             return "null";
@@ -276,16 +460,50 @@ public final class WeaponLink {
                 : t.getClass().getName() + ": " + msg;
     }
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     public static final double NOSE_MARKER_DEFAULT_MIN_RADIUS_PX = 40.0;
 
+    
     public static final double NOSE_MARKER_DEFAULT_EDGE_DEG = 85.0;
+
+    
+
+
+
+
+
+
+
+
+
+
+
 
     public static double noseMarkerRadiusPx(double angleDeg, double focalPx,
                                             double minRadiusPx, double edgeDeg) {
         if (!Double.isFinite(focalPx) || focalPx <= 0.0) {
             return Double.NaN;
         }
-        double rMin = (Double.isFinite(minRadiusPx) && minRadiusPx > 0.0)
+        double rMin = (Double.isFinite(minRadiusPx) && minRadiusPx >= 0.0)
                 ? minRadiusPx : NOSE_MARKER_DEFAULT_MIN_RADIUS_PX;
         double edge = (Double.isFinite(edgeDeg) && edgeDeg > 0.0 && edgeDeg < 90.0)
                 ? edgeDeg : NOSE_MARKER_DEFAULT_EDGE_DEG;
@@ -297,11 +515,33 @@ public final class WeaponLink {
         return Math.max(rMin, raw);
     }
 
+    
     public static boolean noseMarkerAtEdge(double angleDeg, double edgeDeg) {
         double edge = (Double.isFinite(edgeDeg) && edgeDeg > 0.0 && edgeDeg < 90.0)
                 ? edgeDeg : NOSE_MARKER_DEFAULT_EDGE_DEG;
         return Double.isFinite(angleDeg) && angleDeg >= edge;
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static double[] noseMarkerOffsetPx(double angleDeg, double rawSx, double rawSy,
                                               double focalPx, double minRadiusPx,
@@ -314,10 +554,10 @@ public final class WeaponLink {
         }
         double[] dir = normalizeScreenOffset(rawSx, rawSy);
         if (dir == null) {
-
+            
             return new double[]{0.0, 0.0, 0.0};
         }
-        double rMin = (Double.isFinite(minRadiusPx) && minRadiusPx > 0.0)
+        double rMin = (Double.isFinite(minRadiusPx) && minRadiusPx >= 0.0)
                 ? minRadiusPx : NOSE_MARKER_DEFAULT_MIN_RADIUS_PX;
         double edge = (Double.isFinite(edgeDeg) && edgeDeg > 0.0 && edgeDeg < 90.0)
                 ? edgeDeg : NOSE_MARKER_DEFAULT_EDGE_DEG;
@@ -340,7 +580,7 @@ public final class WeaponLink {
                 clamped = true;
             }
         } else {
-
+            
             double ax = Math.abs(dir[0]);
             double ay = Math.abs(dir[1]);
             double t = Math.min(ax > 1.0e-9 ? halfWidthPx / ax : Double.MAX_VALUE,
@@ -354,6 +594,14 @@ public final class WeaponLink {
         return new double[]{dx, dy, clamped ? 1.0 : 0.0};
     }
 
+    
+
+
+
+
+
+
+
     public static double[] normalizeScreenOffset(double dx, double dy) {
         if (!Double.isFinite(dx) || !Double.isFinite(dy)) {
             return null;
@@ -364,6 +612,14 @@ public final class WeaponLink {
         }
         return new double[]{dx / len, dy / len};
     }
+
+    
+
+
+
+
+
+
 
     public static double noseMarkerAngleDeg(double noseX, double noseY, double noseZ,
                                             double viewX, double viewY, double viewZ) {
@@ -376,6 +632,35 @@ public final class WeaponLink {
         dot = Math.max(-1.0, Math.min(1.0, dot));
         return Math.toDegrees(Math.acos(dot));
     }
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
+
+
 
     public static double[] noseMarkerScreenRaw(double nx, double ny, double nz,
                                                double fwdX, double fwdY, double fwdZ,
@@ -390,17 +675,22 @@ public final class WeaponLink {
                 || !Double.isFinite(leftX) || !Double.isFinite(leftY) || !Double.isFinite(leftZ)) {
             return null;
         }
-
+        
         double rightX = -leftX;
         double rightY = -leftY;
         double rightZ = -leftZ;
         double sx = n[0] * rightX + n[1] * rightY + n[2] * rightZ;
-        double sy = -(n[0] * upX + n[1] * upY + n[2] * upZ);
+        double sy = -(n[0] * upX + n[1] * upY + n[2] * upZ);   
         if (!Double.isFinite(sx) || !Double.isFinite(sy)) {
             return null;
         }
         return new double[]{sx, sy};
     }
+
+    
+
+
+
 
     public static double[] noseMarkerScreenDir(double nx, double ny, double nz,
                                                double fwdX, double fwdY, double fwdZ,
@@ -411,6 +701,16 @@ public final class WeaponLink {
         return raw == null ? null : normalizeScreenOffset(raw[0], raw[1]);
     }
 
+    
+
+
+
+
+
+
+
+
+
     public static double angleFromScreenOffset(double sx, double sy) {
         if (!Double.isFinite(sx) || !Double.isFinite(sy)) {
             return Double.NaN;
@@ -420,15 +720,33 @@ public final class WeaponLink {
         return Math.toDegrees(Math.asin(len));
     }
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     public static final int DIRECTOR_BOX_NONE = 0;
-
+    
     public static final int DIRECTOR_BOX_UNLOCKED = 1;
-
+    
     public static final int DIRECTOR_BOX_LOCKED = 2;
+
+    
+
+
+
+
+
 
     public static int directorBoxState(boolean targetValid, boolean locked) {
         if (!targetValid) {
-            return DIRECTOR_BOX_NONE;
+            return DIRECTOR_BOX_NONE;   
         }
         return locked ? DIRECTOR_BOX_LOCKED : DIRECTOR_BOX_UNLOCKED;
     }

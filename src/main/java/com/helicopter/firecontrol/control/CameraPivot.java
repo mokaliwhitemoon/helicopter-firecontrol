@@ -1,13 +1,62 @@
 package com.helicopter.firecontrol.control;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class CameraPivot {
 
+    
+
+
+
+
+
     public static final double MAX_OFFSET = 4.0;
+
+    
+
+
+
+
+
 
     public static final double SMOOTHING = 0.35;
 
     private CameraPivot() {
     }
+
+    
+
+
+
+
+
 
     public static double[] centerOf(double minX, double minY, double minZ,
                                     double maxX, double maxY, double maxZ) {
@@ -21,6 +70,17 @@ public final class CameraPivot {
                 (minZ + maxZ) * 0.5
         };
     }
+
+    
+
+
+
+
+
+
+
+
+
 
     public static double[] offset(double pivotX, double pivotY, double pivotZ,
                                   double camX, double camY, double camZ) {
@@ -44,9 +104,18 @@ public final class CameraPivot {
         return new double[]{dx, dy, dz};
     }
 
+    
+
+
+
+
+
+
+
     public static double[] smooth(double[] current, double[] target, double factor) {
         double f = Double.isFinite(factor) ? Math.max(0.0, Math.min(1.0, factor)) : 1.0;
 
+        
         if (target == null) {
             if (current == null) {
                 return null;
@@ -69,6 +138,7 @@ public final class CameraPivot {
         return out;
     }
 
+    
     public static boolean isNegligible(double[] offset) {
         if (offset == null || offset.length < 3) {
             return true;

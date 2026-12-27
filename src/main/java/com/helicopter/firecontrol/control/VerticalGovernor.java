@@ -1,16 +1,59 @@
 package com.helicopter.firecontrol.control;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class VerticalGovernor {
 
     private VerticalGovernor() {
     }
+
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
+
+
 
     public static double lowPass(double previous, double instantaneous, double dtSec, double tauSec) {
         if (!Double.isFinite(instantaneous)) {
             return Double.isFinite(previous) ? previous : Double.NaN;
         }
         if (!Double.isFinite(previous)) {
-            return instantaneous;
+            return instantaneous;   
         }
         if (!Double.isFinite(dtSec) || dtSec <= 0.0) {
             return previous;
@@ -26,6 +69,15 @@ public final class VerticalGovernor {
         return Double.isFinite(out) ? out : instantaneous;
     }
 
+    
+
+
+
+
+
+
+
+
     public static double slew(double current, double target, double dtSec, double maxRatePerSec) {
         if (!Double.isFinite(target)) {
             return Double.isFinite(current) ? current : 0.0;
@@ -38,7 +90,7 @@ public final class VerticalGovernor {
         }
         double step = maxRatePerSec * dtSec;
         if (!Double.isFinite(step) || step <= 0.0) {
-            return target;
+            return target;   
         }
         double delta = target - current;
         if (delta > step) {
@@ -50,6 +102,19 @@ public final class VerticalGovernor {
         return Double.isFinite(out) ? out : current;
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
     public static double shape(double target, double current, double dtSec,
                                double maxRatePerSec, double tauSec) {
         if (!Double.isFinite(target)) {
@@ -59,6 +124,29 @@ public final class VerticalGovernor {
         return slew(current, filtered, dtSec, maxRatePerSec);
     }
 
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static double sinkLimit(double heightAboveGround, double nearH, double nearLimit,
                                    double farH, double farLimit) {
         if (!Double.isFinite(heightAboveGround) || !Double.isFinite(nearH)
@@ -66,13 +154,26 @@ public final class VerticalGovernor {
             return Double.NaN;
         }
         if (!(heightAboveGround > 0.0) || heightAboveGround >= farH) {
-            return Double.NaN;
+            return Double.NaN;   
         }
         if (heightAboveGround < nearH) {
             return Double.isFinite(nearLimit) && nearLimit > 0.0 ? nearLimit : Double.NaN;
         }
         return Double.isFinite(farLimit) && farLimit > 0.0 ? farLimit : Double.NaN;
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
 
     public static boolean sinkClampActive(double heightAboveGround, double sinkRate,
                                           double minHeight, double range, double limit) {
@@ -86,6 +187,29 @@ public final class VerticalGovernor {
         }
         return sinkRate < -limit;
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static double decelCollective(double hoverCollective, double gravity,
                                          double sinkRate, double sinkTarget,
@@ -101,7 +225,7 @@ public final class VerticalGovernor {
                 || !(decelTauSec > 1.0e-6)) {
             return Double.NaN;
         }
-        double excess = -sinkRate - sinkTarget;
+        double excess = -sinkRate - sinkTarget;   
         if (!(excess > 0.0)) {
             return Math.min(maxCollective, Math.max(0.0, hoverCollective));
         }
@@ -119,6 +243,35 @@ public final class VerticalGovernor {
         return Math.max(0.0, Math.min(maxCollective, need));
     }
 
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static double igeThrustRatio(double heightAboveGround, double rotorRadius,
                                         double rotorHeightAboveGround,
                                         double fadeDiameters) {
@@ -129,7 +282,7 @@ public final class VerticalGovernor {
         }
         double z = heightAboveGround + rotorHeightAboveGround;
         if (!(z > 0.0)) {
-            return Double.NaN;
+            return Double.NaN;   
         }
         double diameter = 2.0 * rotorRadius;
         double fadeDist = diameter * fadeDiameters;
@@ -155,6 +308,16 @@ public final class VerticalGovernor {
         return Double.isFinite(out) && out >= 1.0 ? out : 1.0;
     }
 
+    
+
+
+
+
+
+
+
+
+
     public static double igeCollectiveFloor(double hoverCollective, double igeRatio) {
         if (!Double.isFinite(hoverCollective) || !Double.isFinite(igeRatio)
                 || !(hoverCollective > 0.0) || !(igeRatio >= 1.0)) {
@@ -163,6 +326,25 @@ public final class VerticalGovernor {
         double floor = hoverCollective / igeRatio;
         return Double.isFinite(floor) ? Math.max(0.0, floor) : Double.NaN;
     }
+
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static boolean touchdownCandidate(double heightAboveGround, double sinkRate, double tiltDeg,
                                              double maxHeight, double maxSinkAbs, double maxTiltDeg) {
@@ -180,11 +362,22 @@ public final class VerticalGovernor {
         return Math.abs(tiltDeg) <= maxTiltDeg;
     }
 
+    
+    
+    
+
+    
+
+
+
+
+
     public static String selfCheck() {
         StringBuilder err = new StringBuilder();
         double minH = 0.3, range = 10.0, nearH = 5.0, nearLim = 1.0, farLim = 2.0;
         double g = 11.0;
 
+        
         double lim20 = sinkLimit(20.0, nearH, nearLim, range, farLim);
         if (sinkClampActive(20.0, -10.0, minH, range, lim20)) {
             err.append("h=20 不应介入；");
@@ -193,6 +386,7 @@ public final class VerticalGovernor {
             err.append("h=20 不应有限制值；");
         }
 
+        
         double lim5 = sinkLimit(5.0, nearH, nearLim, range, farLim);
         if (!(Math.abs(lim5 - 2.0) < 1e-9)) {
             err.append("h=5 限制值应为 2.0，实际=").append(lim5).append("；");
@@ -205,11 +399,13 @@ public final class VerticalGovernor {
             err.append("h=5 v=-5 补偿总距应 (>0.5,<=1]，实际=").append(need5).append("；");
         }
 
+        
         double limLow = sinkLimit(0.1, nearH, nearLim, range, farLim);
         if (sinkClampActive(0.1, -5.0, minH, range, limLow)) {
             err.append("h=0.1 不应介入；");
         }
 
+        
         if (sinkClampActive(Double.NaN, -5.0, minH, range, farLim)
                 || sinkClampActive(5.0, Double.NaN, minH, range, farLim)
                 || !Double.isNaN(decelCollective(Double.NaN, g, -5.0, 2.0, 4.0, 0.5, 1.0))
@@ -217,6 +413,7 @@ public final class VerticalGovernor {
             err.append("NaN 输入必须不介入；");
         }
 
+        
         double cur = 0.0;
         for (int i = 0; i < 400; i++) {
             double next = shape(1.0, cur, 0.05, 0.35, 0.30);
@@ -229,11 +426,12 @@ public final class VerticalGovernor {
         if (Math.abs(cur - 1.0) > 1e-3) {
             err.append("整形应最终收敛到目标，实际=").append(cur).append("；");
         }
-
+        
         if (Math.abs(shape(0.42, Double.NaN, 0.05, 0.35, 0.30) - 0.42) > 1e-9) {
             err.append("首次整形应对齐目标；");
         }
 
+        
         double r03 = igeThrustRatio(0.3, 3.0, 1.5, 1.5);
         double r2 = igeThrustRatio(2.0, 3.0, 1.5, 1.5);
         double r5 = igeThrustRatio(5.0, 3.0, 1.5, 1.5);
@@ -249,6 +447,7 @@ public final class VerticalGovernor {
             err.append("地效下限应低于悬停总距：").append(floor03).append("；");
         }
 
+        
         if (!touchdownCandidate(1.5, -0.3, 10.0, 2.0, 0.5, 30.0)) {
             err.append("触地候选应成立；");
         }
@@ -262,6 +461,7 @@ public final class VerticalGovernor {
         return err.length() == 0 ? null : err.toString();
     }
 
+    
     private static double NaN() {
         return Double.NaN;
     }

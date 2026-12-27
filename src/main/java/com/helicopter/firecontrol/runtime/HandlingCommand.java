@@ -14,13 +14,43 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @EventBusSubscriber(modid = HelicopterFireControl.MOD_ID)
 public final class HandlingCommand {
 
+    
     private static final String PREFIX = "[手感配置] ";
 
     static {
-
+        
+        
         try {
             HandlingConfig.ensureLoaded();
         } catch (Throwable t) {
@@ -31,6 +61,7 @@ public final class HandlingCommand {
     private HandlingCommand() {
     }
 
+    
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(
@@ -52,7 +83,7 @@ public final class HandlingCommand {
                                     return Command.SINGLE_SUCCESS;
                                 }))
                         .then(Commands.literal("preset")
-
+                                
                                 .executes(context -> {
                                     context.getSource().sendSuccess(() -> Component.literal(
                                             PREFIX + "当前档位=" + HandlingConfig.currentPreset()
@@ -69,9 +100,9 @@ public final class HandlingCommand {
                                 .then(Commands.literal(HandlingTuning.PRESET_AGGRESSIVE)
                                         .executes(context ->
                                                 switchPreset(context, HandlingTuning.PRESET_AGGRESSIVE))))
-
+                        
                         .then(Commands.literal("measure")
-
+                                
                                 .executes(context -> {
                                     boolean running = HandlingLogger.isRunning();
                                     context.getSource().sendSuccess(() -> Component.literal(
@@ -85,6 +116,12 @@ public final class HandlingCommand {
                                 .then(Commands.literal("stop")
                                         .executes(HandlingCommand::measureStop))));
     }
+
+    
+
+
+
+
 
     private static int measureStart(CommandContext<CommandSourceStack> context) {
         if (HandlingLogger.isRunning()) {
@@ -104,6 +141,11 @@ public final class HandlingCommand {
         return Command.SINGLE_SUCCESS;
     }
 
+    
+
+
+
+
     private static int measureStop(CommandContext<CommandSourceStack> context) {
         String path = HandlingLogger.currentFilePath();
         int rows = HandlingLogger.stop();
@@ -117,6 +159,12 @@ public final class HandlingCommand {
                 PREFIX + "已停止测量 文件=" + shownPath + " 行数=" + rows), true);
         return Command.SINGLE_SUCCESS;
     }
+
+    
+
+
+
+
 
     private static int switchPreset(CommandContext<CommandSourceStack> context, String preset) {
         int applied = HandlingConfig.writePreset(preset);
@@ -132,10 +180,17 @@ public final class HandlingCommand {
         return Command.SINGLE_SUCCESS;
     }
 
+    
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         HandlingConfig.onServerTick();
     }
+
+    
+
+
+
+
 
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {

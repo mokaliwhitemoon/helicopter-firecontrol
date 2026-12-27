@@ -12,9 +12,40 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class AcsBridge {
 
+    
     private static final String MOD_ID = HelicopterFireControl.MOD_ID;
+
+    
+
+
+
+
 
     private static final int PRIORITY = 1000;
 
@@ -23,6 +54,11 @@ public final class AcsBridge {
 
     private AcsBridge() {
     }
+
+    
+
+
+
 
     public static void init() {
         if (tried) {
@@ -42,9 +78,23 @@ public final class AcsBridge {
         }
     }
 
+    
     public static boolean active() {
         return handle != null;
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
 
     private static final class HeliTiltSource implements TiltSource {
 
@@ -55,7 +105,7 @@ public final class AcsBridge {
                 if (player == null) {
                     return false;
                 }
-
+                
                 if (!ClientPilotState.amDriving()) {
                     return false;
                 }
@@ -73,14 +123,31 @@ public final class AcsBridge {
                 return mc.level.getBlockEntity(pos)
                         instanceof com.helicopter.firecontrol.block.FireControlBlockEntity;
             } catch (Throwable t) {
-
+                
                 return false;
             }
         }
 
         @Override
         public Quaternionf tilt(TiltContext ctx) {            try {
-
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
                 if (CameraLevelHandler.headAimWorldLockActive()) {
                     return new Quaternionf();
                 }
@@ -88,21 +155,27 @@ public final class AcsBridge {
                 CameraMode mode = CameraModeState.mode();
                 Player player = ctx.player();
 
+                
                 float mouseYaw = player.getYRot();
                 float mousePitch = player.getXRot();
 
+                
                 double noseYaw = HelicopterNose.noseYawDeg(player);
 
+                
+                
+                
+                
                 double yaw;
                 if (mode == CameraMode.FOLLOW_NOSE) {
                     synchronized (OFFSET_LOCK) {
                         if (!offsetCalibrated || !Double.isFinite(lastMouseYaw)) {
-
+                            
                             followOffsetDeg = CameraMode.calibrateOffset(noseYaw, mouseYaw);
                             offsetCalibrated = true;
                             modeJustSwitched = false;
                         } else {
-
+                            
                             followOffsetDeg = CameraMode.updateOffset(
                                     followOffsetDeg, mouseYaw, lastMouseYaw);
                         }
@@ -110,7 +183,8 @@ public final class AcsBridge {
                     }
                     yaw = mode.cameraYawDeg(noseYaw, mouseYaw, followOffsetDeg);
                 } else {
-
+                    
+                    
                     synchronized (OFFSET_LOCK) {
                         offsetCalibrated = false;
                         lastMouseYaw = Double.NaN;
@@ -121,6 +195,32 @@ public final class AcsBridge {
                 double pitch = mode.cameraPitchDeg(mousePitch);
                 double roll = mode.cameraRollDeg(0.0);
 
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
                 Quaternionf targetRot = new Quaternionf()
                         .rotationYXZ(
                                 (float) Math.toRadians(-yaw),
@@ -135,33 +235,79 @@ public final class AcsBridge {
                         if (cam != null) {
                             Quaternionf currentRot = cam.rotation();
                             if (currentRot != null) {
-
+                                
                                 Quaternionf inv = new Quaternionf(currentRot).invert();
                                 delta = new Quaternionf(targetRot).mul(inv);
                             }
                         }
                     }
                 } catch (Throwable ignored) {
-
+                    
                     delta = targetRot;
                 }
                 return delta;
             } catch (Throwable t) {
-
+                
                 return null;
             }
         }
 
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         @Override
         public Vec3 eyeOffset(TiltContext ctx) {
-
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
             if (!PIVOT_ENABLED) {
                 pivotOffset = null;
                 return Vec3.ZERO;
             }
             try {
                 CameraMode mode = CameraModeState.mode();
-
+                
+                
                 if (mode != CameraMode.FOLLOW_NOSE) {
                     pivotOffset = null;
                     return Vec3.ZERO;
@@ -173,6 +319,8 @@ public final class AcsBridge {
                     return Vec3.ZERO;
                 }
 
+                
+                
                 Vec3 acsPos = null;
                 try {
                     Quaternionf t = tiltQuatForOffset(ctx);
@@ -198,6 +346,7 @@ public final class AcsBridge {
                     return Vec3.ZERO;
                 }
 
+                
                 pivotOffset = com.helicopter.firecontrol.control.CameraPivot.smooth(
                         pivotOffset, target,
                         com.helicopter.firecontrol.control.CameraPivot.SMOOTHING);
@@ -213,9 +362,26 @@ public final class AcsBridge {
         }
     }
 
+    
+
+
     private static double[] pivotOffset = null;
 
+    
+
+
+
+
+
     private static final boolean PIVOT_ENABLED = false;
+
+    
+
+
+
+
+
+
 
     private static Quaternionf tiltQuatForOffset(TiltContext ctx) {
         try {
@@ -232,6 +398,9 @@ public final class AcsBridge {
             double pitch = mode.cameraPitchDeg(p.getXRot());
             double roll = mode.cameraRollDeg(0.0);
 
+            
+            
+            
             Quaternionf target = new Quaternionf().rotationYXZ(
                     (float) Math.toRadians(-yaw),
                     (float) Math.toRadians(pitch),
@@ -246,13 +415,42 @@ public final class AcsBridge {
                     }
                 }
             } catch (Throwable ignored) {
-
+                
             }
             return target;
         } catch (Throwable t) {
             return null;
         }
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private static double[] currentSubLevelCenter(TiltContext ctx) {
         try {
@@ -269,7 +467,7 @@ public final class AcsBridge {
             if (box == null) {
                 return null;
             }
-
+            
             return com.helicopter.firecontrol.control.CameraPivot.centerOf(
                     box.minX(), box.minY(), box.minZ(),
                     box.maxX(), box.maxY(), box.maxZ());
@@ -278,16 +476,22 @@ public final class AcsBridge {
         }
     }
 
+    
+    
+    
+    
+
     private static final Object OFFSET_LOCK = new Object();
-
+    
     private static double followOffsetDeg = 0.0;
-
+    
     private static boolean offsetCalibrated = false;
-
+    
     private static double lastMouseYaw = Double.NaN;
-
+    
     static boolean modeJustSwitched = true;
 
+    
     public static void onModeChanged() {
         synchronized (OFFSET_LOCK) {
             modeJustSwitched = true;

@@ -12,24 +12,58 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.joml.Matrix3d;
 import org.joml.Vector3d;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @Mixin(value = MergedMassTracker.class, remap = false)
 public abstract class MassCenterMixin {
 
+    
     @Shadow
     @org.spongepowered.asm.mixin.Final
     private ServerSubLevel subLevel;
 
+    
     @Shadow
     private Vector3d centerOfMass;
 
+    
     @Shadow
     @org.spongepowered.asm.mixin.Final
     private Matrix3d inertiaTensor;
 
+    
     @Shadow
     @org.spongepowered.asm.mixin.Final
     private Matrix3d inverseInertiaTensor;
 
+    
     @Shadow
     private double mass;
 
@@ -45,7 +79,7 @@ public abstract class MassCenterMixin {
             }
             double[] c = BalanceCenter.get(subLevel);
             if (c == null || c.length < 3) {
-                return;
+                return;   
             }
             if (!Double.isFinite(c[0]) || !Double.isFinite(c[1]) || !Double.isFinite(c[2])) {
                 com.helicopter.firecontrol.ControlFailureLog.warn(
@@ -58,9 +92,10 @@ public abstract class MassCenterMixin {
             double dz = c[2] - centerOfMass.z;
             double d2 = dx * dx + dy * dy + dz * dz;
             if (!Double.isFinite(d2) || d2 < 1.0e-18) {
-                return;
+                return;   
             }
 
+            
             final Matrix3d candI = new Matrix3d(inertiaTensor);
             SableMathUtils.fmaInertiaTensor(new Vector3d(dx, dy, dz), mass, candI);
             final Matrix3d candInv = new Matrix3d();
@@ -73,11 +108,12 @@ public abstract class MassCenterMixin {
             }
 
             double oldX = centerOfMass.x, oldY = centerOfMass.y, oldZ = centerOfMass.z;
-
+            
             inertiaTensor.set(candI);
             inverseInertiaTensor.set(candInv);
             centerOfMass.set(c[0], c[1], c[2]);
 
+            
             long now = System.currentTimeMillis();
             if (now - HFC_LAST_LOG >= 1000L) {
                 HFC_LAST_LOG = now;
@@ -94,17 +130,19 @@ public abstract class MassCenterMixin {
                         String.format(java.util.Locale.ROOT, "%.1f", inertiaTensor.m00()));
             }
         } catch (Throwable t) {
-
+            
             com.helicopter.firecontrol.ControlFailureLog.warn(
                     "MassCenterMixin 质心覆写异常（本次跳过，保持原状态）", t);
         }
     }
 
+    
     private static boolean hfc$finiteAll(Matrix3d m) {
         return Double.isFinite(m.m00()) && Double.isFinite(m.m01()) && Double.isFinite(m.m02())
                 && Double.isFinite(m.m10()) && Double.isFinite(m.m11()) && Double.isFinite(m.m12())
                 && Double.isFinite(m.m20()) && Double.isFinite(m.m21()) && Double.isFinite(m.m22());
     }
 
+    
     private static long HFC_LAST_LOG = 0L;
 }

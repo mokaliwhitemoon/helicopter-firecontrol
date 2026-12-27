@@ -7,10 +7,55 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 final class HelicopterNose {
 
     private HelicopterNose() {
     }
+
+    
+
+
+
+
 
     static double noseYawDeg(@Nullable Player player) {
         if (player == null) {
@@ -22,10 +67,15 @@ final class HelicopterNose {
                 return NoseBasis.yawFrom(fwd);
             }
         } catch (Throwable ignored) {
-
+            
         }
         return player.getYRot();
     }
+
+    
+
+
+
 
     private static double @Nullable [] worldForward(Player player) {
         BlockPos pos = ClientPilotState.myController();
@@ -44,7 +94,7 @@ final class HelicopterNose {
         if (head == null || tail == null) {
             return null;
         }
-
+        
         double[] plot = NoseBasis.forwardFrom(
                 head.getX(), head.getZ(),
                 tail.getX(), tail.getZ());
@@ -54,11 +104,25 @@ final class HelicopterNose {
         return plotDirectionToWorld(be, plot);
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
     private static double[] plotDirectionToWorld(FireControlBlockEntity be, double[] plot) {
         try {
             var sub = dev.ryanhcode.sable.Sable.HELPER.getContainingClient(be);
             if (sub == null) {
-                return plot;
+                return plot;   
             }
             var pose = sub.logicalPose();
             if (pose == null) {
@@ -72,7 +136,7 @@ final class HelicopterNose {
             q.transform(v);
             double len = Math.sqrt(v.x * v.x + v.z * v.z);
             if (!Double.isFinite(len) || len < 1.0e-6) {
-                return plot;
+                return plot;   
             }
             return new double[]{v.x / len, 0.0, v.z / len};
         } catch (Throwable t) {

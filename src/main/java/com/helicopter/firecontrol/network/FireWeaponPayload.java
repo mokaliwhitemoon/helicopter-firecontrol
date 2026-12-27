@@ -15,6 +15,33 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.joml.Vector3d;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public record FireWeaponPayload(BlockPos controllerPos,
                                 float lookX, float lookY, float lookZ)
         implements CustomPacketPayload {
@@ -44,6 +71,7 @@ public record FireWeaponPayload(BlockPos controllerPos,
         return TYPE;
     }
 
+    
     public static void sendToServer(BlockPos controllerPos, double[] look) {
         if (controllerPos == null || look == null || look.length < 3) {
             return;
@@ -51,6 +79,16 @@ public record FireWeaponPayload(BlockPos controllerPos,
         PacketDistributor.sendToServer(new FireWeaponPayload(controllerPos.immutable(),
                 (float) look[0], (float) look[1], (float) look[2]));
     }
+
+    
+
+
+
+
+
+
+
+
 
     public static void handle(FireWeaponPayload p, IPayloadContext context) {
         context.enqueueWork(() -> {
@@ -70,17 +108,17 @@ public record FireWeaponPayload(BlockPos controllerPos,
                     return;
                 }
                 if (!fc.pilotSession().isUser(player.getUUID())) {
-                    return;
+                    return;   
                 }
                 if (!fc.hasWeaponBinding()) {
-                    return;
+                    return;   
                 }
 
                 double distance = cfg == null
                         ? WeaponLink.DEFAULT_AIM_DISTANCE : cfg.weaponAimDistance;
                 double[] dir = WeaponLink.normalizeLook(p.lookX(), p.lookY(), p.lookZ());
                 if (dir == null) {
-
+                    
                     Vec3 fallback = player.getLookAngle();
                     dir = WeaponLink.normalizeLook(fallback.x, fallback.y, fallback.z);
                 }

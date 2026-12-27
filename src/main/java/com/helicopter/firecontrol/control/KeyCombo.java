@@ -4,15 +4,39 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.nbt.CompoundTag;
 import org.lwjgl.glfw.GLFW;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class KeyCombo {
 
+    
     public static final int MOD_CTRL = 1;
     public static final int MOD_ALT = 2;
     public static final int MOD_SHIFT = 4;
     public static final int MOD_SUPER = 8;
 
+    
     public static final int MOUSE_BASE = -1;
 
+    
     public static final KeyCombo EMPTY = new KeyCombo(0, Integer.MIN_VALUE);
 
     private final int mods;
@@ -23,12 +47,17 @@ public final class KeyCombo {
         this.key = key;
     }
 
+    
     public boolean isBound() {
         return key != Integer.MIN_VALUE;
     }
 
+    
     public boolean isMouse() {
-
+        
+        
+        
+        
         return isBound() && key != Integer.MIN_VALUE && key <= MOUSE_BASE;
     }
 
@@ -40,13 +69,18 @@ public final class KeyCombo {
         return key;
     }
 
+    
     public int mouseButton() {
         return MOUSE_BASE - key;
     }
 
+    
     public boolean isCombo() {
         return mods != 0;
     }
+
+    
+
 
     public String displayName() {
         if (!isBound()) {
@@ -66,6 +100,7 @@ public final class KeyCombo {
         return sb.toString();
     }
 
+    
     public static String mouseButtonName(int button) {
         return switch (button) {
             case 0 -> "鼠标左键";
@@ -75,27 +110,40 @@ public final class KeyCombo {
         };
     }
 
-    public static String keyName(int key) {
+    
 
+
+
+
+
+    public static String keyName(int key) {
+        
+        
+        
+        
+        
         if (key > 0 && key <= MAX_REASONABLE_GLFW_KEY) {
             try {
                 var k = InputConstants.getKey(key, 0);
                 if (k != null) {
                     String name = k.getDisplayName().getString();
-
+                    
+                    
                     if (name != null && !name.isEmpty() && !name.startsWith("key.")) {
                         return name;
                     }
                 }
             } catch (Throwable ignored) {
-
+                
             }
         }
         return fallbackKeyName(key);
     }
 
+    
     private static final int MAX_REASONABLE_GLFW_KEY = 400;
 
+    
     private static String fallbackKeyName(int key) {
         if (key >= GLFW.GLFW_KEY_F1 && key <= GLFW.GLFW_KEY_F25) {
             return "F" + (key - GLFW.GLFW_KEY_F1 + 1);

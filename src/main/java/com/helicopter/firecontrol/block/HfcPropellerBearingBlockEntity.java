@@ -9,25 +9,78 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public class HfcPropellerBearingBlockEntity extends PropellerBearingBlockEntity {
 
+    
     private static final String NBT_CONTROLLER = "HfcBoundController";
-
+    
     private static final String NBT_PERCENT = "HfcBoundPercent";
 
+    
     @Nullable
     private java.util.UUID boundController;
 
+    
     private double boundPercent = RotorState.SAFE_DEFAULT_ON_BOUND;
 
+    
     private boolean loadedFromDisk;
+    
+
+
+
+
 
     private double hfcThrustScale = RotorState.UNBOUND;
+    
+
+
+
+
+
 
     private boolean hfcVirtualTailActive = false;
     private double hfcVirtualTailCoeff = 0.0;
-
+    
     public static final double TAIL_VIRTUAL_NOMINAL_THRUST = 372.0;
+    
+
+
+
+
+
 
     public static final double TAIL_VIRTUAL_FORCE_SIGN = -1.0;
     private static long hfcLastVirtualForceLogMs = 0L;
@@ -38,10 +91,18 @@ public class HfcPropellerBearingBlockEntity extends PropellerBearingBlockEntity 
                 pos, state);
     }
 
+    
+
+    
     @Nullable
     public java.util.UUID boundController() {
         return boundController;
     }
+
+    
+
+
+
 
     public double effectivePercent() {
         if (boundController == null) {
@@ -50,18 +111,27 @@ public class HfcPropellerBearingBlockEntity extends PropellerBearingBlockEntity 
         return RotorState.clamp(boundPercent);
     }
 
-    public void setBoundController(@Nullable java.util.UUID controllerId) {
+    
 
+    
+
+
+
+
+    public void setBoundController(@Nullable java.util.UUID controllerId) {
+        
+        
         boolean controllerChanged = !java.util.Objects.equals(this.boundController, controllerId);
         this.boundController = controllerId;
         if (controllerId == null) {
-
+            
             this.boundPercent = RotorState.UNBOUND;
             this.hfcThrustScale = RotorState.UNBOUND;
             this.hfcVirtualTailActive = false;
             this.hfcVirtualTailCoeff = 0.0;
         } else if (controllerChanged) {
-
+            
+            
             this.hfcThrustScale = RotorState.SAFE_DEFAULT_ON_BOUND;
             this.hfcVirtualTailActive = false;
             this.hfcVirtualTailCoeff = 0.0;
@@ -72,17 +142,39 @@ public class HfcPropellerBearingBlockEntity extends PropellerBearingBlockEntity 
         setChanged();
     }
 
+    
+
+
+
+
+
+
+
     public void pushPercent(@Nullable java.util.UUID controllerId, double percent) {
         if (controllerId == null || !controllerId.equals(boundController)) {
-            return;
+            return;   
         }
         double next = RotorState.clamp(percent);
         if (Math.abs(next - boundPercent) < 1.0e-4) {
-            return;
+            return;   
         }
         this.boundPercent = next;
         setChanged();
     }
+
+    
+
+    
+
+
+
+
+
+
+
+
+
+
 
     @Override
     public void addBehaviours(java.util.List<com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour> behaviours) {
@@ -94,10 +186,12 @@ public class HfcPropellerBearingBlockEntity extends PropellerBearingBlockEntity 
                 behaviours.remove(opt);
             }
         } catch (Throwable ignored) {
-
+            
         }
     }
 
+    
+    
     public void pushVirtualTail(@Nullable java.util.UUID controllerId, double coeff, boolean active) {
         if (controllerId == null || !controllerId.equals(boundController)) {
             return;
@@ -124,7 +218,8 @@ public class HfcPropellerBearingBlockEntity extends PropellerBearingBlockEntity 
     }
 
     public void pushThrustScale(@Nullable java.util.UUID controllerId, double scale) {
-
+        
+        
         if (controllerId == null) {
             return;
         }
@@ -139,6 +234,7 @@ public class HfcPropellerBearingBlockEntity extends PropellerBearingBlockEntity 
         setChanged();
     }
 
+    
     public double effectiveThrustScale() {
         if (boundController == null) {
             return RotorState.UNBOUND;
@@ -147,12 +243,22 @@ public class HfcPropellerBearingBlockEntity extends PropellerBearingBlockEntity 
         return Double.isFinite(s) ? Math.max(-1.0, Math.min(1.0, s)) : 0.0;
     }
 
+    
+
+
+
+
     private static long hfcLastThrustLogMs = 0L;
 
     @Override
     public double getThrust() {
         double base = super.getThrust();
-
+        
+        
+        if (boundController == null) {
+            return 0.0;
+        }
+        
         if (hfcVirtualTailActive) {
             double c = hfcVirtualTailCoeff;
             double fin = Double.isFinite(c)
@@ -174,7 +280,8 @@ public class HfcPropellerBearingBlockEntity extends PropellerBearingBlockEntity 
             }
             return fin;
         }
-
+        
+        
         double s = hfcThrustScale;
         if (!Double.isFinite(s)) {
             s = 0.0;
@@ -196,6 +303,27 @@ public class HfcPropellerBearingBlockEntity extends PropellerBearingBlockEntity 
         }
         return fin;
     }
+
+    
+
+
+
+    @Override
+    public void tick() {
+        if (boundController == null) {
+            setRotationSpeed(0.0F);
+        }
+        super.tick();
+        if (boundController == null) {
+            setRotationSpeed(0.0F);
+        }
+    }
+
+    
+
+
+
+
 
     @Override
     public double getScaledThrust() {
@@ -249,10 +377,12 @@ public class HfcPropellerBearingBlockEntity extends PropellerBearingBlockEntity 
         boolean has = tag.getBoolean("HfcHasBinding");
         if (has && tag.hasUUID(NBT_CONTROLLER)) {
             this.boundController = tag.getUUID(NBT_CONTROLLER);
-
+            
+            
+            
             this.boundPercent = RotorState.SAFE_DEFAULT_ON_BOUND;
-            this.hfcThrustScale = RotorState.SAFE_DEFAULT_ON_BOUND;
-            this.hfcVirtualTailActive = false;
+            this.hfcThrustScale = RotorState.SAFE_DEFAULT_ON_BOUND;   
+            this.hfcVirtualTailActive = false;   
             this.hfcVirtualTailCoeff = 0.0;
             this.loadedFromDisk = true;
         } else {

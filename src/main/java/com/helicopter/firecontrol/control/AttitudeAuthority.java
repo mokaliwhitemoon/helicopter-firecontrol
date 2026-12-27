@@ -1,15 +1,70 @@
 package com.helicopter.firecontrol.control;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class AttitudeAuthority {
+
+    
+
+
+
+
+
+
+
+
+
 
     public static final double FULL_AUTHORITY = 0.15;
 
+    
+
+
+
+
+
+
     public static final double DEAD_AUTHORITY = 0.02;
+
+    
+
+
+
+
+
 
     public static final double SERVER_FALLBACK_ANGLE_DEG = 150.0;
 
     private AttitudeAuthority() {
     }
+
+    
+
+
+
+
+
 
     public static double speedRatio(double currentRpm, double baselineRpm) {
         if (!Double.isFinite(currentRpm) || !Double.isFinite(baselineRpm)) {
@@ -26,6 +81,24 @@ public final class AttitudeAuthority {
         return Math.max(0.0, Math.min(1.0, ratio));
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static double scale(double liftAuthority) {
         if (!Double.isFinite(liftAuthority)) {
             return 1.0;
@@ -39,25 +112,55 @@ public final class AttitudeAuthority {
         return liftAuthority / FULL_AUTHORITY;
     }
 
+    
+
+
+
+
+
+
+
+
+
+
     public static boolean suppressAttitude(double liftAuthority) {
         return scale(liftAuthority) <= 0.0;
     }
 
+    
     public record HeadAimChoice(
-
+            
             double[] target,
-
+            
             String adopted,
-
+            
             double angleClientDeg,
-
+            
             double anglePlotDeg) {
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static HeadAimChoice chooseHeadAimTarget(double[] clientLook, double[] plotLook,
                                                     double[] nose, double[] serverLook) {
         if (nose == null || nose.length < 3) {
-
+            
             double[] fallback = firstUsable(clientLook, plotLook, serverLook);
             return new HeadAimChoice(fallback == null ? null : fallback.clone(),
                     adoptedOf(fallback, clientLook, plotLook),
@@ -66,6 +169,7 @@ public final class AttitudeAuthority {
         double angleClient = angle(clientLook, nose);
         double anglePlot = angle(plotLook, nose);
 
+        
         if (Double.isFinite(angleClient) && Double.isFinite(anglePlot)
                 && angleClient > SERVER_FALLBACK_ANGLE_DEG
                 && anglePlot > SERVER_FALLBACK_ANGLE_DEG
@@ -73,6 +177,7 @@ public final class AttitudeAuthority {
             return new HeadAimChoice(serverLook.clone(), "server", angleClient, anglePlot);
         }
 
+        
         boolean clientUsable = Double.isFinite(angleClient);
         boolean plotUsable = Double.isFinite(anglePlot);
         if (clientUsable && plotUsable) {
@@ -87,13 +192,14 @@ public final class AttitudeAuthority {
         if (plotUsable) {
             return new HeadAimChoice(plotLook.clone(), "plot", angleClient, anglePlot);
         }
-
+        
         double[] fallback = firstUsable(clientLook, plotLook, serverLook);
         return new HeadAimChoice(fallback == null ? null : fallback.clone(),
                 adoptedOf(fallback, clientLook, plotLook),
                 angleClient, anglePlot);
     }
 
+    
     private static String adoptedOf(double[] chosen, double[] clientLook, double[] plotLook) {
         if (chosen == null) {
             return "none";

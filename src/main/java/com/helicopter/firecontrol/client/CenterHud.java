@@ -6,61 +6,210 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import org.jetbrains.annotations.Nullable;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class CenterHud {
+
+    
+
+
+
 
     public static final boolean ENABLE_CENTER_HUD = true;
 
+    
     public static final String VERSION = "v1-透视投影-20261207";
 
+    
+    
+    
+
+    
     private static final int COLOR = 0xFF66FF66;
 
+    
     private static final int LINE_THICK = 2;
 
-    private static final int BAR_LEN = 20;
+    
+    
+    
+    
+    
+    
 
+    
+    private static final int BAR_LEN = 20;
+    
     private static final int BAR_GAP = 15;
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
     private static final double W_HALF = 25.0;
-
+    
     private static final double W_PEAK_DY = -15.0;
-
+    
     private static final double W_VALLEY_X = 13.0;
-
+    
     private static final double W_VALLEY_DY = 15.0;
 
+    
     private static final double[][] W_POINTS = {
-            {-W_HALF, W_PEAK_DY},
-            {-W_VALLEY_X, W_VALLEY_DY},
-            {0.0, 0.0},
-            {W_VALLEY_X, W_VALLEY_DY},
-            {W_HALF, W_PEAK_DY},
+            {-W_HALF, W_PEAK_DY},        
+            {-W_VALLEY_X, W_VALLEY_DY},  
+            {0.0, 0.0},                  
+            {W_VALLEY_X, W_VALLEY_DY},   
+            {W_HALF, W_PEAK_DY},         
     };
+
+    
+
+
+
+
 
     public static final double W_ROLL_SIGN = 1.0;
 
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
+
     private static final double ARROW_3D_LENGTH = 60.0;
 
+    
     private static final double ARROW_NEAR_Z = 0.1;
 
+    
     private static final double ARROW_MAX_PX = 90.0;
+
+    
+
+
+
+
+
 
     private static final double ARROW_FALLBACK_PX = 24.0;
 
+    
     private static final double ARROW_HEAD_LEN = 7.0;
     private static final double ARROW_HEAD_HALF = 3.5;
 
-    private static final double HOVER_SPEED_EPS = 0.2;
+    
 
+
+
+
+
+
+    private static final double HOVER_SPEED_EPS = 0.5;
+    private static final double HOVER_RELEASE_SPEED_EPS = 1.0;
+    private static boolean arrowHoverHeld = true;
+
+    
     private static final double SECONDS_PER_TICK = 0.05;
 
+    
     private static final long LOG_INTERVAL_NANOS = 2_000_000_000L;
 
+    
     private static long lastLogNanos = 0L;
 
+    
     private static boolean initLogged = false;
 
     private CenterHud() {
     }
+
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
+
 
     public static void draw(GuiGraphics g, Minecraft mc) {
         if (!ENABLE_CENTER_HUD) {
@@ -72,25 +221,50 @@ public final class CenterHud {
 
         initOnce(mc);
 
+        
         Data d = readData(mc);
         if (!d.poseOk) {
-
+            
             return;
         }
 
         final int cx = g.guiWidth() / 2;
         final int cy = g.guiHeight() / 2;
 
+        
+        
         int lineY = cy - LINE_THICK / 2;
         g.fill(cx - BAR_GAP - BAR_LEN, lineY, cx - BAR_GAP, lineY + LINE_THICK, COLOR);
         g.fill(cx + BAR_GAP, lineY, cx + BAR_GAP + BAR_LEN, lineY + LINE_THICK, COLOR);
 
+        
         drawBodyW(g, cx, cy, d.rollDeg);
 
+        
         drawVelocityArrow(g, mc, cx, cy, d);
 
+        
         logStatus(d, mc);
     }
+
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static double[] cameraBasis(double camYawDeg, double camPitchDeg) {
         double yaw = Math.toRadians(camYawDeg);
@@ -104,6 +278,26 @@ public final class CenterHud {
         return new double[]{rx, ry, rz, ux, uy, uz, fx, fy, fz};
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static double screenDirForVelocity(double vx, double vy, double vz,
                                               double camYawDeg, double camPitchDeg) {
         if (!Double.isFinite(vx) || !Double.isFinite(vy) || !Double.isFinite(vz)
@@ -116,6 +310,12 @@ public final class CenterHud {
         return atan2ScreenDeg(sRight, sUp);
     }
 
+    
+
+
+
+
+
     public static double atan2ScreenDeg(double sRight, double sUp) {
         if (!Double.isFinite(sRight) || !Double.isFinite(sUp)) {
             return -90.0;
@@ -123,14 +323,25 @@ public final class CenterHud {
         if (Math.abs(sRight) < 1e-9 && Math.abs(sUp) < 1e-9) {
             return -90.0;
         }
-
+        
         double deg = Math.toDegrees(Math.atan2(-sUp, sRight));
-
+        
         if (deg <= -180.0) {
             deg += 360.0;
         }
         return deg;
     }
+
+    
+
+
+
+
+
+
+
+
+
 
     public static double[] rotatePoint(double x, double y, double deg) {
         if (!Double.isFinite(deg)) {
@@ -141,6 +352,31 @@ public final class CenterHud {
         double s = Math.sin(rad);
         return new double[]{x * c - y * s, x * s + y * c};
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     @Nullable
     public static double[] projectWorldDirToScreen(double dirX, double dirY, double dirZ,
@@ -155,7 +391,7 @@ public final class CenterHud {
         if (len < 1e-9) {
             return null;
         }
-
+        
         double ux = dirX / len, uy = dirY / len, uz = dirZ / len;
 
         double[] b = cameraBasis(camYawDeg, camPitchDeg);
@@ -165,11 +401,11 @@ public final class CenterHud {
 
         double pcX = dX * b[0] + dY * b[1] + dZ * b[2];
         double pcY = dX * b[3] + dY * b[4] + dZ * b[5];
-
+        
         double pcZ = -(dX * b[6] + dY * b[7] + dZ * b[8]);
 
         if (pcZ >= -ARROW_NEAR_Z) {
-            return null;
+            return null;   
         }
 
         double f = (guiHeight / 2.0) / Math.tan(Math.toRadians(fovDeg) / 2.0);
@@ -180,6 +416,32 @@ public final class CenterHud {
         }
         return new double[]{sx, sy};
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static double[] worldDirToScreenPx(double dirX, double dirY, double dirZ,
                                               double camYawDeg, double camPitchDeg,
@@ -204,28 +466,38 @@ public final class CenterHud {
         double sUp = ux * b[3] + uy * b[4] + uz * b[5];
         double sFwd = ux * b[6] + uy * b[7] + uz * b[8];
 
+        
         double scrX = sRight;
         double scrY = -sUp;
         double dirLen = Math.hypot(scrX, scrY);
         if (dirLen < 1e-9) {
-            return null;
+            return null;   
         }
 
         double f = (guiHeight / 2.0) / Math.tan(Math.toRadians(fovDeg) / 2.0);
         double lenPx;
         if (sFwd > 1e-6) {
-
+            
             lenPx = f / sFwd;
             if (!Double.isFinite(lenPx) || lenPx <= 0.0) {
                 lenPx = fallbackLenPx;
             }
             lenPx = Math.min(lenPx, maxLenPx);
         } else {
-
+            
             lenPx = fallbackLenPx;
         }
         return new double[]{scrX / dirLen * lenPx, scrY / dirLen * lenPx};
     }
+
+    
+    
+    
+
+    
+
+
+
 
     private static void drawBodyW(GuiGraphics g, int cx, int cy, double rollDeg) {
         double rotDeg = W_ROLL_SIGN * rollDeg;
@@ -246,6 +518,14 @@ public final class CenterHud {
         }
     }
 
+    
+
+
+
+
+
+
+
     private static void drawVelocityArrow(GuiGraphics g, Minecraft mc, int cx, int cy, Data d) {
         double[] dir = pickArrowDir(d);
         String src = pickArrowDirSource(d);
@@ -260,20 +540,23 @@ public final class CenterHud {
         double[] off = worldDirToScreenPx(dir[0], dir[1], dir[2], yaw, pitch, fov,
                 g.guiHeight(), ARROW_MAX_PX, ARROW_FALLBACK_PX);
         if (off == null) {
-
+            
             tipX = cx;
             tipY = cy - ARROW_FALLBACK_PX;
             arrowLogSource = src + "/退化→竖直";
         } else {
             tipX = cx + off[0];
-            tipY = cy + off[1];
+            tipY = cy + off[1];   
             arrowLogSource = src;
         }
 
+        
         arrowDrawnAngleDeg = Math.toDegrees(Math.atan2(tipY - cy, tipX - cx));
 
+        
         drawLine(g, cx, cy, (int) Math.round(tipX), (int) Math.round(tipY), COLOR, LINE_THICK);
 
+        
         double vx = tipX - cx;
         double vy = tipY - cy;
         double vlen = Math.hypot(vx, vy);
@@ -295,33 +578,74 @@ public final class CenterHud {
         fillTriangle(g, tipXi, tipYi, lx, ly, rx, ry, COLOR);
     }
 
+    
     private static String arrowLogSource = "?";
 
+    
     private static double arrowDrawnAngleDeg = Double.NaN;
 
+    
+
+
+
+
+
+
     private static double[] pickArrowDir(Data d) {
-        if (d.velOk && d.speed >= HOVER_SPEED_EPS) {
+        if (!arrowHoverFallback(d)) {
             return new double[]{d.vx, d.vy, d.vz};
         }
         return new double[]{0.0, 1.0, 0.0};
     }
 
+    
     private static String pickArrowDirSource(Data d) {
-        if (d.velOk && d.speed >= HOVER_SPEED_EPS) {
+        if (!arrowHoverFallback(d)) {
             return "速度";
         }
         return "兜底(世界向上)";
     }
+
+    
+
+
+
+    private static boolean arrowHoverFallback(Data d) {
+        if (!d.velOk) {
+            arrowHoverHeld = true;
+        } else if (arrowHoverHeld) {
+            if (d.speed > HOVER_RELEASE_SPEED_EPS) {
+                arrowHoverHeld = false;
+            }
+        } else if (d.speed < HOVER_SPEED_EPS) {
+            arrowHoverHeld = true;
+        }
+        return arrowHoverHeld;
+    }
+
+    
+    
+    
+
+    
+
 
     private static final class Data {
         boolean poseOk = false;
 
         double rollDeg = 0.0;
 
+        
         boolean velOk = false;
         double vx = 0.0, vy = 0.0, vz = 0.0;
         double speed = 0.0;
     }
+
+    
+
+
+
+
 
     private static Data readData(Minecraft mc) {
         Data d = new Data();
@@ -333,10 +657,13 @@ public final class CenterHud {
             }
             d.poseOk = true;
 
+            
             var q = sl.logicalPose().orientation();
             if (q != null) {
                 double qx = q.x(), qy = q.y(), qz = q.z(), qw = q.w();
 
+                
+                
                 double sinr = 2.0 * (qw * qz + qx * qy);
                 double cosr = 1.0 - 2.0 * (qy * qy + qz * qz);
                 double roll = Math.toDegrees(Math.atan2(sinr, cosr));
@@ -345,6 +672,7 @@ public final class CenterHud {
                 }
             }
 
+            
             var cur = sl.logicalPose().position();
             var prevPose = sl.lastPose();
             var prev = prevPose == null ? null : prevPose.position();
@@ -365,11 +693,12 @@ public final class CenterHud {
                 }
             }
         } catch (Throwable ignored) {
-
+            
         }
         return d;
     }
 
+    
     private static int readFovDeg(Minecraft mc) {
         try {
             Integer v = mc.options.fov().get();
@@ -377,10 +706,20 @@ public final class CenterHud {
                 return v;
             }
         } catch (Throwable ignored) {
-
+            
         }
         return 70;
     }
+
+    
+    
+    
+
+    
+
+
+
+
 
     private static void initOnce(Minecraft mc) {
         if (initLogged) {
@@ -392,9 +731,22 @@ public final class CenterHud {
         selfTest();
     }
 
+    
+
+
+
+
+
+
+
+
+
+
     public static boolean selfTest() {
         StringBuilder err = new StringBuilder();
 
+        
+        
         double[] b = cameraBasis(0, 0);
         check(err, "right.x", b[0], -1.0, 1e-9);
         check(err, "right.y", b[1], 0.0, 1e-9);
@@ -402,20 +754,30 @@ public final class CenterHud {
         check(err, "up.y", b[4], 1.0, 1e-9);
         check(err, "fwd.z", b[8], 1.0, 1e-9);
 
+        
+        
         check(err, "朝南看+东=屏幕左", screenDirForVelocity(1, 0, 0, 0, 0), 180.0, 1e-6);
 
+        
         check(err, "朝南看+西=屏幕右", screenDirForVelocity(-1, 0, 0, 0, 0), 0.0, 1e-6);
 
+        
         check(err, "上升=屏幕上", screenDirForVelocity(0, 1, 0, 0, 0), -90.0, 1e-6);
 
+        
         check(err, "下降=屏幕下", screenDirForVelocity(0, -1, 0, 0, 0), 90.0, 1e-6);
 
+        
         check(err, "沿视线轴=竖直", screenDirForVelocity(0, 0, 1, 0, 0), -90.0, 1e-6);
 
+        
         double[] p = rotatePoint(1, 0, 90);
         check(err, "顺时针90.x", p[0], 0.0, 1e-9);
         check(err, "顺时针90.y", p[1], 1.0, 1e-9);
 
+        
+        
+        
         double s45 = Math.sqrt(0.5);
         double[] proj = projectWorldDirToScreen(0, s45, s45, 0, 0, 70, 720);
         if (proj == null) {
@@ -426,14 +788,21 @@ public final class CenterHud {
             check(err, "投影.sy", proj[1], expectSy, 1e-6);
         }
 
+        
         if (projectWorldDirToScreen(0, 0, -1, 0, 0, 70, 720) != null) {
             err.append("朝相机后方应返回 null；");
         }
 
+        
         if (projectWorldDirToScreen(0, 1, 0, 0, 0, 70, 720) != null) {
             err.append("垂直于视线轴应返回 null；");
         }
 
+        
+        
+        
+        
+        
         double[] arrUp = worldDirToScreenPx(0, 1, 0, 180, 0, 70, 720, 90, 24);
         double[] arrDown = worldDirToScreenPx(0, -1, 0, 180, 0, 70, 720, 90, 24);
         double[] arrRight = worldDirToScreenPx(1, 0, 0, 180, 0, 70, 720, 90, 24);
@@ -448,6 +817,9 @@ public final class CenterHud {
             check(err, "箭头:世界+X.dy", arrRight[1], 0.0, 1e-6);
         }
 
+        
+        
+        
         double[] arrEastFacingSouth = worldDirToScreenPx(1, 0, 0, 0, 0, 70, 720, 90, 24);
         if (arrEastFacingSouth == null) {
             err.append("朝南看世界 +X 返回 null；");
@@ -456,6 +828,9 @@ public final class CenterHud {
             check(err, "朝南看世界+X.dy", arrEastFacingSouth[1], 0.0, 1e-6);
         }
 
+        
+        
+        
         double[] arrUpPitchDown = worldDirToScreenPx(0, 1, 0, 180, 30, 70, 720, 90, 24);
         if (arrUpPitchDown == null) {
             err.append("低头30°看世界向上返回 null；");
@@ -463,6 +838,7 @@ public final class CenterHud {
             err.append("低头30°看世界向上被翻成屏幕下 dy=").append(arrUpPitchDown[1]).append("；");
         }
 
+        
         if (worldDirToScreenPx(0, 0, 1, 0, 0, 70, 720, 90, 24) != null) {
             err.append("沿视线轴方向应返回 null；");
         }
@@ -475,11 +851,18 @@ public final class CenterHud {
         return true;
     }
 
+    
     private static void check(StringBuilder err, String name, double actual, double expect, double eps) {
         if (!Double.isFinite(actual) || Math.abs(actual - expect) > Math.max(eps, Math.abs(expect) * 1e-9)) {
             err.append(name).append(" 期望=").append(expect).append(" 实际=").append(actual).append("；");
         }
     }
+
+    
+
+
+
+
 
     private static void logStatus(Data d, Minecraft mc) {
         long now = System.nanoTime();
@@ -509,6 +892,15 @@ public final class CenterHud {
                 String.format("%.1f", yaw), String.format("%.1f", pitch));
     }
 
+    
+    
+    
+    
+    
+    
+    
+
+    
     private static void drawLine(GuiGraphics g, int x0, int y0, int x1, int y1, int color, int thick) {
         thick = Math.max(1, thick);
         int dx = Math.abs(x1 - x0);
@@ -527,6 +919,7 @@ public final class CenterHud {
         }
     }
 
+    
     private static void draw1pxLine(GuiGraphics g, int x0, int y0, int x1, int y1, int color) {
         if (y0 == y1) {
             g.fill(Math.min(x0, x1), y0, Math.max(x0, x1) + 1, y0 + 1, color);
@@ -547,6 +940,7 @@ public final class CenterHud {
         }
     }
 
+    
     private static void fillTriangle(GuiGraphics g, int x0, int y0, int x1, int y1, int x2, int y2, int color) {
         int minX = Math.min(x0, Math.min(x1, x2));
         int maxX = Math.max(x0, Math.max(x1, x2));
@@ -571,6 +965,7 @@ public final class CenterHud {
         }
     }
 
+    
     private static boolean insideTriangle(double px, double py,
                                           int x0, int y0, int x1, int y1, int x2, int y2,
                                           double area) {

@@ -8,11 +8,61 @@ import net.createmod.ponder.api.registration.PonderTagRegistrationHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ItemLike;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class FireControlPonderPlugin implements PonderPlugin {
+
+    
+
+
+
+
+
+
+
 
     public static final ResourceLocation USAGE_SCHEMATIC =
             ResourceLocation.fromNamespaceAndPath(HelicopterFireControl.MOD_ID, "fire_control_usage");
 
+    
     public static final ResourceLocation FIRE_CONTROL_TAG =
             ResourceLocation.fromNamespaceAndPath(HelicopterFireControl.MOD_ID, "fire_control");
 

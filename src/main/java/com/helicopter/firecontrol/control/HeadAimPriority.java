@@ -1,13 +1,65 @@
 package com.helicopter.firecontrol.control;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class HeadAimPriority {
 
+    
     public static final double ENGAGE_THRESHOLD = 0.05;
 
+    
     public static final double FULL_THRESHOLD = 0.15;
 
     private HeadAimPriority() {
     }
+
+    
+
+
+
+
 
     public static double wsPriorityWeight(double forwardInput) {
         if (!Double.isFinite(forwardInput)) {
@@ -23,6 +75,20 @@ public final class HeadAimPriority {
         return (mag - ENGAGE_THRESHOLD) / (FULL_THRESHOLD - ENGAGE_THRESHOLD);
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static double blendedPitchElevDeg(double lookElevDeg,
                                              double noseElevDeg,
                                              double forwardInput,
@@ -33,7 +99,7 @@ public final class HeadAimPriority {
         }
         double w = wsPriorityWeight(forwardInput);
         if (w <= 0.0) {
-
+            
             return lookElevDeg;
         }
         double nose = Double.isFinite(noseElevDeg) ? noseElevDeg : 0.0;

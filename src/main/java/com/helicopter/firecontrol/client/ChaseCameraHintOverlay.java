@@ -10,12 +10,32 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @EventBusSubscriber(modid = HelicopterFireControl.MOD_ID, value = Dist.CLIENT)
 public final class ChaseCameraHintOverlay {
 
+    
     private static final ResourceLocation LAYER_ID =
             ResourceLocation.fromNamespaceAndPath(HelicopterFireControl.MOD_ID, "chase_camera_hint");
 
+    
     private static final int BOTTOM_MARGIN = 52;
 
     private ChaseCameraHintOverlay() {
@@ -43,7 +63,7 @@ public final class ChaseCameraHintOverlay {
         if (alpha <= 0) {
             return;
         }
-
+        
         int color = (alpha << 24) | 0x00FFFFFF;
         int x = (g.guiWidth() - mc.font.width(text)) / 2;
         int y = g.guiHeight() - BOTTOM_MARGIN;

@@ -14,34 +14,94 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class ChaseCameraConfig {
 
+    
     public static final String SUBDIRECTORY = "helicopter_firecontrol";
 
+    
     public static final String FILE_NAME = "camera.json";
 
+    
     public static final String CONFIG_DIR_PROPERTY = "hfc.configDir";
 
-    public static final double DEFAULT_HEIGHT_OFFSET = 0.0;
+    
 
+    
+    public static final double DEFAULT_HEIGHT_OFFSET = 0.0;
+    
     public static final double DEFAULT_SIDE_OFFSET = 0.0;
+    
+
+
+
+
+
+
 
     public static final double DEFAULT_PITCH_OFFSET_DEG = -10.0;
-
+    
     public static final double DEFAULT_DISTANCE_SCALE = 1.0;
 
+    
     public static final boolean DEFAULT_ANTI_CLIP = true;
-
+    
     public static final double DEFAULT_ANTI_CLIP_MARGIN_BLOCKS = 0.5;
-
+    
     public static final double DEFAULT_CAMERA_LOCK_TAU_SEC = 0.0;
-
+    
     public static final double DEFAULT_CAMERA_LOCK_YAW_RATE_MAX = 720.0;
 
+    
     public static final int CONFIG_VERSION = 2;
+
+    
+
+
+
+
+
+
+
 
     public static final boolean DEFAULT_FIRST_PERSON_PITCH_OFFSET = true;
     private static volatile boolean firstPersonPitchOffset = DEFAULT_FIRST_PERSON_PITCH_OFFSET;
+
+    
 
     public static final double HEIGHT_OFFSET_MIN = -3.0;
     public static final double HEIGHT_OFFSET_MAX = 8.0;
@@ -51,22 +111,25 @@ public final class ChaseCameraConfig {
     public static final double PITCH_OFFSET_MAX = 30.0;
     public static final double DISTANCE_SCALE_MIN = 0.5;
     public static final double DISTANCE_SCALE_MAX = 2.0;
-
+    
     public static final double ANTI_CLIP_MARGIN_MIN = 0.0;
     public static final double ANTI_CLIP_MARGIN_MAX = 3.0;
-
+    
     public static final double CAMERA_LOCK_TAU_MIN = 0.0;
     public static final double CAMERA_LOCK_TAU_MAX = 1.0;
-
+    
     public static final double CAMERA_LOCK_RATE_MIN = 5.0;
     public static final double CAMERA_LOCK_RATE_MAX = 720.0;
 
+    
     private static final double ROUND_FACTOR = 1000.0;
 
     private static final Gson GSON = new GsonBuilder()
             .setPrettyPrinting()
             .disableHtmlEscaping()
             .create();
+
+    
 
     private static volatile double heightOffset = DEFAULT_HEIGHT_OFFSET;
     private static volatile double sideOffset = DEFAULT_SIDE_OFFSET;
@@ -77,54 +140,79 @@ public final class ChaseCameraConfig {
     private static volatile double cameraLockTauSec = DEFAULT_CAMERA_LOCK_TAU_SEC;
     private static volatile double cameraLockYawRateMax = DEFAULT_CAMERA_LOCK_YAW_RATE_MAX;
 
+    
     private static volatile boolean loaded;
 
+    
     private static volatile boolean dirty;
 
+    
     private static volatile long lastSaveMs;
 
     private ChaseCameraConfig() {
     }
 
+    
+
+    
     public static double heightOffset() {
         return heightOffset;
     }
 
+    
     public static double sideOffset() {
         return sideOffset;
     }
 
+    
     public static double pitchOffsetDeg() {
         return pitchOffsetDeg;
     }
 
+    
     public static double distanceScale() {
         return distanceScale;
     }
 
+    
     public static boolean antiClip() {
         return antiClip;
     }
 
+    
     public static double antiClipMarginBlocks() {
         return antiClipMarginBlocks;
     }
 
+    
     public static double cameraLockTauSec() {
         return cameraLockTauSec;
     }
 
+    
     public static double cameraLockYawRateMaxDegPerSec() {
         return cameraLockYawRateMax;
     }
 
+    
     public static boolean firstPersonPitchOffset() {
         return firstPersonPitchOffset;
     }
 
+    
     public static boolean isLoaded() {
         return loaded;
     }
+
+    
+
+    
+
+
+
+
+
+
 
     public static void adjust(double addHeight, double addSide, double addPitchUp, double addDistance) {
         ensureLoaded();
@@ -141,6 +229,7 @@ public final class ChaseCameraConfig {
         }
     }
 
+    
     public static boolean hasUnsaved() {
         return dirty;
     }
@@ -154,12 +243,16 @@ public final class ChaseCameraConfig {
         return Math.round(c * ROUND_FACTOR) / ROUND_FACTOR;
     }
 
+    
+
+    
     public static synchronized void ensureLoaded() {
         if (!loaded) {
             load();
         }
     }
 
+    
     public static Path configFile() {
         String override = System.getProperty(CONFIG_DIR_PROPERTY);
         Path dir = (override != null && !override.isBlank())
@@ -168,6 +261,7 @@ public final class ChaseCameraConfig {
         return dir.resolve(SUBDIRECTORY).resolve(FILE_NAME);
     }
 
+    
     public static synchronized void load() {
         Path file = configFile();
         try {
@@ -187,7 +281,10 @@ public final class ChaseCameraConfig {
                     HEIGHT_OFFSET_MIN, HEIGHT_OFFSET_MAX);
             double s = num(root, "chaseSideOffset", DEFAULT_SIDE_OFFSET,
                     SIDE_OFFSET_MIN, SIDE_OFFSET_MAX);
-
+            
+            
+            
+            
             int version = intValue(root, "chaseConfigVersion", 0);
             double p = num(root, "chasePitchOffsetDeg", DEFAULT_PITCH_OFFSET_DEG,
                     PITCH_OFFSET_MIN, PITCH_OFFSET_MAX);
@@ -204,7 +301,7 @@ public final class ChaseCameraConfig {
             double rate = num(root, "cameraLockYawRateMaxDegPerSec", DEFAULT_CAMERA_LOCK_YAW_RATE_MAX,
                     CAMERA_LOCK_RATE_MIN, CAMERA_LOCK_RATE_MAX);
             boolean fpPitch = bool(root, "firstPersonPitchOffset",
-                    DEFAULT_FIRST_PERSON_PITCH_OFFSET);
+                    DEFAULT_FIRST_PERSON_PITCH_OFFSET);   
             synchronized (ChaseCameraConfig.class) {
                 heightOffset = h;
                 sideOffset = s;
@@ -217,7 +314,7 @@ public final class ChaseCameraConfig {
                 firstPersonPitchOffset = fpPitch;
             }
         } catch (IOException | RuntimeException e) {
-
+            
             HelicopterFireControl.LOGGER.warn(
                     "[镜头配置] 读取失败，保持当前值不变 路径={} 原因={}", file, e.toString());
         }
@@ -227,6 +324,12 @@ public final class ChaseCameraConfig {
                 file, heightOffset, sideOffset, pitchOffsetDeg, distanceScale,
                 antiClip, antiClipMarginBlocks, cameraLockTauSec, cameraLockYawRateMax);
     }
+
+    
+
+
+
+
 
     public static final long SAVE_INTERVAL_MS = 1000L;
 
@@ -247,6 +350,7 @@ public final class ChaseCameraConfig {
         }
     }
 
+    
     public static void saveNow() {
         if (!dirty) {
             return;
@@ -261,6 +365,7 @@ public final class ChaseCameraConfig {
         }
     }
 
+    
     private static void saveLocked() {
         Path file = configFile();
         try {
@@ -280,6 +385,8 @@ public final class ChaseCameraConfig {
         }
     }
 
+    
+
     private static void ensureDefaultFile(Path file) throws IOException {
         if (Files.exists(file)) {
             return;
@@ -296,6 +403,7 @@ public final class ChaseCameraConfig {
         HelicopterFireControl.LOGGER.info("[镜头配置] 未找到配置文件，已生成默认值：{}", file);
     }
 
+    
     static String jsonText(double h, double s, double p, double d,
                            boolean antiClipOn, double antiClipMargin,
                            double lockTau, double lockRate) {
@@ -337,6 +445,7 @@ public final class ChaseCameraConfig {
         return GSON.toJson(root) + System.lineSeparator();
     }
 
+    
     private static int intValue(JsonObject root, String key, int def) {
         JsonElement e = root.get(key);
         if (e == null || e.isJsonNull()) {
@@ -349,6 +458,7 @@ public final class ChaseCameraConfig {
         }
     }
 
+    
     private static boolean bool(JsonObject root, String key, boolean def) {
         JsonElement e = root.get(key);
         if (e == null || e.isJsonNull()) {
@@ -367,10 +477,15 @@ public final class ChaseCameraConfig {
         root.addProperty(key, value);
     }
 
+    
+
+
+
+
     private static double num(JsonObject root, String key, double def, double min, double max) {
         JsonElement e = root.get(key);
         if (e == null || e.isJsonNull()) {
-            return def;
+            return def;   
         }
         if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isNumber()) {
             HelicopterFireControl.LOGGER.warn("[镜头配置] {}=…（不是数字），回退默认 {}", key, def);

@@ -31,35 +31,96 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Locale;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @Mixin(Camera.class)
 public class CameraMixin {
 
+    
     @Shadow
     private Quaternionf rotation;
 
+    
     @Shadow
     private Vector3f forwards;
 
+    
     @Shadow
     private Vector3f up;
 
+    
     @Shadow
     private Vector3f left;
 
+    
     @Shadow
     private float yRot;
 
+    
     @Shadow
     private float xRot;
+
+    
+
+
+
+
+
+
 
     @Shadow
     private float roll;
 
+    
     @Shadow
     private Vec3 position;
 
+    
     @Shadow
     private BlockPos.MutableBlockPos blockPosition;
+
+    
+
+
+
+
+
 
     @Inject(
             method = "setup(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;ZZF)V",
@@ -68,40 +129,129 @@ public class CameraMixin {
     private void hfc$applyChaseCamera(BlockGetter level, Entity entity, boolean detached,
                                       boolean thirdPersonReverse, float partialTick,
                                       CallbackInfo ci) {
-
+        
+        
+        
+        
+        
+        
+        
         ChaseCamera.beginFrame();
         try {
             hackChaseCamera(entity, partialTick);
         } catch (Throwable t) {
-
+            
             CameraLevelHandler.reportCameraFailure(t);
         }
     }
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
     private static boolean worldLockWasActive = false;
 
+    
     private static long lastWorldLockLogMs = 0L;
 
+    
     private static String lastWorldLockPerson = "";
+
+    
+
+
+
+
+
 
     private static double lockSmoothYaw = Double.NaN;
     private static double lockSmoothPitch = Double.NaN;
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     private static boolean viewYawShiftValid = false;
     private static double viewYawShiftDeg = 0.0;
-
+    
     private static boolean viewPitchShiftValid = false;
     private static double viewPitchShiftDeg = 0.0;
+    
 
+
+
+
+
+
+
+
+    private static final double MAX_VIEW_PITCH_SHIFT_DEG = 5.0;
+    
     private static boolean viewAlignedToBody = false;
     private static double lastRawViewYawDeg = Double.NaN;
     private static double lastRawViewPitchDeg = Double.NaN;
-
+    
     private static double lastWorldLockPitchUpOffsetDeg = Double.NaN;
     private static int lastCameraTypeOrdinal = -1;
-
+    
     private static boolean lastF5Transition = false;
 
+    
     private static void resetWorldLockYawComp() {
         viewYawShiftValid = false;
         viewYawShiftDeg = 0.0;
@@ -116,6 +266,7 @@ public class CameraMixin {
         CameraLevelHandler.setHeadAimCameraAligned(false);
     }
 
+    
     private static double worldLockYawFor(double rawViewYawDeg) {
         if (!Double.isFinite(rawViewYawDeg)) {
             return rawViewYawDeg;
@@ -124,6 +275,15 @@ public class CameraMixin {
             return wrapDeg(rawViewYawDeg);
         }
         return wrapDeg(rawViewYawDeg - viewYawShiftDeg);
+    }
+
+    
+    private static double clampViewPitchShift(double shiftDeg) {
+        if (!Double.isFinite(shiftDeg)) {
+            return 0.0;
+        }
+        return Math.max(-MAX_VIEW_PITCH_SHIFT_DEG,
+                Math.min(MAX_VIEW_PITCH_SHIFT_DEG, shiftDeg));
     }
 
     private static double worldLockPitchFor(double rawViewPitchDeg) {
@@ -136,6 +296,7 @@ public class CameraMixin {
         return rawViewPitchDeg - viewPitchShiftDeg;
     }
 
+    
     private static float worldLockPitchUpOffset(Minecraft mc) {
         if (mc.options.getCameraType().isFirstPerson()) {
             return ChaseCameraConfig.firstPersonPitchOffset()
@@ -143,6 +304,19 @@ public class CameraMixin {
         }
         return (float) ChaseCameraConfig.pitchOffsetDeg();
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
 
     private static void updateWorldLockShifts(Entity entity, float partialTick,
                                               float pitchUpOffsetDeg) {
@@ -176,10 +350,11 @@ public class CameraMixin {
             if (pitchBodyKnown) {
                 double desiredCameraPitch = -bodyPitch;
                 double effectiveBasePitch = desiredCameraPitch + pitchUpOffsetDeg;
-                viewPitchShiftDeg = rawPitch - effectiveBasePitch;
+                viewPitchShiftDeg = clampViewPitchShift(rawPitch - effectiveBasePitch);
                 viewPitchShiftValid = true;
                 viewAlignedToBody = yawBodyKnown;
-                lockSmoothPitch = desiredCameraPitch;
+                lockSmoothPitch = clampWorldLockPitch((float) (
+                        rawPitch - viewPitchShiftDeg - pitchUpOffsetDeg));
             } else {
                 viewPitchShiftDeg = 0.0;
                 viewPitchShiftValid = false;
@@ -204,18 +379,20 @@ public class CameraMixin {
             lastF5Transition = false;
             return;
         }
-
+        
         if (!viewAlignedToBody) {
             double body = bodyWorldYawDeg(partialTick);
             double bodyPitch = bodyWorldPitchDeg(partialTick);
             if (Double.isFinite(body) && Double.isFinite(rawPitch) && Double.isFinite(bodyPitch)) {
                 double desiredCameraPitch = -bodyPitch;
                 viewYawShiftDeg = wrapDeg(raw - body);
-                viewPitchShiftDeg = rawPitch - (desiredCameraPitch + pitchUpOffsetDeg);
+                viewPitchShiftDeg = clampViewPitchShift(
+                        rawPitch - (desiredCameraPitch + pitchUpOffsetDeg));
                 viewPitchShiftValid = true;
                 viewAlignedToBody = true;
                 lockSmoothYaw = body;
-                lockSmoothPitch = desiredCameraPitch;
+                lockSmoothPitch = clampWorldLockPitch((float) (
+                        rawPitch - viewPitchShiftDeg - pitchUpOffsetDeg));
                 HelicopterFireControl.LOGGER.info(
                         "[镜头] 进入世界锁定（补对正）：偏航补偿={}° 俯仰补偿={}°（有效 yaw={}° pitch={}°）",
                         fmt1(viewYawShiftDeg), fmt1(viewPitchShiftDeg),
@@ -238,7 +415,8 @@ public class CameraMixin {
             double offsetDelta = (Double.isFinite(lastWorldLockPitchUpOffsetDeg))
                     ? pitchUpOffsetDeg - lastWorldLockPitchUpOffsetDeg : 0.0;
             if (pitchKnown && viewPitchShiftValid) {
-                viewPitchShiftDeg += (rawPitch - lastRawViewPitchDeg) - offsetDelta;
+                viewPitchShiftDeg = clampViewPitchShift(
+                        viewPitchShiftDeg + (rawPitch - lastRawViewPitchDeg) - offsetDelta);
             }
             HelicopterFireControl.LOGGER.info(
                     "[镜头] F5 切人称：有效偏航保持 补偿+={}° → 补偿={}°（raw={}° 有效={}°） | rawPitch={}° bodyPitch={}° 俯仰补偿={}°（有效={}°） 偏移Δ={}°",
@@ -262,20 +440,68 @@ public class CameraMixin {
         return String.format(Locale.ROOT, "%.1f", v);
     }
 
+    
+
+
+
+
+
+
     private boolean headAimWorldLockActive() {
         boolean on = CameraLevelHandler.headAimWorldLockActive();
         if (on != worldLockWasActive) {
-
+            
+            
+            
+            
+            
+            
+            
+            
             worldLockWasActive = on;
-
+            
         }
         return on;
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     private void applyHeadAimWorldLock(Entity entity, float partialTick, String personDesc,
                                        float pitchUpOffsetDeg) {
         float yaw = (float) worldLockYawFor(entity.getViewYRot(partialTick));
-
+        
         float pitch = (float) worldLockPitchFor(entity.getViewXRot(partialTick));
         if (!Float.isFinite(yaw)) {
             yaw = 0.0f;
@@ -283,13 +509,29 @@ public class CameraMixin {
         if (!Float.isFinite(pitch)) {
             pitch = 0.0f;
         }
-
+        
+        
+        
         pitch = (float) ChaseCamera.pitchDegWithPlayerOffset(pitch, pitchUpOffsetDeg);
-
+        
+        
+        
+        
         float rawPitchDeg = pitch;
         pitch = clampWorldLockPitch(pitch);
         boolean verticalClamped = Math.abs(rawPitchDeg) > ChaseCamera.WORLD_LOCK_PITCH_LIMIT_DEG;
-
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         final double lockTau = ChaseCameraConfig.cameraLockTauSec();
         final double lockRate = ChaseCameraConfig.cameraLockYawRateMaxDegPerSec();
         lockSmoothYaw = ChaseCamera.smoothLimitedAngle(lockSmoothYaw, yaw, lockTau,
@@ -298,16 +540,39 @@ public class CameraMixin {
                 ChaseCamera.frameDt(), lockRate, false);
         yaw = (float) lockSmoothYaw;
         pitch = (float) lockSmoothPitch;
-
+        
+        
         writeRotation(yaw, pitch);
         logWorldLock(personDesc, yaw, pitch, partialTick);
-
+        
+        
+        
         logVertical(personDesc, rawPitchDeg, pitch, yaw, verticalClamped, partialTick);
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     private void logVertical(String personDesc, float rawPitchDeg, float appliedPitchDeg,
                              float yawDeg, boolean clamped, float partialTick) {
-
+        
         double fwdJump = lastVerticalValid ? vectorAngleDeg(this.forwards, lastVertForward) : 0.0;
         double upJump = lastVerticalValid ? vectorAngleDeg(this.up, lastVertUp) : 0.0;
         double yawJump = lastVerticalValid ? Math.abs(wrapDeg(yawDeg - lastVertYaw)) : 0.0;
@@ -315,7 +580,8 @@ public class CameraMixin {
         lastVertUp.set(this.up);
         lastVertYaw = yawDeg;
         lastVerticalValid = true;
-
+        
+        
         if (Double.isFinite(fwdJump)) {
             maxVertFwdJump = Math.max(maxVertFwdJump, fwdJump);
         }
@@ -330,7 +596,7 @@ public class CameraMixin {
         if (now - lastVerticalLogMs < 1000L) {
             return;
         }
-
+        
         if (Math.abs(appliedPitchDeg) < 78.0f && Math.abs(rawPitchDeg) < 78.0f) {
             return;
         }
@@ -357,16 +623,18 @@ public class CameraMixin {
                 diffText);
     }
 
+    
     private static final Vector3f lastVertForward = new Vector3f();
     private static final Vector3f lastVertUp = new Vector3f();
     private static boolean lastVerticalValid = false;
     private static float lastVertYaw = 0.0f;
     private static long lastVerticalLogMs = 0L;
-
+    
     private static double maxVertFwdJump = 0.0;
     private static double maxVertUpJump = 0.0;
     private static double maxVertYawJump = 0.0;
 
+    
     private static double vectorAngleDeg(Vector3f a, Vector3f b) {
         if (a == null || b == null) {
             return Double.NaN;
@@ -380,6 +648,13 @@ public class CameraMixin {
         dot = Math.max(-1.0, Math.min(1.0, dot));
         return Math.toDegrees(Math.acos(dot));
     }
+
+    
+
+
+
+
+
 
     private void logWorldLock(String personDesc, float yaw, float pitch,
                               float partialTick) {
@@ -396,7 +671,10 @@ public class CameraMixin {
                 ? String.format(Locale.ROOT, "%.1f°", bodyYaw) : "?";
         String diffText = Double.isFinite(bodyYaw)
                 ? String.format(Locale.ROOT, "%.1f°", wrapDeg(bodyYaw - yaw)) : "?";
-
+        
+        
+        
+        
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer pl = mc.player;
         double rawYaw = pl != null ? pl.getViewYRot(partialTick) : Double.NaN;
@@ -432,6 +710,9 @@ public class CameraMixin {
                 lastF5Transition ? "是" : "否");
     }
 
+    
+
+
     private static double bodyWorldPitchDeg(float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
@@ -454,6 +735,12 @@ public class CameraMixin {
         return Math.toDegrees(Math.asin(y));
     }
 
+    
+
+
+
+
+
     private static double bodyWorldYawDeg(float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
@@ -475,6 +762,7 @@ public class CameraMixin {
         return ChaseCamera.yawFromWorldForward(nose.x, nose.z);
     }
 
+    
     private static double wrapDeg(double deg) {
         double d = deg % 360.0;
         if (d <= -180.0) {
@@ -485,9 +773,26 @@ public class CameraMixin {
         return d;
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
     private static float clampWorldLockPitch(float pitchDeg) {
         return (float) ChaseCamera.clampWorldLockPitch(pitchDeg);
     }
+
+    
+
 
     private void hackChaseCamera(Entity entity, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
@@ -495,30 +800,41 @@ public class CameraMixin {
         if (player == null || mc.level == null || mc.gameRenderer == null) {
             return;
         }
-
+        
         if (entity != player) {
             return;
         }
-
+        
+        
         if (!ClientPilotState.amDriving() || !player.isPassenger()) {
             resetWorldLockYawComp();
             return;
         }
-
+        
         int mode = CameraLevelHandler.chaseCameraMode(mc.options.getCameraType());
 
+        
+        
+        
+        
+        
+        
+        
         boolean worldLock = headAimWorldLockActive();
         float worldLockPitchOffset = worldLockPitchUpOffset(mc);
         if (worldLock) {
             updateWorldLockShifts(entity, partialTick, worldLockPitchOffset);
-
+            
             CameraLevelHandler.setHeadAimCameraAligned(
                     viewYawShiftValid && viewPitchShiftValid && viewAlignedToBody);
         } else {
             resetWorldLockYawComp();
         }
         if (worldLock && mc.options.getCameraType().isFirstPerson()) {
-
+            
+            
+            
+            
             applyHeadAimWorldLock(entity, partialTick, "第一", worldLockPitchOffset);
             return;
         }
@@ -526,6 +842,7 @@ public class CameraMixin {
             return;
         }
 
+        
         ClientSubLevel sub = resolveSubLevel(mc, player);
         if (sub == null) {
             return;
@@ -534,7 +851,12 @@ public class CameraMixin {
         if (plot == null) {
             return;
         }
-
+        
+        
+        
+        
+        
+        
         double centerX;
         double centerY;
         double centerZ;
@@ -544,7 +866,7 @@ public class CameraMixin {
             centerY = (box.minY() + box.maxY()) * 0.5;
             centerZ = (box.minZ() + box.maxZ()) * 0.5;
         } else {
-
+            
             BlockPos fallback = plot.getCenterBlock();
             if (fallback == null) {
                 return;
@@ -554,6 +876,12 @@ public class CameraMixin {
             centerZ = fallback.getZ() + 0.5;
         }
 
+        
+        
+        
+        
+        
+        
         double baseDist = ChaseCamera.DEFAULT_DISTANCE;
         double height = ChaseCamera.DEFAULT_HEIGHT;
         double boxW = Double.NaN;
@@ -567,12 +895,22 @@ public class CameraMixin {
             height = ChaseCamera.autoHeight(boxH);
         }
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
         double dist = ChaseCamera.distanceWithPlayerScale(
                 baseDist * ChaseCamera.zoomFactor(), ChaseCameraConfig.distanceScale());
         if (box != null) {
             ChaseCamera.logGeometry(boxW, boxH, boxL, dist, height);
         }
 
+        
         Pose3dc pose = sub.renderPose(partialTick);
         if (pose == null) {
             return;
@@ -583,13 +921,38 @@ public class CameraMixin {
             return;
         }
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         double bodyTopWorldY = bodyTopWorldY(pose, box);
         if (!Double.isFinite(bodyTopWorldY)) {
-
+            
             var fallbackBounds = sub.boundingBox();
             bodyTopWorldY = fallbackBounds != null ? fallbackBounds.maxY() : Double.NaN;
         }
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         double bodyYaw = Double.NaN;
         if (mode == CameraLevelHandler.VIEW_BODY_RELATIVE && !worldLock) {
             var orientation = pose.orientation();
@@ -602,6 +965,25 @@ public class CameraMixin {
             }
         }
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         double aimYaw = ChaseCamera.aimYawDeg(
                 worldLock ? worldLockYawFor(entity.getViewYRot(partialTick)) : entity.getViewYRot(partialTick),
                 bodyYaw,
@@ -613,27 +995,71 @@ public class CameraMixin {
         double smYaw = ChaseCamera.smoothAngleDeg(aimYaw, true);
         double smPitch = ChaseCamera.smoothAngleDeg(aimPitch, false);
 
+        
+        
+        
+        
+        
+        
+        
+        
         double pitchLift = ChaseCamera.pitchHeightOffset(smPitch, dist);
-
+        
+        
+        
+        
         double baseHeight = Math.max(0.5, height + pitchLift);
-
+        
+        
+        
+        
         Vec3 pivotVec = new Vec3(pivot.x, pivot.y, pivot.z);
         double[] occlusion = resolveOcclusion(mc, player, pivotVec, smYaw, dist, baseHeight);
         double finalDist = ChaseCamera.smoothDistance(occlusion[0]);
         double finalLift = ChaseCamera.smoothLift(occlusion[1]);
 
+        
+        
         ChaseCamera.reportAppliedDistance(finalDist);
 
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         double[] cam = ChaseCamera.cameraPosition(
                 pivot.x, pivot.y, pivot.z, smYaw, finalDist, baseHeight + finalLift,
                 bodyTopWorldY);
         if (cam == null) {
             return;
         }
-
+        
+        
+        
+        
+        
+        
+        
+        
         cam = ChaseCamera.applyPlayerOffset(cam, smYaw,
                 ChaseCameraConfig.heightOffset(), ChaseCameraConfig.sideOffset());
-
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         if (ChaseCameraConfig.antiClip() && box != null
                 && bodyWorldBounds(pose, box, BODY_WORLD_BOUNDS)) {
             double[] pushed = ChaseCamera.antiClipPosition(cam,
@@ -651,29 +1077,60 @@ public class CameraMixin {
         }
         ChaseCamera.markSmoothInitialized();
 
+        
+        
+        
+        
+        
+        
+        
         if (worldLock && mode == CameraLevelHandler.VIEW_BODY_RELATIVE) {
             applyHeadAimWorldLock(entity, partialTick,
                     "第三(F5=" + mc.options.getCameraType() + ")",
                     (float) ChaseCameraConfig.pitchOffsetDeg());
         } else {
-
+            
+        
+        
+        
+        
+        
+        
+        
+        
         if (worldLock) {
-
+            
             applyHeadAimWorldLock(entity, partialTick, "第三", worldLockPitchOffset);
         } else {
-
+            
+            
             writeRotation((float) smYaw,
                     (float) ChaseCamera.pitchDegWithPlayerOffset(
                             smPitch, ChaseCameraConfig.pitchOffsetDeg()));
         }
         }
-
+        
         this.position = camVec;
         this.blockPosition.set(camVec.x, camVec.y, camVec.z);
     }
 
+    
     private static final Vector3d BODY_TOP_SRC = new Vector3d();
     private static final Vector3d BODY_TOP_DST = new Vector3d();
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
 
     private static double bodyTopWorldY(Pose3dc pose, BoundingBox3ic box) {
         if (pose == null || box == null) {
@@ -682,7 +1139,7 @@ public class CameraMixin {
         double minX = box.minX();
         double minY = box.minY();
         double minZ = box.minZ();
-
+        
         double maxX = box.maxX() + 1.0;
         double maxY = box.maxY() + 1.0;
         double maxZ = box.maxZ() + 1.0;
@@ -700,11 +1157,23 @@ public class CameraMixin {
         return top;
     }
 
+    
     private static final double[] OCCLUSION_POINTS = new double[8 * 6];
 
+    
     private static final double[] BODY_WORLD_BOUNDS = new double[6];
 
+    
     private static long lastAntiClipLogMs = 0L;
+
+    
+
+
+
+
+
+
+
 
     private static boolean bodyWorldBounds(Pose3dc pose, BoundingBox3ic box, double[] out) {
         if (pose == null || box == null || out == null || out.length < 6) {
@@ -746,6 +1215,7 @@ public class CameraMixin {
         return true;
     }
 
+    
     private static void logAntiClip(double[] before, double[] after) {
         long now = System.currentTimeMillis();
         if (now - lastAntiClipLogMs < 1000L) {
@@ -767,15 +1237,47 @@ public class CameraMixin {
                 String.format(Locale.ROOT, "%.2f", after[2]));
     }
 
+    
     private static final double[] OCCLUSION_HITS = new double[9];
 
+    
     private static final int[] PRIMARY_SAMPLES = {-1, 0, 3, 5, 6};
 
+    
     private static final int[] SECONDARY_SAMPLES = {1, 2, 4, 7};
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     private static double[] resolveOcclusion(Minecraft mc, LocalPlayer player, Vec3 pivot,
                                              double yawDeg, double dist, double height) {
-
+        
         if (dist > ChaseCamera.OCCLUSION_MAX_DISTANCE) {
             return new double[]{dist, 0.0};
         }
@@ -793,7 +1295,7 @@ public class CameraMixin {
                     ChaseCamera.OCCLUSION_RADIUS, OCCLUSION_POINTS)) {
                 break;
             }
-
+            
             boolean anyHit = false;
             for (int k = 0; k < PRIMARY_SAMPLES.length; k++) {
                 int idx = PRIMARY_SAMPLES[k];
@@ -804,10 +1306,10 @@ public class CameraMixin {
                 anyHit |= hit;
             }
             if (!anyHit) {
-
+                
                 return new double[]{dist, lift};
             }
-
+            
             for (int k = 0; k < SECONDARY_SAMPLES.length; k++) {
                 clipCornerRay(mc, player, pivot, SECONDARY_SAMPLES[k], OCCLUSION_HITS,
                         PRIMARY_SAMPLES.length + k);
@@ -821,6 +1323,14 @@ public class CameraMixin {
         return new double[]{bestDist, bestLift};
     }
 
+    
+
+
+
+
+
+
+
     private static boolean clipCornerRay(Minecraft mc, LocalPlayer player, Vec3 pivot, int idx,
                                          double[] hits, int slot) {
         int b = idx * 6;
@@ -830,6 +1340,7 @@ public class CameraMixin {
                 hits, slot);
     }
 
+    
     private static boolean clipRay(Minecraft mc, LocalPlayer player, Vec3 pivot,
                                    double fromX, double fromY, double fromZ,
                                    double toX, double toY, double toZ,
@@ -845,14 +1356,46 @@ public class CameraMixin {
         return false;
     }
 
+    
+
+
+
+
+
+
+
+
+
+
     private void writeRotation(float yawDeg, float pitchDeg) {
         this.yRot = yawDeg;
         this.xRot = pitchDeg;
         this.roll = 0.0f;
-
+        
         ChaseCamera.fillCameraBasis(yawDeg, pitchDeg, this.rotation,
                 this.forwards, this.up, this.left);
     }
+
+    
+
+
+
+
+
+
+
+
+
+    
+
+
+
+
+
+
+
+
+
 
     private static ClientSubLevel resolveSubLevel(Minecraft mc, LocalPlayer player) {
         BlockPos controller = ClientPilotState.myController();
@@ -880,3 +1423,4 @@ public class CameraMixin {
         return Double.isFinite(v.x) && Double.isFinite(v.y) && Double.isFinite(v.z);
     }
 }
+

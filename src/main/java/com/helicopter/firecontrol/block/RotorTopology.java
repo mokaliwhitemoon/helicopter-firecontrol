@@ -28,35 +28,83 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class RotorTopology {
 
     private RotorTopology() {
     }
 
+    
     public enum Verdict {
         LIFT_OK,
         LIFT_CONFLICT,
         SIDE_EXCLUSIVE,
         SIDE_BLOCKED,
         DUP_CLAIM,
-
+        
         UNRESOLVED,
-
+        
         SNAPSHOT_STALE,
-
+        
         UNKNOWN,
-
+        
         NO_SOURCE,
         ISOLATED
     }
 
     public enum RootKind {ISOLATED, RESOLVED, UNRESOLVED, NO_SOURCE}
 
+    
     public static final class RootInfo {
         public final RootKind kind;
         public final long rootKey;
         public final @Nullable BlockEntity rootBe;
-
+        
         public final @Nullable String detail;
 
         private RootInfo(RootKind kind, long rootKey, @Nullable BlockEntity rootBe, @Nullable String detail) {
@@ -76,13 +124,21 @@ public final class RotorTopology {
 
         public static final RootInfo ISOLATED = new RootInfo(RootKind.ISOLATED, 0L, null);
         public static final RootInfo UNRESOLVED = new RootInfo(RootKind.UNRESOLVED, 0L, null);
-
+        
         public static final RootInfo NO_SOURCE = new RootInfo(RootKind.NO_SOURCE, 0L, null);
 
         public boolean isResolved() {
             return kind == RootKind.RESOLVED && rootBe != null;
         }
     }
+
+    
+
+
+
+
+
+
 
     public static final class RotorPlan {
         public final Verdict verdict;
@@ -119,9 +175,9 @@ public final class RotorTopology {
         final UUID id;
         WeakReference<FireControlBlockEntity> fcRef;
         ServerLevel lastLevel;
-
+        
         boolean collision;
-
+        
         final List<Claim> claims = new ArrayList<>();
 
         ControllerRec(UUID id) {
@@ -136,7 +192,7 @@ public final class RotorTopology {
         boolean hasSide;
         int claimCount;
         RootInfo rootInfo = RootInfo.UNRESOLVED;
-
+        
         Long networkId;
         boolean dup;
         boolean mixed;
@@ -146,12 +202,16 @@ public final class RotorTopology {
         }
     }
 
+    
+
+
+
     private static final class ClaimIssue {
         final BlockPos pos;
         final Verdict verdict;
         final String reason;
         final boolean lift;
-
+        
         final boolean networkKnown;
         final Long networkId;
 
@@ -169,6 +229,7 @@ public final class RotorTopology {
     private static final Map<UUID, ControllerRec> CONTROLLERS = new HashMap<>();
     private static final Map<ServerLevel, Snapshot> SNAPSHOTS = new ConcurrentHashMap<>();
 
+    
     public static final class Snapshot {
         public final ServerLevel level;
         public final int serverTick;
@@ -181,7 +242,7 @@ public final class RotorTopology {
             this.serverTick = serverTick;
             this.available = available;
             this.reason = reason;
-
+            
             this.plans = available
                     ? Collections.unmodifiableMap(new LinkedHashMap<>(plans))
                     : Collections.emptyMap();
@@ -208,6 +269,13 @@ public final class RotorTopology {
                 || kind == BindTarget.Kind.GYROSCOPE;
     }
 
+    
+
+    
+
+
+
+
     public static void registerController(@Nullable FireControlBlockEntity fc) {
         if (fc == null) {
             return;
@@ -219,12 +287,13 @@ public final class RotorTopology {
                 if (rec != null) {
                     FireControlBlockEntity prev = rec.fcRef == null ? null : rec.fcRef.get();
                     if (prev != null && prev != fc && !prev.isRemoved()) {
-
+                        
+                        
                         rec.collision = true;
                         logThrottled("controller UUID 冲突：同一 id 被不同 FCE 实例注册（保留旧登记；该 level fail-closed） id={}", id);
                         return;
                     }
-
+                    
                     if (rec.collision) {
                         rec.collision = false;
                         logThrottled("controller UUID 冲突已解除：旧 FCE 已移除/失效，新实例接管 id={}", id);
@@ -244,10 +313,11 @@ public final class RotorTopology {
                 }
             }
         } catch (Throwable ignored) {
-
+            
         }
     }
 
+    
     public static void unregisterController(@Nullable FireControlBlockEntity fc) {
         if (fc == null) {
             return;
@@ -266,6 +336,10 @@ public final class RotorTopology {
         }
     }
 
+    
+
+
+
     private static boolean resyncClaims(ControllerRec rec, FireControlBlockEntity fc) {
         try {
             List<Claim> next = new ArrayList<>();
@@ -282,6 +356,12 @@ public final class RotorTopology {
             return false;
         }
     }
+
+    
+
+    
+
+
 
     public static void buildSnapshots(@Nullable MinecraftServer server) {
         if (server == null) {
@@ -303,12 +383,13 @@ public final class RotorTopology {
             }
         } catch (Throwable t) {
             HelicopterFireControl.LOGGER.warn("[拓扑] buildSnapshots 异常（本 tick 不写任何源）", t);
-
+            
         }
     }
 
     private static final Map<ServerLevel, String> LAST_DIGEST = new ConcurrentHashMap<>();
 
+    
     private static void logSnapshotDigest(ServerLevel lvl, Snapshot snap) {
         try {
             String sig;
@@ -364,7 +445,8 @@ public final class RotorTopology {
                 }
                 if (fcHere) {
                     rec.lastLevel = lvl;
-
+                    
+                    
                     if (!resyncClaims(rec, fc)) {
                         unavailable = true;
                         reason = "控制器 " + rec.id + " 读取 bindings 失败（无法确认本 tick 拓扑）";
@@ -378,11 +460,12 @@ public final class RotorTopology {
                     if (!affected) {
                         continue;
                     }
-
+                    
+                    
                     List<Claim> drop = new ArrayList<>();
                     for (Claim c : rec.claims) {
                         if (!lvl.isLoaded(c.pos)) {
-
+                            
                             issues.add(new ClaimIssue(c.pos, Verdict.UNKNOWN,
                                     "控制器 " + rec.id + " 的受控桨未加载 @ " + c.pos.toShortString()
                                             + "（网络归属未知；无法确认是否同网）", c.lift, false, null));
@@ -420,9 +503,11 @@ public final class RotorTopology {
             return new Snapshot(lvl, tick, false, reason == null ? "unavailable" : reason, Collections.emptyMap());
         }
 
+        
         Map<Long, RotorPlan> plans = new HashMap<>();
         List<String> warnings = new ArrayList<>();
-
+        
+        
         boolean unknownNetworkFailure = false;
         boolean anyIssueNetworkIdNull = false;
         Set<Long> issuePositions = new HashSet<>();
@@ -447,7 +532,7 @@ public final class RotorTopology {
         for (ClaimAgg c : raw) {
             long key = c.pos.asLong();
             if (issuePositions.contains(key)) {
-                continue;
+                continue;   
             }
             ClaimAgg agg = byPos.get(key);
             if (agg == null) {
@@ -470,6 +555,7 @@ public final class RotorTopology {
             agg.dup = agg.controllers.size() > 1 || agg.claimCount > 1 || agg.mixed;
         }
 
+        
         Map<Long, List<ClaimAgg>> byRoot = new LinkedHashMap<>();
         for (ClaimAgg agg : byPos.values()) {
             if (agg.rootInfo.kind == RootKind.RESOLVED) {
@@ -477,6 +563,8 @@ public final class RotorTopology {
             }
         }
 
+        
+        
         boolean isolatedContaminated = RotorSourceChain.isolatedGroupBlocked(unknownNetworkFailure, anyIssueNetworkIdNull);
         for (ClaimAgg agg : byPos.values()) {
             if (agg.rootInfo.kind == RootKind.ISOLATED) {
@@ -522,7 +610,7 @@ public final class RotorTopology {
                     sideCount++;
                 }
             }
-
+            
             boolean contaminated = unknownNetworkFailure || groupNet == null;
             String contamNote = unknownNetworkFailure ? "同层存在网络未知的失效桨（无法确认是否同网）"
                     : (groupNet == null ? "本组 network 未知（无法确认同网关系）" : null);
@@ -586,11 +674,16 @@ public final class RotorTopology {
         return new Snapshot(lvl, tick, true, null, plans);
     }
 
+    
+
+
+
+
     private static void collectClaim(ServerLevel lvl, UUID controllerId, Claim c, List<ClaimAgg> raw,
                                      List<ClaimIssue> issues, boolean liveController) {
         BlockPos pos = c.pos;
         if (!lvl.isLoaded(pos)) {
-
+            
             issues.add(new ClaimIssue(pos, Verdict.UNKNOWN,
                     "受控桨未加载 @ " + pos.toShortString() + "（controller=" + controllerId
                             + "；网络归属未知，无法确认是否同网）", c.lift, false, null));
@@ -605,7 +698,7 @@ public final class RotorTopology {
             return;
         }
         if (!(be instanceof KineticBlockEntity)) {
-            return;
+            return;   
         }
         if (!HfcRotors.isOurRotor(be)) {
             return;
@@ -613,7 +706,8 @@ public final class RotorTopology {
         KineticBlockEntity kbe = (KineticBlockEntity) be;
         Long net = kbe.network;
         if (!RotorSourceChain.liveClaimUsable(true, controllerId.equals(HfcRotors.boundControllerOf(be)))) {
-
+            
+            
             if (liveController) {
                 issues.add(new ClaimIssue(pos, Verdict.UNKNOWN,
                         "绑定归属不一致 @ " + pos.toShortString() + "（FCE controller=" + controllerId
@@ -624,7 +718,8 @@ public final class RotorTopology {
         }
         RootInfo ri = resolveRoot(kbe);
         if (ri.kind == RootKind.NO_SOURCE) {
-
+            
+            
             issues.add(new ClaimIssue(pos, Verdict.NO_SOURCE,
                     "无动力源（离合器断开/无有效源）", c.lift, true, net));
             return;
@@ -645,6 +740,12 @@ public final class RotorTopology {
         raw.add(agg);
     }
 
+    
+
+
+
+
+
     public static boolean hasOtherBoundRotorOnRoot(@Nullable ServerLevel level, long rootKey, BlockPos excludePos) {
         if (level == null) {
             return false;
@@ -654,12 +755,13 @@ public final class RotorTopology {
             synchronized (CONTROLLERS) {
                 for (ControllerRec rec : CONTROLLERS.values()) {
                     if (rec.collision) {
-                        return true;
+                        return true;   
                     }
-
+                    
+                    
                     if (rec.lastLevel == null) {
                         if (!rec.claims.isEmpty()) {
-                            return true;
+                            return true;   
                         }
                         continue;
                     }
@@ -675,18 +777,18 @@ public final class RotorTopology {
             }
             for (BlockPos pos : positions) {
                 if (!level.isLoaded(pos)) {
-                    return true;
+                    return true;   
                 }
                 BlockEntity be = level.getBlockEntity(pos);
                 if (!(be instanceof KineticBlockEntity) || !HfcRotors.isOurRotor(be)) {
                     continue;
                 }
                 if (HfcRotors.boundControllerOf(be) == null) {
-                    continue;
+                    continue;      
                 }
                 RootInfo ri = resolveRoot((KineticBlockEntity) be);
                 if (ri.kind == RootKind.UNRESOLVED) {
-                    return true;
+                    return true;   
                 }
                 if (ri.kind == RootKind.RESOLVED && ri.rootKey == rootKey) {
                     return true;
@@ -694,10 +796,13 @@ public final class RotorTopology {
             }
             return false;
         } catch (Throwable ignored) {
-            return true;
+            return true;   
         }
     }
 
+    
+
+    
     public static void onLevelUnloaded(@Nullable ServerLevel level) {
         if (level == null) {
             return;
@@ -712,6 +817,7 @@ public final class RotorTopology {
         }
     }
 
+    
     public static void onServerStopped() {
         try {
             SNAPSHOTS.clear();
@@ -723,6 +829,11 @@ public final class RotorTopology {
         }
     }
 
+    
+
+    
+
+
     public static RootInfo resolveRoot(KineticBlockEntity rotor) {
         try {
             Level lvl = rotor.getLevel();
@@ -731,17 +842,20 @@ public final class RotorTopology {
             }
             Level level = lvl;
             final ServerLevel sl = (ServerLevel) lvl;
-
+            
             if (!sl.isLoaded(rotor.getBlockPos())) {
                 return RootInfo.unresolved("rotor 位置未加载");
             }
             BlockPos source = rotor.source;
             if (source == null) {
                 if (rotor.network != null) {
-
+                    
                     return RootInfo.NO_SOURCE;
                 }
-
+                
+                
+                
+                
                 String kind = RotorSourceChain.noSourceRootKind(rotor.network != null, hasKineticNeighbour(rotor));
                 return "NO_SOURCE".equals(kind) ? RootInfo.NO_SOURCE : RootInfo.ISOLATED;
             }
@@ -798,7 +912,9 @@ public final class RotorTopology {
             Long rotorNet = rotor.network;
             Long rootNet = gen.network;
             if (rotorNet == null || rootNet == null || !rotorNet.equals(rootNet)) {
-
+                
+                
+                
                 return resolveByNetworkSource(rotor, sl, "source 链尾 network≠rotor.network");
             }
             return new RootInfo(RootKind.RESOLVED, rootPos.asLong(), rootBe, "source 链");
@@ -806,6 +922,11 @@ public final class RotorTopology {
             return RootInfo.unresolved("resolveRoot 异常");
         }
     }
+
+    
+
+
+
 
     private static RootInfo resolveByNetworkSource(KineticBlockEntity rotor, ServerLevel sl, String primaryFail) {
         try {
@@ -859,6 +980,11 @@ public final class RotorTopology {
         }
     }
 
+    
+
+
+
+
     private static boolean hasKineticNeighbour(KineticBlockEntity rotor) {
         try {
             Level lvl = rotor.getLevel();
@@ -869,7 +995,7 @@ public final class RotorTopology {
             for (Direction d : Direction.values()) {
                 BlockPos n = p.relative(d);
                 if (!lvl.isLoaded(n)) {
-                    return true;
+                    return true;   
                 }
                 if (lvl.getBlockState(n).getBlock() instanceof KineticBlock) {
                     return true;
@@ -880,10 +1006,15 @@ public final class RotorTopology {
             }
             return false;
         } catch (Throwable ignored) {
-            return true;
+            return true;   
         }
     }
 
+    
+
+
+
+    
     private static final class ClaimState {
         int count;
         Boolean role;
@@ -918,6 +1049,17 @@ public final class RotorTopology {
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
+
     private static String controlBlockReason(KineticBlockEntity rotor, ServerLevel sl) {
         try {
             if (rotor.source == null) {
@@ -936,6 +1078,11 @@ public final class RotorTopology {
         }
     }
 
+    
+
+
+
+
     public static String controlStateFor(@Nullable BlockEntity be) {
         try {
             if (!(be instanceof KineticBlockEntity k)) {
@@ -952,7 +1099,7 @@ public final class RotorTopology {
             }
             RotorPlan p = snap.plans.get(k.getBlockPos().asLong());
             if (p != null) {
-
+                
                 if (p.verdict == Verdict.UNRESOLVED) {
                     return "ROOT_UNRESOLVED";
                 }
@@ -973,6 +1120,11 @@ public final class RotorTopology {
         }
     }
 
+    
+
+
+
+
     @Nullable
     public static RotorPlan planFor(KineticBlockEntity rotor) {
         try {
@@ -983,7 +1135,7 @@ public final class RotorTopology {
             int tick = sl.getServer().getTickCount();
             Snapshot snap = SNAPSHOTS.get(sl);
             if (snap == null || snap.serverTick != tick || !snap.available) {
-
+                
                 logThrottled("转子控制原因：桨={}@{} 原因=SNAPSHOT_STALE（level={} tick={} snap={}）→ fail-closed 告警",
                         rotor.getClass().getSimpleName(), rotor.getBlockPos().toShortString(),
                         sl.dimension().location(), tick,
@@ -993,7 +1145,8 @@ public final class RotorTopology {
             }
             RotorPlan p = snap.plans.get(rotor.getBlockPos().asLong());
             if (p == null) {
-
+                
+                
                 String why = controlBlockReason(rotor, sl);
                 boolean warn = "PLAN_MISSING".equals(why);
                 if (warn) {
@@ -1005,12 +1158,13 @@ public final class RotorTopology {
                 }
                 return null;
             }
-
+            
+            
             boolean writeCapable = RotorSourceChain.topologyWriteCapable(p.verdict.name());
             if (writeCapable) {
                 UUID bound = HfcRotors.boundControllerOf(rotor);
                 ClaimState cs = bound == null ? null : currentClaimState(bound, rotor.getBlockPos());
-
+                
                 boolean ok = bound != null && p.controllerId != null && p.controllerId.equals(bound)
                         && !p.mixed && cs != null && cs.count == 1 && cs.role != null
                         && cs.role.booleanValue() == p.lift;
@@ -1029,7 +1183,7 @@ public final class RotorTopology {
                         p.controllersNote == null ? "" : p.controllersNote);
             } else if (p.verdict == Verdict.UNRESOLVED || p.verdict == Verdict.SNAPSHOT_STALE
                     || p.verdict == Verdict.UNKNOWN) {
-
+                
                 String state = p.verdict == Verdict.UNRESOLVED ? "ROOT_UNRESOLVED"
                         : (p.verdict == Verdict.SNAPSHOT_STALE ? "SNAPSHOT_STALE" : "UNKNOWN");
                 logThrottled("转子控制原因：桨={}@{} 原因={}（{}）→ 只禁本桨/受影响组（不污染独立桨）",
@@ -1041,6 +1195,11 @@ public final class RotorTopology {
             return null;
         }
     }
+
+    
+
+
+
 
     public static boolean virtualTailWritable(@Nullable KineticBlockEntity rotor, @Nullable RotorPlan p,
                                               @Nullable UUID controllerId) {

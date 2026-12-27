@@ -5,14 +5,55 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.LongUnaryOperator;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class RotorSourceChain {
 
+    
     public static final long NO_SOURCE = Long.MIN_VALUE;
+
+    
+
+
+
 
     public static final int MAX_HOPS = 16;
 
     private RotorSourceChain() {
     }
+
+    
+
+
+
+
+
+
 
     public static long[] walk(long start, LongUnaryOperator upstreamOf) {
         if (start == NO_SOURCE || upstreamOf == null) {
@@ -24,7 +65,7 @@ public final class RotorSourceChain {
         int n = 0;
         while (n < MAX_HOPS) {
             if (!visited.add(cur)) {
-
+                
                 return new long[0];
             }
             buf[n++] = cur;
@@ -35,14 +76,24 @@ public final class RotorSourceChain {
                 return out;
             }
             if (up == cur) {
-
+                
                 return new long[0];
             }
             cur = up;
         }
-
+        
         return new long[0];
     }
+
+    
+
+
+
+
+
+
+
+
 
     public static float scaleSourceSpeed(float sourceBase, double p) {
         if (!Float.isFinite(sourceBase) || sourceBase <= 0.0f) {
@@ -63,6 +114,18 @@ public final class RotorSourceChain {
         }
         return (float) v;
     }
+
+    
+
+    
+
+
+
+
+
+
+
+
 
     public static final class RebindPass {
         public final int total;
@@ -87,7 +150,7 @@ public final class RotorSourceChain {
     public static RebindPass evaluateRebindPass(boolean[] loaded, boolean[] ourRotor, boolean[] boundMatches,
                                                 boolean[] rebindSuccess) {
         if (loaded == null || ourRotor == null || boundMatches == null) {
-            return new RebindPass(0, 0, 0, 1, 0);
+            return new RebindPass(0, 0, 0, 1, 0);   
         }
         int n = loaded.length;
         int ok = 0, rebound = 0, pending = 0, ignored = 0;
@@ -111,26 +174,39 @@ public final class RotorSourceChain {
         return new RebindPass(n, ok, rebound, pending, ignored);
     }
 
+    
     public static boolean liveClaimUsable(boolean ourRotor, boolean boundMatches) {
         return ourRotor && boundMatches;
     }
+
+    
+
+
+
+
 
     public static boolean claimPerTick(Map<Long, Long> lastTick, long sourceKey, long tick) {
         if (lastTick == null) {
             return true;
         }
-
+        
         final boolean[] claimed = {false};
         lastTick.compute(sourceKey, (k, prev) -> {
             if (prev != null && prev == tick) {
                 claimed[0] = false;
-                return prev;
+                return prev;          
             }
             claimed[0] = true;
-            return tick;
+            return tick;              
         });
         return claimed[0];
     }
+
+    
+
+
+
+
 
     public static float raiseSourceBase(float cached, float observed) {
         if (!Float.isFinite(observed) || observed <= 0.0f) {
@@ -141,6 +217,30 @@ public final class RotorSourceChain {
         }
         return Math.max(cached, observed);
     }
+
+    
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static SignedStep signedNext(float currentSigned, float srcBase, float idleMag,
                                         float targetMag, float wantWorldSign,
@@ -162,6 +262,7 @@ public final class RotorSourceChain {
         float stepSame = Float.isFinite(sameStep) ? Math.max(0.5f, sameStep) : Math.max(2.0f, b * 0.04f);
         float stepFlip = Float.isFinite(flipStep) ? Math.max(1.0f, flipStep) : Math.max(6.0f, b * 0.15f);
 
+        
         if (curMag <= eps || curSign == 0.0f) {
             out.write = sign * idle;
             out.flip = false;
@@ -169,7 +270,7 @@ public final class RotorSourceChain {
             return out;
         }
         if (curSign == sign) {
-
+            
             boolean goingUp = target > curMag + eps;
             float step = (reversing && goingUp) ? stepFlip : stepSame;
             float mag;
@@ -186,7 +287,7 @@ public final class RotorSourceChain {
             out.reversing = reversing && Math.abs(mag - target) > eps;
             return out;
         }
-
+        
         if (curMag > idle + eps) {
             float mag = Math.max(idle, Math.min(b, curMag - stepFlip));
             out.write = curSign * mag;
@@ -194,24 +295,45 @@ public final class RotorSourceChain {
             out.reversing = true;
             return out;
         }
-        out.write = sign * idle;
+        out.write = sign * idle;   
         out.flip = true;
         out.reversing = true;
         return out;
     }
 
+    
     public static final class SignedStep {
-
+        
         public float write = 0.0f;
-
+        
         public boolean flip = false;
-
+        
         public boolean reversing = false;
     }
+
+    
+
+
+
+
+
+
 
     public static String liftVerdict(int liftControllers, boolean dupLift) {
         return (liftControllers == 1 && !dupLift) ? "LIFT_OK" : "LIFT_CONFLICT";
     }
+
+    
+
+
+
+
+
+
+
+
+
+
 
     public static float naturalDirectionStep(float known, float lastTargetSigned, float genSign, float genMag) {
         if (!Float.isFinite(genSign) || genSign == 0.0f || !Float.isFinite(genMag) || genMag <= 1.0e-4f) {
@@ -227,13 +349,17 @@ public final class RotorSourceChain {
         }
         float last = (Float.isFinite(lastTargetSigned) && lastTargetSigned != 0.0f)
                 ? (lastTargetSigned > 0.0f ? 1.0f : -1.0f) : 0.0f;
-
+        
         if (last != 0.0f && g == last) {
             return k;
         }
-
+        
         return g;
     }
+
+    
+
+
 
     public static float mappedWriteSign(float sourceNaturalDir, float desiredWorldSign) {
         float d = (Float.isFinite(sourceNaturalDir) && sourceNaturalDir != 0.0f)
@@ -246,9 +372,22 @@ public final class RotorSourceChain {
         return d * w;
     }
 
+    
+
+
+
+
+
+
     public static String sideVerdict(int liftCount, int sideCount, boolean dup) {
         return (liftCount == 0 && sideCount == 1 && !dup) ? "SIDE_EXCLUSIVE" : "SIDE_BLOCKED";
     }
+
+    
+
+
+
+
 
     public static String noSourceRootKind(boolean networkPresent, boolean hasKineticNeighbour) {
         if (networkPresent) {
@@ -257,11 +396,22 @@ public final class RotorSourceChain {
         return hasKineticNeighbour ? "NO_SOURCE" : "ISOLATED";
     }
 
+    
+
+
+
+
     public static boolean topologyWriteCapable(String verdictName) {
         return "LIFT_OK".equals(verdictName)
                 || "SIDE_EXCLUSIVE".equals(verdictName)
                 || "ISOLATED".equals(verdictName);
     }
+
+    
+
+
+
+
 
     public static boolean isolatedGroupBlocked(boolean unknownNetworkFailure, boolean anyIssueNetworkIdNull) {
         return unknownNetworkFailure || anyIssueNetworkIdNull;

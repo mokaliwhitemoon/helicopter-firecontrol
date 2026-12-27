@@ -4,11 +4,22 @@ import com.helicopter.firecontrol.block.FireControlBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 
+
+
+
+
+
+
+
+
+
+
 public final class FireControlScreenOpener {
 
     private FireControlScreenOpener() {
     }
 
+    
     public static void open(BlockPos pos) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {

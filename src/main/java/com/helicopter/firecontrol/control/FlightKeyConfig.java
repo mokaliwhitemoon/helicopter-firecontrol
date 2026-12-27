@@ -8,17 +8,27 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 
+
+
+
+
+
+
+
+
+
 public final class FlightKeyConfig {
 
+    
     public static final int FORWARD = 0;
     public static final int BACK = 1;
     public static final int LEFT = 2;
     public static final int RIGHT = 3;
     public static final int UP = 4;
     public static final int DOWN = 5;
-
+    
     public static final int YAW_LEFT = 6;
-
+    
     public static final int YAW_RIGHT = 7;
     public static final int ACTION_COUNT = 8;
 
@@ -26,13 +36,20 @@ public final class FlightKeyConfig {
             "前进", "后退", "左移", "右移", "上升", "下降", "左偏航", "右偏航"
     };
 
+    
+
+
+
+
+
+
     private static final int[] COMBO_COLORS = {
-            0xFFFFFFFF,
-            0xFF66CCFF,
-            0xFF66FF88,
-            0xFFFFCC55,
-            0xFFFF88CC,
-            0xFFCC99FF,
+            0xFFFFFFFF,   
+            0xFF66CCFF,   
+            0xFF66FF88,   
+            0xFFFFCC55,   
+            0xFFFF88CC,   
+            0xFFCC99FF,   
     };
 
     private final KeyCombo[] bindings = new KeyCombo[ACTION_COUNT];
@@ -41,15 +58,47 @@ public final class FlightKeyConfig {
         applyDefaults();
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     private void applyDefaults() {
         bindings[UP] = new KeyCombo(0, GLFW.GLFW_KEY_SPACE);
-
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
         bindings[DOWN] = new KeyCombo(0, GLFW.GLFW_KEY_LEFT_ALT);
         bindings[FORWARD] = new KeyCombo(0, GLFW.GLFW_KEY_W);
         bindings[BACK] = new KeyCombo(0, GLFW.GLFW_KEY_S);
         bindings[LEFT] = new KeyCombo(0, GLFW.GLFW_KEY_A);
         bindings[RIGHT] = new KeyCombo(0, GLFW.GLFW_KEY_D);
-
+        
+        
         bindings[YAW_LEFT] = new KeyCombo(0, GLFW.GLFW_KEY_Q);
         bindings[YAW_RIGHT] = new KeyCombo(0, GLFW.GLFW_KEY_E);
 
@@ -63,6 +112,7 @@ public final class FlightKeyConfig {
         labels[YAW_RIGHT] = "E";
     }
 
+    
     public boolean isEmpty() {
         for (int i = 0; i < ACTION_COUNT; i++) {
             if (get(i).isBound()) {
@@ -83,11 +133,16 @@ public final class FlightKeyConfig {
         return bindings[action];
     }
 
+    
+
+
+
+
     public void bind(int action, KeyCombo combo) {
         if (action < 0 || action >= ACTION_COUNT || combo == null) {
             return;
         }
-
+        
         for (int i = 0; i < ACTION_COUNT; i++) {
             if (i != action && combo.equals(bindings[i])) {
                 bindings[i] = KeyCombo.EMPTY;
@@ -102,6 +157,13 @@ public final class FlightKeyConfig {
         }
     }
 
+    
+
+    
+
+
+
+
     public void setBinding(int action, int glfwKeyCode, String label) {
         if (action < 0 || action >= ACTION_COUNT) {
             return;
@@ -114,6 +176,7 @@ public final class FlightKeyConfig {
         labels[action] = label == null ? "" : label;
     }
 
+    
     public void clearBinding(int action) {
         clear(action);
         if (action >= 0 && action < ACTION_COUNT) {
@@ -121,6 +184,7 @@ public final class FlightKeyConfig {
         }
     }
 
+    
     public String displayNameOf(int action) {
         KeyCombo c = get(action);
         if (!c.isBound()) {
@@ -133,11 +197,21 @@ public final class FlightKeyConfig {
         return c.displayName();
     }
 
+    
+
+
+
     private final String[] labels = new String[ACTION_COUNT];
 
+    
     public int keyCodeOf(int action) {
         return get(action).isBound() ? get(action).key() : 0;
     }
+
+    
+
+
+
 
     public int boundActionOf(KeyCombo combo) {
         for (int i = 0; i < ACTION_COUNT; i++) {
@@ -147,6 +221,14 @@ public final class FlightKeyConfig {
         }
         return -1;
     }
+
+    
+
+
+
+
+
+
 
     public int colorFor(KeyCombo combo) {
         if (combo == null || !combo.isBound() || !combo.isCombo()) {
@@ -162,10 +244,12 @@ public final class FlightKeyConfig {
                 idx++;
             }
         }
-
+        
+        
         return 0;
     }
 
+    
     public int comboCount() {
         int n = 0;
         for (KeyCombo b : bindings) {
@@ -175,6 +259,8 @@ public final class FlightKeyConfig {
         }
         return n;
     }
+
+    
 
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
@@ -207,13 +293,26 @@ public final class FlightKeyConfig {
                 }
             }
         }
-
+        
+        
+        
+        
+        
+        
+        
+        
         if (isEmpty()) {
             applyDefaults();
         }
         migrateShiftDownToAlt();
         migrateYawToQE();
     }
+
+    
+
+
+
+
 
     private void migrateYawToQE() {
         KeyCombo yawLeft = bindings[YAW_LEFT];
@@ -230,13 +329,25 @@ public final class FlightKeyConfig {
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
     private void migrateShiftDownToAlt() {
         KeyCombo down = bindings[DOWN];
         if (down == null || !down.isBound()) {
             return;
         }
         if (down.mods() != 0) {
-            return;
+            return;   
         }
         int key = down.key();
         if (key == GLFW.GLFW_KEY_LEFT_SHIFT || key == GLFW.GLFW_KEY_RIGHT_SHIFT) {
@@ -245,6 +356,7 @@ public final class FlightKeyConfig {
         }
     }
 
+    
     public List<KeyCombo> snapshot() {
         List<KeyCombo> out = new ArrayList<>(ACTION_COUNT);
         for (int i = 0; i < ACTION_COUNT; i++) {

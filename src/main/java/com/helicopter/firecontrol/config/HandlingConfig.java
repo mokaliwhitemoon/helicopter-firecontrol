@@ -19,17 +19,117 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class HandlingConfig {
 
+    
     public static final String SUBDIRECTORY = "helicopter_firecontrol";
 
+    
     public static final String FILE_NAME = "handling.json";
 
+    
     public static final String CONFIG_DIR_PROPERTY = "hfc.configDir";
 
+    
     public static volatile boolean AUTO_RELOAD = true;
 
+    
     public static final int AUTO_RELOAD_INTERVAL_TICKS = 100;
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static final int FIELD_COUNT = 90;
 
@@ -40,18 +140,33 @@ public final class HandlingConfig {
             .disableHtmlEscaping()
             .create();
 
+    
     private static volatile boolean loaded;
 
+    
     private static volatile int lastAppliedCount;
 
+    
     private static volatile List<String> lastWarnings = Collections.emptyList();
 
+    
     private static volatile long lastModifiedSeen = Long.MIN_VALUE;
 
+    
     private static int autoReloadTickCounter;
 
     private HandlingConfig() {
     }
+
+    
+    
+    
+
+    
+
+
+
+
 
     public static Path configFile() {
         String override = System.getProperty(CONFIG_DIR_PROPERTY);
@@ -61,11 +176,21 @@ public final class HandlingConfig {
         return dir.resolve(SUBDIRECTORY).resolve(FILE_NAME);
     }
 
+    
+    
+    
+
+    
     public static synchronized void ensureLoaded() {
         if (!loaded) {
             load();
         }
     }
+
+    
+
+
+
 
     public static synchronized void load() {
         Path file = configFile();
@@ -80,6 +205,14 @@ public final class HandlingConfig {
         LOG.info("[手感配置] 载入 路径={} 项数={} 版本={}",
                 file, lastAppliedCount, HandlingTuning.VERSION);
     }
+
+    
+
+
+
+
+
+
 
     public static synchronized int reload() {
         Path file = configFile();
@@ -109,12 +242,15 @@ public final class HandlingConfig {
         for (String w : warns) {
             LOG.warn("[手感配置] {}（已回退默认值）", w);
         }
-
+        
         LOG.info("[手感] {}（其余键见 handling.json）", HandlingTuning.describePreset(next));
         LOG.info("[手感配置] 已重载 {} 项（非法回退 {} 项） 路径={}",
                 lastAppliedCount, warns.size(), file);
         return lastAppliedCount;
     }
+
+    
+
 
     public static void onServerTick() {
         if (!AUTO_RELOAD) {
@@ -127,6 +263,7 @@ public final class HandlingConfig {
         checkAutoReload();
     }
 
+    
     public static synchronized void checkAutoReload() {
         ensureLoaded();
         Path file = configFile();
@@ -146,24 +283,44 @@ public final class HandlingConfig {
         reload();
     }
 
+    
+    
+    
+
+    
     public static int lastAppliedCount() {
         return lastAppliedCount;
     }
 
+    
     public static List<String> lastWarnings() {
         return lastWarnings;
     }
 
+    
     public static boolean isLoaded() {
         return loaded;
     }
 
+    
     public static String currentPreset() {
         return HandlingTuning.get().preset;
     }
 
+    
     private static final java.util.regex.Pattern PRESET_KEY_PATTERN =
             java.util.regex.Pattern.compile("(\"preset\"\\s*:\\s*)\"[^\"]*\"");
+
+    
+
+
+
+
+
+
+
+
+
 
     public static synchronized int writePreset(String preset) {
         String target = HandlingTuning.normalizePreset(preset);
@@ -171,7 +328,8 @@ public final class HandlingConfig {
         try {
             ensureDefaultFile(file);
             String text = Files.readString(file, StandardCharsets.UTF_8);
-
+            
+            
             if (!PRESET_KEY_PATTERN.matcher(text).find()) {
                 String stripped = stripLegacyPresetKeys(text);
                 if (!stripped.equals(text)) {
@@ -192,6 +350,13 @@ public final class HandlingConfig {
         }
         return reload();
     }
+
+    
+
+
+
+
+
 
     private static String stripLegacyPresetKeys(String text) {
         try {
@@ -216,6 +381,12 @@ public final class HandlingConfig {
         }
     }
 
+    
+
+
+
+
+
     static String replacePresetKey(String text, String target) {
         java.util.regex.Matcher m = PRESET_KEY_PATTERN.matcher(text);
         String line = "\"preset\": \"" + target + "\"";
@@ -231,8 +402,17 @@ public final class HandlingConfig {
         return text.substring(0, brace + 1) + ins + text.substring(brace + 1);
     }
 
-    private static HandlingTuning.Snapshot readSnapshot(JsonObject root, List<String> warns) {
+    
+    
+    
 
+    
+    private static HandlingTuning.Snapshot readSnapshot(JsonObject root, List<String> warns) {
+        
+        
+        
+        
+        
         String rawPreset = HandlingTuning.DEFAULT_PRESET;
         boolean hasPresetKey = root.has("preset");
         JsonElement presetEl = root.get("preset");
@@ -248,10 +428,13 @@ public final class HandlingConfig {
             warns.add("preset=" + rawPreset + "（非法/写错，回退 "
                     + HandlingTuning.DEFAULT_PRESET + "）");
         }
-
+        
+        
         HandlingTuning.Snapshot d = HandlingTuning.presetBaseline(preset);
         HandlingTuning.Snapshot s = d.copy();
 
+        
+        
         if (hasPresetKey) {
             s.enableVerticalGovernor = bool(root, "enableVerticalGovernor",
                     d.enableVerticalGovernor, warns);
@@ -259,6 +442,7 @@ public final class HandlingConfig {
                     d.enableLandingAssist, warns);
         }
 
+        
         JsonElement versionEl = root.get("version");
         if (versionEl != null && versionEl.isJsonPrimitive()
                 && !HandlingTuning.VERSION.equals(versionEl.getAsString())) {
@@ -266,6 +450,7 @@ public final class HandlingConfig {
                     + "，仍按当前字段名解析）");
         }
 
+        
         s.vzMaxUp = num(root, "vzMaxUp", d.vzMaxUp, 0.10, 20.0, warns);
         s.vzMaxDown = num(root, "vzMaxDown", d.vzMaxDown, 0.10, 20.0, warns);
         s.accUp = num(root, "accUp", d.accUp, 0.10, 50.0, warns);
@@ -275,10 +460,14 @@ public final class HandlingConfig {
         s.ki = num(root, "ki", d.ki, 0.0, 5.0, warns);
         s.vyWindowSec = num(root, "vyWindowSec", d.vyWindowSec, 0.05, 5.0, warns);
         s.tauVy = num(root, "tauVy", d.tauVy, 0.01, 5.0, warns);
-
+        
         s.hudAnimTauSec = num(root, "hudAnimTauSec", d.hudAnimTauSec, 0.0, 2.0, warns);
         s.wLateralPxPerDeg = num(root, "wLateralPxPerDeg", d.wLateralPxPerDeg, 0.0, 5.0, warns);
 
+        
+        
+        
+        
         s.enableVerticalCap = bool(root, "enableVerticalCap", d.enableVerticalCap, warns);
         s.verticalCapUpMps = num(root, "verticalCapUpMps", d.verticalCapUpMps,
                 0.10, 20.0, warns);
@@ -286,27 +475,32 @@ public final class HandlingConfig {
                 0.10, 20.0, warns);
         s.verticalCapSoftness = num(root, "verticalCapSoftness", d.verticalCapSoftness,
                 HandlingTuning.VERTICAL_CAP_MIN_SOFTNESS, 2.0, warns);
-
+        
         s.verticalAccelLimitMps2 = num(root, "verticalAccelLimitMps2",
                 d.verticalAccelLimitMps2, 0.01, 50.0, warns);
 
+        
+        
+        
         s.enableWeightThrustCap = bool(root, "enableWeightThrustCap",
                 d.enableWeightThrustCap, warns);
         s.thrustToWeightMax = num(root, "thrustToWeightMax", d.thrustToWeightMax,
                 HandlingTuning.THRUST_TO_WEIGHT_MIN, HandlingTuning.THRUST_TO_WEIGHT_MAX, warns);
-
+        
         s.twAccelScale = num(root, "twAccelScale", d.twAccelScale, 0.01, 5.0, warns);
         s.twClimbRefHeightM = num(root, "twClimbRefHeightM", d.twClimbRefHeightM,
                 0.5, 100.0, warns);
         s.twAgilityExponent = num(root, "twAgilityExponent", d.twAgilityExponent,
                 0.0, 3.0, warns);
-
+        
         s.enableTwDerivedVertical = bool(root, "enableTwDerivedVertical",
                 d.enableTwDerivedVertical, warns);
 
+        
+        
         s.enableHorizontalCap = bool(root, "enableHorizontalCap",
                 d.enableHorizontalCap, warns);
-
+        
         s.enableWtProfile = bool(root, "enableWtProfile", d.enableWtProfile, warns);
         s.horizontalCapMps = num(root, "horizontalCapMps", d.horizontalCapMps,
                 1.0, 100.0, warns);
@@ -315,6 +509,10 @@ public final class HandlingConfig {
                 com.helicopter.firecontrol.control.SwashplateV2.HORIZONTAL_CAP_MIN_SOFTNESS,
                 2.0, warns);
 
+        
+        
+        
+        
         s.enableCollectiveCeiling = bool(root, "enableCollectiveCeiling",
                 d.enableCollectiveCeiling, warns);
         s.collectiveCeilingScale = num(root, "collectiveCeilingScale",
@@ -328,6 +526,7 @@ public final class HandlingConfig {
         s.attitudePriorityScale = num(root, "attitudePriorityScale",
                 d.attitudePriorityScale, 0.1, 1.0, warns);
 
+        
         s.collectiveSlewPerSec = num(root, "collectiveSlewPerSec", d.collectiveSlewPerSec,
                 0.01, 10.0, warns);
         s.tauCollective = num(root, "tauCollective", d.tauCollective, 0.0, 5.0, warns);
@@ -340,10 +539,11 @@ public final class HandlingConfig {
         s.groundEffectRadius = num(root, "groundEffectRadius", d.groundEffectRadius,
                 0.10, 16.0, warns);
 
+        
         s.headAimMaxTilt = num(root, "headAimMaxTilt", d.headAimMaxTilt, 0.0, 89.0, warns);
         s.headAimHardLimit = num(root, "headAimHardLimit", d.headAimHardLimit, 0.0, 90.0, warns);
         s.rollTotalMax = num(root, "rollTotalMax", d.rollTotalMax, 0.0, 89.0, warns);
-
+        
         s.allowDeepRoll = bool(root, "allowDeepRoll", d.allowDeepRoll, warns);
         s.wsPitch = num(root, "wsPitch", d.wsPitch, 0.0, 89.0, warns);
         s.manualOverrideThreshold = num(root, "manualOverrideThreshold",
@@ -353,26 +553,31 @@ public final class HandlingConfig {
         s.nearVerticalExit = num(root, "nearVerticalExit", d.nearVerticalExit,
                 0.0, 1.0, warns);
 
+        
+        
         s.headAimYawRateMaxDegPerSec = num(root, "headAimYawRateMaxDegPerSec",
                 d.headAimYawRateMaxDegPerSec, 1.0, 180.0, warns);
         s.headAimYawDampingGain = num(root, "headAimYawDampingGain",
                 d.headAimYawDampingGain, 0.0, 2.0, warns);
-
+        
+        
         s.headAimPitchRateMaxDegPerSec = num(root, "headAimPitchRateMaxDegPerSec",
                 d.headAimPitchRateMaxDegPerSec, 1.0, 180.0, warns);
         s.headAimBodyYawRateMaxDegPerSec = num(root, "headAimBodyYawRateMaxDegPerSec",
                 d.headAimBodyYawRateMaxDegPerSec, 1.0, 180.0, warns);
-
+        
         s.headAimDeadzoneEnterDeg = num(root, "headAimDeadzoneEnterDeg",
                 d.headAimDeadzoneEnterDeg, 0.0, 45.0, warns);
         s.headAimDeadzoneExitDeg = num(root, "headAimDeadzoneExitDeg",
                 d.headAimDeadzoneExitDeg, 0.0, 45.0, warns);
-
+        
         s.headAimBankLargeErrScale = num(root, "headAimBankLargeErrScale",
                 d.headAimBankLargeErrScale, 0.0, 1.0, warns);
         s.headAimBankLargeErrDeg = num(root, "headAimBankLargeErrDeg",
                 d.headAimBankLargeErrDeg, 0.0, 89.0, warns);
 
+        
+        
         s.enableHeadAimBankFreeze = bool(root, "enableHeadAimBankFreeze",
                 d.enableHeadAimBankFreeze, warns);
         s.headAimBankFreezeEnterDeg = num(root, "headAimBankFreezeEnterDeg",
@@ -380,13 +585,15 @@ public final class HandlingConfig {
         s.headAimBankFreezeExitDeg = num(root, "headAimBankFreezeExitDeg",
                 d.headAimBankFreezeExitDeg, 0.0, 89.0, warns);
 
+        
         s.cameraWorldLock = bool(root, "cameraWorldLock", d.cameraWorldLock, warns);
         s.autoMeasure = bool(root, "autoMeasure", d.autoMeasure, warns);
 
+        
         s.collectiveToYaw = num(root, "collectiveToYaw", d.collectiveToYaw, -10.0, 10.0, warns);
         s.collectiveToLateral = num(root, "collectiveToLateral", d.collectiveToLateral,
                 -10.0, 10.0, warns);
-
+        
         s.autoYawHold = bool(root, "autoYawHold", d.autoYawHold, warns);
         s.autoYawHoldKp = num(root, "autoYawHoldKp", d.autoYawHoldKp, -1.0, 1.0, warns);
         s.autoYawHoldKd = num(root, "autoYawHoldKd", d.autoYawHoldKd, -0.1, 0.1, warns);
@@ -394,14 +601,22 @@ public final class HandlingConfig {
         s.autoYawHoldPdMax = num(root, "autoYawHoldPdMax", d.autoYawHoldPdMax, 0.0, 1.0, warns);
         s.autoYawHoldSign = num(root, "autoYawHoldSign", d.autoYawHoldSign, -1.0, 1.0, warns);
 
+        
+        
+        
         s.enableInputShaping = bool(root, "enableInputShaping",
                 d.enableInputShaping, warns);
-
+        
         s.enableLateralYawShaping = bool(root, "enableLateralYawShaping",
                 d.enableLateralYawShaping, warns);
-
+        
         s.enableCoordinatedTurnAssist = bool(root, "enableCoordinatedTurnAssist",
                 d.enableCoordinatedTurnAssist, warns);
+        
+        s.enableGyroDiscVisualTilt = bool(root, "enableGyroDiscVisualTilt",
+                d.enableGyroDiscVisualTilt, warns);
+        s.gyroDiscVisualTiltMaxDeg = num(root, "gyroDiscVisualTiltMaxDeg",
+                d.gyroDiscVisualTiltMaxDeg, 0.0, 30.0, warns);
         s.lateralInputRiseSec = num(root, "lateralInputRiseSec",
                 d.lateralInputRiseSec, 0.0, 5.0, warns);
         s.lateralInputReturnSec = num(root, "lateralInputReturnSec",
@@ -410,13 +625,15 @@ public final class HandlingConfig {
                 d.yawInputRiseSec, 0.0, 5.0, warns);
         s.yawInputReturnSec = num(root, "yawInputReturnSec",
                 d.yawInputReturnSec, 0.0, 5.0, warns);
-
+        
         s.inputRiseSec = num(root, "inputRiseSec", d.inputRiseSec, 0.0, 5.0, warns);
         s.inputReturnSec = num(root, "inputReturnSec", d.inputReturnSec, 0.0, 5.0, warns);
         s.inputDeadzone = num(root, "inputDeadzone", d.inputDeadzone, 0.0, 0.50, warns);
         s.throttleSlewPerSec = num(root, "throttleSlewPerSec", d.throttleSlewPerSec,
                 0.01, 10.0, warns);
 
+        
+        
         s.enablePseudoSwashplate = bool(root, "enablePseudoSwashplate",
                 d.enablePseudoSwashplate, warns);
         s.pseudoSwashplateKp = num(root, "pseudoSwashplateKp",
@@ -432,6 +649,9 @@ public final class HandlingConfig {
         s.pseudoSwashplateGainPerKg = num(root, "pseudoSwashplateGainPerKg",
                 d.pseudoSwashplateGainPerKg, 0.0, 100.0, warns);
 
+        
+        
+        
         s.enableSwashplateV2 = bool(root, "enableSwashplateV2",
                 d.enableSwashplateV2, warns);
         s.swashplateMaxDiscTiltDeg = num(root, "swashplateMaxDiscTiltDeg",
@@ -441,9 +661,12 @@ public final class HandlingConfig {
         s.swashplateGain = num(root, "swashplateGain",
                 d.swashplateGain, 0.0, 10.0, warns);
 
+        
         s.lockBlockInteractionWhilePiloting = bool(root, "lockBlockInteractionWhilePiloting",
                 d.lockBlockInteractionWhilePiloting, warns);
 
+        
+        
         s.enableTaovWeaponLink = bool(root, "enableTaovWeaponLink",
                 d.enableTaovWeaponLink, warns);
         s.weaponAimDistance = num(root, "weaponAimDistance",
@@ -451,6 +674,8 @@ public final class HandlingConfig {
         s.weaponFireCooldownMs = (int) Math.round(num(root, "weaponFireCooldownMs",
                 d.weaponFireCooldownMs, 0.0, 5000.0, warns));
 
+        
+        
         s.showLockConeFrame = bool(root, "showLockConeFrame",
                 d.showLockConeFrame, warns);
         s.lockConeFallbackDeg = num(root, "lockConeFallbackDeg",
@@ -462,6 +687,8 @@ public final class HandlingConfig {
         s.allowTaovInteractionWhilePiloting = bool(root, "allowTaovInteractionWhilePiloting",
                 d.allowTaovInteractionWhilePiloting, warns);
 
+        
+        
         s.noseMarkerRadiusPx = num(root, "noseMarkerRadiusPx",
                 d.noseMarkerRadiusPx, 40.0, 600.0, warns);
         s.noseMarkerEdgeDeg = num(root, "noseMarkerEdgeDeg",
@@ -471,9 +698,19 @@ public final class HandlingConfig {
         s.noseMarkerLog = bool(root, "noseMarkerLog",
                 d.noseMarkerLog, warns);
 
+        
+        
+        
         s.tailRotorAutoSign = bool(root, "tailRotorAutoSign",
                 d.tailRotorAutoSign, warns);
 
+        
+        
+        
+        
+        
+        
+        
         if (!hasPresetKey) {
             boolean hadLegacyKeys = root.has("enableVerticalGovernor")
                     || root.has("enableLandingAssist")
@@ -495,6 +732,7 @@ public final class HandlingConfig {
             }
         }
 
+        
         if (!(s.landingNearM < s.landingRangeM)) {
             warns.add("landingNearM=" + s.landingNearM + " 必须 < landingRangeM=" + s.landingRangeM
                     + "（否则两层下沉率钳制会静默失效）");
@@ -517,7 +755,7 @@ public final class HandlingConfig {
             s.nearVerticalExit = d.nearVerticalExit;
             s.nearVerticalEnter = d.nearVerticalEnter;
         }
-
+        
         if (!(s.headAimDeadzoneExitDeg < s.headAimDeadzoneEnterDeg)) {
             warns.add("headAimDeadzoneExitDeg=" + s.headAimDeadzoneExitDeg
                     + " 必须 < headAimDeadzoneEnterDeg=" + s.headAimDeadzoneEnterDeg
@@ -530,7 +768,7 @@ public final class HandlingConfig {
                     + " 不能 < headAimMaxTilt=" + s.headAimMaxTilt);
             s.headAimHardLimit = d.headAimHardLimit;
         }
-
+        
         if (!(s.headAimBankFreezeExitDeg < s.headAimBankFreezeEnterDeg)) {
             warns.add("headAimBankFreezeExitDeg=" + s.headAimBankFreezeExitDeg
                     + " 必须 < headAimBankFreezeEnterDeg=" + s.headAimBankFreezeEnterDeg
@@ -538,7 +776,7 @@ public final class HandlingConfig {
             s.headAimBankFreezeExitDeg = d.headAimBankFreezeExitDeg;
             s.headAimBankFreezeEnterDeg = d.headAimBankFreezeEnterDeg;
         }
-
+        
         if (!(s.attitudePriorityExitDeg < s.attitudePriorityEnterDeg)) {
             warns.add("attitudePriorityExitDeg=" + s.attitudePriorityExitDeg
                     + " 必须 < attitudePriorityEnterDeg=" + s.attitudePriorityEnterDeg
@@ -546,16 +784,25 @@ public final class HandlingConfig {
             s.attitudePriorityExitDeg = d.attitudePriorityExitDeg;
             s.attitudePriorityEnterDeg = d.attitudePriorityEnterDeg;
         }
-
+        
+        
+        
         s.rollTotalMax = HandlingTuning.effectiveRollTotalMax(s.rollTotalMax, s.allowDeepRoll);
         return s;
     }
+
+    
+
+
+
+
+
 
     private static double num(JsonObject root, String key, double def,
                               double min, double max, List<String> warns) {
         JsonElement e = root.get(key);
         if (e == null || e.isJsonNull()) {
-            return def;
+            return def;   
         }
         if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isNumber()) {
             warns.add(key + "=" + e + "（不是数字）");
@@ -579,6 +826,7 @@ public final class HandlingConfig {
         return v;
     }
 
+    
     private static boolean bool(JsonObject root, String key, boolean def, List<String> warns) {
         JsonElement e = root.get(key);
         if (e == null || e.isJsonNull()) {
@@ -591,27 +839,38 @@ public final class HandlingConfig {
         return e.getAsBoolean();
     }
 
+    
+
+
+
+
+
     private static void applyToHeadAimDirector(HandlingTuning.Snapshot s) {
         HeadAimDirector.ROLL_TOTAL_MAX_DEG = s.rollTotalMax;
         HeadAimDirector.MANUAL_OVERRIDE_THRESHOLD = s.manualOverrideThreshold;
         HeadAimDirector.VERTICAL_ENTER_ABS_Y = s.nearVerticalEnter;
         HeadAimDirector.VERTICAL_EXIT_ABS_Y = s.nearVerticalExit;
-
+        
         HeadAimDirector.YAW_RATE_MAX_DEG_PER_SEC = s.headAimYawRateMaxDegPerSec;
         HeadAimDirector.YAW_DAMPING_GAIN = s.headAimYawDampingGain;
-
+        
         HeadAimDirector.PITCH_RATE_MAX_DEG_PER_SEC = s.headAimPitchRateMaxDegPerSec;
         HeadAimDirector.BODY_YAW_RATE_MAX_DEG_PER_SEC = s.headAimBodyYawRateMaxDegPerSec;
         HeadAimDirector.DEADZONE_ENTER_DEG = s.headAimDeadzoneEnterDeg;
         HeadAimDirector.DEADZONE_EXIT_DEG = s.headAimDeadzoneExitDeg;
         HeadAimDirector.BANK_LARGE_ERR_SCALE = s.headAimBankLargeErrScale;
         HeadAimDirector.BANK_LARGE_ERR_DEG = s.headAimBankLargeErrDeg;
-
+        
         HeadAimDirector.ENABLE_BANK_FREEZE = s.enableHeadAimBankFreeze;
         HeadAimDirector.BANK_FREEZE_ENTER_DEG = s.headAimBankFreezeEnterDeg;
         HeadAimDirector.BANK_FREEZE_EXIT_DEG = s.headAimBankFreezeExitDeg;
     }
 
+    
+    
+    
+
+    
     private static void ensureDefaultFile(Path file) throws IOException {
         if (Files.exists(file)) {
             return;
@@ -623,6 +882,12 @@ public final class HandlingConfig {
         Files.writeString(file, defaultJsonText(), StandardCharsets.UTF_8);
         LOG.info("[手感配置] 未找到配置文件，已生成默认值：{}", file);
     }
+
+    
+
+
+
+
 
     public static String defaultJsonText() {
         HandlingTuning.Snapshot d = new HandlingTuning.Snapshot();
@@ -649,6 +914,7 @@ public final class HandlingConfig {
                         + "balanced: 垂直整形=开 近地缓冲=开 slew=0.70/s tau=0.15 compAccel=2.0 roll=80° 输入整形=开 | "
                         + "aggressive: 垂直整形=开 近地缓冲=开 slew=0.35/s tau=0.30 compAccel=4.0 roll=80° 输入整形=开");
 
+        
         root.addProperty("_comment_enableVerticalGovernor",
                 "档位控制键（不在此写死）：是否启用整层垂直整形。classic=false / balanced=true / aggressive=true。"
                         + "显式写 true 可强制开启。");
@@ -787,7 +1053,7 @@ public final class HandlingConfig {
                         + "1.0 = 不让步（等价关掉本层）；越小 = 越优先姿态、越容易掉高度。");
 
         root.addProperty("_group_2", "===== 2. 垂直整形 + 降落缓冲（防瞬间掉高度）=====");
-
+        
         numEntry(root, "landingRangeM", d.landingRangeM, 0.5, 64.0,
                 "降落缓冲介入半径 格；离地高于它完全不介入（旧 LANDING_ASSIST_RANGE）。");
         numEntry(root, "landingNearM", d.landingNearM, 0.1, 64.0,
@@ -802,12 +1068,12 @@ public final class HandlingConfig {
                 "地效模型旋翼半径 R 格（旧 LANDING_ROTOR_RADIUS）。");
 
         root.addProperty("_group_3", "===== 3. 姿态 / 控权（头瞄倾角、手动优先、近竖直冻结）=====");
-
+        
         numEntry(root, "headAimMaxTilt", d.headAimMaxTilt, 0.0, 89.0,
                 "头瞄俯仰倾角上限 度（旧 HEAD_AIM_MAX_TILT_DEG）。");
         numEntry(root, "headAimHardLimit", d.headAimHardLimit, 0.0, 90.0,
                 "俯仰硬保护上限 度，必须 ≥ headAimMaxTilt（旧 HEAD_AIM_HARD_LIMIT_DEG）。");
-
+        
         boolEntry(root, "allowDeepRoll", d.allowDeepRoll,
                 "★ 任务 C：是否允许深度滚转，默认 true。"
                         + "true ⇒ 实际总滚转上限至少 89°（覆盖配置的 80°），配合 TiltFrame 硬钳 89°"
@@ -893,14 +1159,14 @@ public final class HandlingConfig {
 
         root.addProperty("_group_6",
                 "===== 6. 输入整形（★ 2026-12-09 P1：上升/回中两条曲线 + 总距杆位斜率）=====");
-
+        
         numEntry(root, "inputRiseSec", d.inputRiseSec, 0.0, 5.0,
                 "W/S、A/D、Q/E 上升曲线时间 秒（0→满量程，三次贝塞尔 ease-in-out）。"
                         + "默认 1.0（参考 RWA）；0 = 关整形，逐值不变。"
                         + "注意：到 90% 约 0.805×该值（1.0 s ⇒ 约 0.81 s）。");
         numEntry(root, "inputReturnSec", d.inputReturnSec, 0.0, 5.0,
                 "回中曲线时间 秒（满量程→0）。默认 0.5（参考 RWA，松杆更跟手）；0 = 关整形，逐值不变。");
-
+        
         boolEntry(root, "enableLateralYawShaping", d.enableLateralYawShaping,
                 "A/D、Q/E 独立输入整形（仅手动输入，在 manualPriorityMix 之前；"
                         + "不改 W/S 的 enableInputShaping、垂直整形、autoBank、尾桨 hold/自动定向/PID/力系数）。"
@@ -909,6 +1175,13 @@ public final class HandlingConfig {
                 "R19-A：键盘模式同向 A/D 辅助倾斜（仅非头瞄）：A/D 与 Q/E 同向（Q+A / E+D）时"
                         + "在既有滚转目标上叠加最多 5° 的独立偏置；平滑 0.30/0.20 s、最大变化率 20°/s；"
                         + "无积分器、反向 A/D 不辅助、头瞄 autoBank/尾桨/PID/动力写入不变；默认 false。");
+        boolEntry(root, "enableGyroDiscVisualTilt", d.enableGyroDiscVisualTilt,
+                "主陀螺仪桨盘仅视觉倾斜动画独立开关（GPT 2026-12-26 通过）。"
+                        + "默认 false；true 时由客户端独立四元数叠加在渲染层，"
+                        + "不改服务端物理 tiltVector / thrustDirection / applyTilt；"
+                        + "默认最大角由 gyroDiscVisualTiltMaxDeg 控制（8°）。");
+        numEntry(root, "gyroDiscVisualTiltMaxDeg", d.gyroDiscVisualTiltMaxDeg, 0.0, 30.0,
+                "仅视觉桨盘最大倾斜角（度，默认 8.0）；不参与任何物理推力/姿态控制。");
         numEntry(root, "lateralInputRiseSec", d.lateralInputRiseSec, 0.0, 5.0,
                 "A/D 上升曲线时间 秒（0→满量程）；R18-Y 首轮 0.30，0=不整形。");
         numEntry(root, "lateralInputReturnSec", d.lateralInputReturnSec, 0.0, 5.0,

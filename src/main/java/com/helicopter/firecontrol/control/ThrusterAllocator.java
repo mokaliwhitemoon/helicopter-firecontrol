@@ -1,13 +1,47 @@
 package com.helicopter.firecontrol.control;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class ThrusterAllocator {
 
+    
     public static final double DEFAULT_LAMBDA = 0.01;
-
+    
     private static final int ADMM_ITER = 40;
 
     private ThrusterAllocator() {
     }
+
+    
+
+
+
+
+
+
+
+
+
+
 
     public static Result solve(double[][] r, double[][] n, double[] fmax, double[] halfDeg,
                                double[] targetF, double[] targetT, double lambda) {
@@ -21,9 +55,11 @@ public final class ThrusterAllocator {
 
         int vars = 3 * count;
 
+        
         double[][] A = buildA(r, count);
         double[] want = {targetF[0], targetF[1], targetF[2], targetT[0], targetT[1], targetT[2]};
 
+        
         double[][] atA = new double[vars][vars];
         double[] atw = new double[vars];
         for (int i = 0; i < vars; i++) {
@@ -42,6 +78,7 @@ public final class ThrusterAllocator {
             atw[i] = sum;
         }
 
+        
         double gamma = lambda + 1.0;
         double[][] q = new double[vars][vars];
         for (int i = 0; i < vars; i++) {
@@ -71,6 +108,7 @@ public final class ThrusterAllocator {
             }
         }
 
+        
         double[] actualF = new double[3];
         double[] actualT = new double[3];
         double[][] forces = new double[count][3];
@@ -89,7 +127,7 @@ public final class ThrusterAllocator {
             double rx = r[i][0];
             double ry = r[i][1];
             double rz = r[i][2];
-
+            
             actualT[0] += ry * fz - rz * fy;
             actualT[1] += rz * fx - rx * fz;
             actualT[2] += rx * fy - ry * fx;
@@ -98,10 +136,11 @@ public final class ThrusterAllocator {
         return new Result(forces, actualF, actualT, targetF, targetT);
     }
 
+    
     static double[][] buildA(double[][] r, int count) {
         double[][] a = new double[6][3 * count];
         for (int i = 0; i < count; i++) {
-
+            
             a[0][3 * i] = 1.0;
             a[1][3 * i + 1] = 1.0;
             a[2][3 * i + 2] = 1.0;
@@ -110,6 +149,7 @@ public final class ThrusterAllocator {
             double ry = r[i][1];
             double rz = r[i][2];
 
+            
             a[3][3 * i + 1] = -rz;
             a[3][3 * i + 2] = ry;
 
@@ -121,6 +161,9 @@ public final class ThrusterAllocator {
         }
         return a;
     }
+
+    
+
 
     static void projectToFeasible(double[] u, double[][] n, double[] fmax, double[] halfDeg, int count) {
         for (int i = 0; i < count; i++) {
@@ -140,14 +183,14 @@ public final class ThrusterAllocator {
             if (mag > 1.0e-12) {
                 double par = fx * nx + fy * ny + fz * nz;
                 if (par < cosTheta * mag) {
-
+                    
                     double perpX = fx - par * nx;
                     double perpY = fy - par * ny;
                     double perpZ = fz - par * nz;
                     double perpMag = Math.sqrt(perpX * perpX + perpY * perpY + perpZ * perpZ);
 
                     if (par <= -sinTheta * mag) {
-
+                        
                         fx = 0.0;
                         fy = 0.0;
                         fz = 0.0;
@@ -166,6 +209,7 @@ public final class ThrusterAllocator {
                 }
             }
 
+            
             double newMag = Math.sqrt(fx * fx + fy * fy + fz * fz);
             if (newMag > fmax[i] && newMag > 1.0e-12) {
                 double s = fmax[i] / newMag;
@@ -180,6 +224,7 @@ public final class ThrusterAllocator {
         }
     }
 
+    
     static int[] luFactor(double[][] a) {
         int n = a.length;
         int[] piv = new int[n];
@@ -208,6 +253,7 @@ public final class ThrusterAllocator {
         return piv;
     }
 
+    
     static double[] luSolve(double[][] lu, int[] piv, double[] b) {
         int n = b.length;
         double[] x = b.clone();
@@ -233,9 +279,11 @@ public final class ThrusterAllocator {
         return x;
     }
 
+    
     public record Result(double[][] forces, double[] actualForce, double[] actualTorque,
                          double[] targetForce, double[] targetTorque) {
 
+        
         public double forceError() {
             double err = 0.0;
             double norm = 0.0;
@@ -247,6 +295,7 @@ public final class ThrusterAllocator {
             return norm < 1.0e-12 ? Math.sqrt(err) : Math.sqrt(err / norm);
         }
 
+        
         public double torqueError() {
             double err = 0.0;
             double norm = 0.0;

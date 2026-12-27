@@ -8,6 +8,19 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 public record OpenScreenPayload(BlockPos pos) implements CustomPacketPayload {
 
     public static final ResourceLocation ID =
@@ -25,6 +38,7 @@ public record OpenScreenPayload(BlockPos pos) implements CustomPacketPayload {
         return TYPE;
     }
 
+    
     public static void sendTo(ServerPlayer player, BlockPos pos) {
         if (player == null) {
             return;

@@ -9,6 +9,11 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+
+
+
+
+
 public final class CreativeTabRegistry {
     private CreativeTabRegistry() {
     }
@@ -22,9 +27,10 @@ public final class CreativeTabRegistry {
                     .icon(() -> new ItemStack(ItemRegistry.FIRE_CONTROL.get()))
                     .displayItems((params, output) -> {
                         output.accept(ItemRegistry.FIRE_CONTROL.get());
-
-                        output.accept(ItemRegistry.NOSE_CONTROL.get());
-
+                        
+                        
+                        
+                        
                         output.accept(ItemRegistry.HFC_GYRO_BEARING.get());
                         output.accept(ItemRegistry.HFC_PROPELLER_BEARING.get());
                     })

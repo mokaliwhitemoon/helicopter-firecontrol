@@ -1,21 +1,89 @@
 package com.helicopter.firecontrol.control;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class TiltFrame {
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static final double MAX_TOTAL_TILT_DEG = 180.0;
 
     private TiltFrame() {
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static double[] toNoseFrame(double dx, double dz, double fx, double fz) {
         if (!Double.isFinite(dx) || !Double.isFinite(dz)
                 || !Double.isFinite(fx) || !Double.isFinite(fz)) {
             return new double[]{0.0, 0.0};
         }
-
+        
         double flen = Math.sqrt(fx * fx + fz * fz);
         if (flen < 1.0e-9) {
-
+            
             fx = 0.0;
             fz = -1.0;
         } else {
@@ -23,13 +91,27 @@ public final class TiltFrame {
             fz /= flen;
         }
 
+        
+        
         double rx = -fz;
         double rz = fx;
 
+        
         double alongNose = dx * fx + dz * fz;
         double alongRight = dx * rx + dz * rz;
         return new double[]{alongNose, alongRight};
     }
+
+    
+
+
+
+
+
+
+
+
+
 
     public static double[] toWorld(double alongNose, double alongRight, double fx, double fz) {
         if (!Double.isFinite(alongNose) || !Double.isFinite(alongRight)
@@ -53,6 +135,20 @@ public final class TiltFrame {
         };
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static double[] upVectorInNoseFrame(double nosePitchDeg, double noseRollDeg,
                                                double fx, double fz, double maxTiltDeg) {
         double max = Double.isFinite(maxTiltDeg) && maxTiltDeg > 0 ? maxTiltDeg : 22.5;
@@ -63,19 +159,24 @@ public final class TiltFrame {
             return new double[]{0, 1, 0};
         }
 
+        
+        
+        
         double fl = Math.sqrt(fx * fx + fz * fz);
         if (!(fl > 1.0e-9) || !Double.isFinite(fl)) { fx = 0.0; fz = -1.0; fl = 1.0; }
         fx /= fl; fz /= fl;
         double rx = -fz, rz = fx;
 
         double pr = Math.toRadians(p), rr = Math.toRadians(r);
-
+        
         double ux = Math.sin(rr) * rx;
         double uy = Math.cos(rr);
         double uz = Math.sin(rr) * rz;
-
+        
         double[] rCrossU = cross(rx, 0, rz, ux, uy, uz);
-
+        
+        
+        
         double upx = Math.cos(pr) * ux - Math.sin(pr) * rCrossU[0];
         double upy = Math.cos(pr) * uy - Math.sin(pr) * rCrossU[1];
         double upz = Math.cos(pr) * uz - Math.sin(pr) * rCrossU[2];

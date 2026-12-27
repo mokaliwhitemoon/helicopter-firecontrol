@@ -14,68 +14,215 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class RotorSpeedControl {
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public static final boolean WRITE_ON_NETWORK_SOURCE = true;
 
+    
+
+
+
+
+
+
+
+
+
+
     public static final float ROTOR_IDLE_FLOOR = 0.06f;
+    
+
+
+
+
 
     public static final boolean ENABLE_R18G_VIRTUAL_TAIL = true;
-
+    
     public static final double TAIL_ANIM_COEFF = 0.25;
 
+    
     private static final Map<Long, Float> SOURCE_BASE = new ConcurrentHashMap<>();
-
+    
     private static final Map<Long, Float> SOURCE_DIR = new ConcurrentHashMap<>();
-
+    
     private static final Map<Long, Float> SOURCE_NATURAL_DIR_LIFT = new ConcurrentHashMap<>();
     private static final Map<Long, Float> SOURCE_NATURAL_DIR_YAW = new ConcurrentHashMap<>();
+    
+
 
     private static final Map<Long, Float> ORIGINAL_DIR = new ConcurrentHashMap<>();
     private static final Map<Long, Float> ORIGINAL_BASE = new ConcurrentHashMap<>();
     private static final Map<Long, Long> ORIGINAL_ROOT_POS = new ConcurrentHashMap<>();
-
+    
     private static long lastSharedThrustLogMs = 0L;
     private static long lastIndependentNetLogMs = 0L;
     private static long lastUnknownNetLogMs = 0L;
-
+    
     private static long lastScaleDbgMs = 0L;
     private static long lastTailDbgMs = 0L;
     private static long lastTailVirtLogMs = 0L;
     private static long lastTailVirtSharedLogMs = 0L;
     private static final Map<Long, java.lang.ref.WeakReference<BlockEntity>> ORIGINAL_ENTITY = new ConcurrentHashMap<>();
-
+    
     private static final Map<Long, Long> SOURCE_LAST_TICK = new ConcurrentHashMap<>();
-
+    
     private static final Map<Long, Float> SOURCE_LAST_TARGET = new ConcurrentHashMap<>();
-
+    
     private static final Map<Object, Long> ROTOR_SOURCE = new ConcurrentHashMap<>();
+    
+
+
+
 
     private static final Map<Long, java.lang.ref.WeakReference<BlockEntity>> SOURCE_ENTITY = new ConcurrentHashMap<>();
-
+    
     private static final Map<Object, Boolean> REVERSE_STATE = new ConcurrentHashMap<>();
 
-    private static long lastSourceLogMillis = 0L;
+    
 
+
+
+
+
+    private static long lastSourceLogMillis = 0L;
+    
     private static float lastSourceLogValue = Float.NaN;
 
-    private static final Map<Object, Float> BASELINE = new ConcurrentHashMap<>();
+    
 
+
+
+
+
+
+    private static final Map<Object, Float> BASELINE = new ConcurrentHashMap<>();
+    
     private static final Map<Object, Float> LAST_TARGET = new ConcurrentHashMap<>();
+
+    
+
+
 
     private static final Map<Object, String> BASELINE_SOURCE = new ConcurrentHashMap<>();
 
+    
     private static long lastBaselineRaiseLogMillis = 0L;
+
+    
+
+
+
+
+
+
+
 
     private static final Map<Object, Double> LAST_APPLIED_P = new ConcurrentHashMap<>();
 
+    
     private static final Map<Object, Integer> fightCount = new ConcurrentHashMap<>();
 
+    
     private static final java.util.Set<Object> lastWritten =
             java.util.Collections.newSetFromMap(new ConcurrentHashMap<>());
 
     private RotorSpeedControl() {
     }
+
+    
+
+
+
+
+
+
 
     public static void captureBaseline(@Nullable BlockEntity be, boolean force) {
         if (!(be instanceof KineticBlockEntity kinetic)) {
@@ -85,13 +232,15 @@ public final class RotorSpeedControl {
         if (!force && BASELINE.containsKey(key)) {
             return;
         }
-
+        
+        
         float current = Math.abs(kinetic.getTheoreticalSpeed());
         if (!Float.isFinite(current) || current <= 1.0e-4f) {
             return;
         }
         Float old = BASELINE.get(key);
-
+        
+        
         if (old != null && current <= old + 1.0e-4f) {
             return;
         }
@@ -102,14 +251,26 @@ public final class RotorSpeedControl {
         }
     }
 
+    
+
+
+
+
     public static void refreshBaseline(@Nullable BlockEntity be) {
         captureBaseline(be, true);
     }
+
+    
+
+
+
+
 
     public static void apply(@Nullable BlockEntity be, double percent) {
         apply(be, percent, null);
     }
 
+    
     public static void apply(@Nullable BlockEntity be, double percent, @Nullable UUID controllerId) {
         if (!(be instanceof KineticBlockEntity kinetic)) {
             return;
@@ -121,11 +282,11 @@ public final class RotorSpeedControl {
             if (level == null || level.isClientSide) {
                 return;
             }
-
+            
             setThrustScale(be, 0.0, controllerId);
             RotorTopology.RotorPlan plan = RotorTopology.planFor(kinetic);
             if (plan == null) {
-                return;
+                return;   
             }
             switch (plan.verdict) {
                 case ISOLATED -> {
@@ -133,7 +294,7 @@ public final class RotorSpeedControl {
                         logTopoSkipThrottled(kinetic, "lift", plan, p);
                         return;
                     }
-                    setThrustScale(be, 1.0, controllerId);
+                    setThrustScale(be, 1.0, controllerId);   
                     applyIsolatedLift(kinetic, key, p);
                 }
                 case LIFT_OK -> {
@@ -149,9 +310,13 @@ public final class RotorSpeedControl {
                 }
             }
         } catch (Throwable ignored) {
-
+            
         }
     }
+
+    
+
+
 
     private static void applyIsolatedLift(KineticBlockEntity kinetic, Object key, double p) {
         try {
@@ -172,7 +337,7 @@ public final class RotorSpeedControl {
             }
             float idle = Math.min(b, Math.max(Math.min(1.5f, b), b * ROTOR_IDLE_FLOOR));
             float pp = (float) Math.max(0.0, Math.min(1.0, p));
-            float target = Math.max(idle, Math.min(b, b * pp));
+            float target = Math.max(idle, Math.min(b, b * pp));   
             float current = kinetic.getTheoreticalSpeed();
             if (!Float.isFinite(current)) {
                 return;
@@ -191,6 +356,10 @@ public final class RotorSpeedControl {
         } catch (Throwable ignored) {
         }
     }
+
+    
+
+
 
     private static void applyIsolatedSide(KineticBlockEntity kinetic, Object key, double c) {
         try {
@@ -224,7 +393,7 @@ public final class RotorSpeedControl {
             }
             float deadband = Math.max(0.05f, b * 0.002f);
             if (!st.flip && Math.abs(st.write - current) <= deadband) {
-
+                
                 if (!st.reversing) {
                     REVERSE_STATE.remove(key);
                 }
@@ -233,7 +402,7 @@ public final class RotorSpeedControl {
             try {
                 kinetic.setSpeed(st.write);
             } catch (Throwable tw) {
-                return;
+                return;   
             }
             REVERSE_STATE.put(key, st.reversing);
             logIsolatedThrottled(false, b, current, st.write, c, st.flip);
@@ -241,10 +410,36 @@ public final class RotorSpeedControl {
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     public static void applySigned(@Nullable BlockEntity be, double coefficient) {
         applySigned(be, coefficient, null);
     }
 
+    
     public static void applySigned(@Nullable BlockEntity be, double coefficient, @Nullable UUID controllerId) {
         if (!(be instanceof KineticBlockEntity kinetic)) {
             return;
@@ -256,12 +451,12 @@ public final class RotorSpeedControl {
             if (level == null || level.isClientSide) {
                 return;
             }
-
+            
             setThrustScale(be, 0.0, controllerId);
-            setVirtualTail(be, 0.0, false, controllerId);
+            setVirtualTail(be, 0.0, false, controllerId);   
             RotorTopology.RotorPlan plan = RotorTopology.planFor(kinetic);
             if (plan == null) {
-                return;
+                return;   
             }
             switch (plan.verdict) {
                 case ISOLATED -> {
@@ -293,7 +488,8 @@ public final class RotorSpeedControl {
                     }
                 }
                 case SIDE_BLOCKED -> {
-
+                    
+                    
                     if (ENABLE_R18G_VIRTUAL_TAIL
                             && be instanceof HfcPropellerBearingBlockEntity
                             && RotorTopology.virtualTailWritable(kinetic, plan, controllerId)) {
@@ -311,7 +507,7 @@ public final class RotorSpeedControl {
                 }
             }
         } catch (Throwable ignored) {
-
+            
         }
     }
 
@@ -338,9 +534,56 @@ public final class RotorSpeedControl {
                 String.format(java.util.Locale.ROOT, "%.2f", c));
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+
+
+
+
+
+
+
+
+
+    
     private enum NetKind { INDEPENDENT, SHARED, UNKNOWN }
 
+    
     private enum ApplyResult { SOURCE_APPLIED, THRUST_SCALE_APPLIED, SAFE_DISABLED, REJECTED }
+
+    
+
+
 
     private static void setThrustScale(BlockEntity be, double scale, @Nullable UUID controllerId) {
         try {
@@ -375,6 +618,11 @@ public final class RotorSpeedControl {
         } catch (Throwable ignored) {
         }
     }
+
+    
+
+
+
 
     private static NetKind classifyNetwork(BlockEntity rootBe) {
         try {
@@ -418,6 +666,7 @@ public final class RotorSpeedControl {
                 rootBe.getClass().getSimpleName(), BlockPos.of(rootKey).toShortString());
     }
 
+    
     private static void setVirtualTail(BlockEntity be, double coeff, boolean active, @Nullable UUID controllerId) {
         try {
             if (be instanceof HfcPropellerBearingBlockEntity p) {
@@ -504,7 +753,7 @@ public final class RotorSpeedControl {
             if (expectedRootKey == 0L) {
                 return ApplyResult.SAFE_DISABLED;
             }
-
+            
             RotorTopology.RootInfo ri = RotorTopology.resolveRoot(rotor);
             if (!ri.isResolved() || ri.rootKey != expectedRootKey || ri.rootBe == null) {
                 return ApplyResult.SAFE_DISABLED;
@@ -514,7 +763,9 @@ public final class RotorSpeedControl {
                 return ApplyResult.SAFE_DISABLED;
             }
             long rootKey = ri.rootKey;
-
+            
+            
+            
             NetKind netKind = classifyNetwork(rootBe);
             if (netKind == NetKind.SHARED) {
                 setThrustScale(rotor, coeff, controllerId);
@@ -534,7 +785,8 @@ public final class RotorSpeedControl {
             if (!Float.isFinite(observed) || observed <= 1.0e-4f || dir == 0.0f) {
                 return ApplyResult.SAFE_DISABLED;
             }
-
+            
+            
             Map<Long, Float> natMap = liftSide ? SOURCE_NATURAL_DIR_LIFT : SOURCE_NATURAL_DIR_YAW;
             Float knownNat = natMap.get(rootKey);
             Float lastTgtNat = SOURCE_LAST_TARGET.get(rootKey);
@@ -548,13 +800,14 @@ public final class RotorSpeedControl {
             natMap.put(rootKey, naturalDir);
             float current = gen.getTheoreticalSpeed();
             if (!Float.isFinite(current) || Math.abs(current) < 1.0e-3f) {
-                return ApplyResult.SAFE_DISABLED;
+                return ApplyResult.SAFE_DISABLED;   
             }
-
+            
             java.lang.ref.WeakReference<BlockEntity> ref = SOURCE_ENTITY.get(rootKey);
             boolean sameEntity = ref != null && ref.get() == rootBe;
             if (!sameEntity) {
-
+                
+                
                 if (!hasOtherControlledRotorOnRoot(rotor, rootKey, key)) {
                     SOURCE_BASE.remove(rootKey);
                     SOURCE_DIR.remove(rootKey);
@@ -566,9 +819,9 @@ public final class RotorSpeedControl {
                     ORIGINAL_ROOT_POS.remove(rootKey);
                     ORIGINAL_ENTITY.remove(rootKey);
                 }
-                REVERSE_STATE.remove(key);
+                REVERSE_STATE.remove(key);   
             }
-
+            
             Long prevRoot = ROTOR_SOURCE.get(key);
             if (prevRoot != null && prevRoot != rootKey) {
                 REVERSE_STATE.remove(key);
@@ -578,6 +831,7 @@ public final class RotorSpeedControl {
             if (!Float.isFinite(srcBase) || srcBase <= 1.0e-4f) {
                 return ApplyResult.SAFE_DISABLED;
             }
+            
 
             double magCoeff = Math.min(1.0, Math.abs(coeff));
             float idleMag = Math.min(srcBase, Math.max(Math.min(1.5f, srcBase), srcBase * ROTOR_IDLE_FLOOR));
@@ -587,7 +841,7 @@ public final class RotorSpeedControl {
             }
             targetMag = Math.max(idleMag, Math.min(srcBase, targetMag));
             float wantSign = coeff < 0.0 ? -1.0f : 1.0f;
-
+            
             float wantWorldSign = com.helicopter.firecontrol.control.RotorSourceChain
                     .mappedWriteSign(naturalDir, wantSign);
             if (wantWorldSign == 0.0f) {
@@ -621,9 +875,9 @@ public final class RotorSpeedControl {
             }
             long tickNow = level.getGameTime();
             if (needWrite) {
-
+                
                 if (!RotorSourceChain.claimPerTick(SOURCE_LAST_TICK, rootKey, tickNow)) {
-
+                    
                     Float prevTarget = SOURCE_LAST_TARGET.get(rootKey);
                     boolean sameTarget = prevTarget != null
                             && Math.abs(prevTarget - write) <= Math.max(0.05f, srcBase * 0.002f);
@@ -634,24 +888,24 @@ public final class RotorSpeedControl {
                         } else {
                             REVERSE_STATE.remove(key);
                         }
-                        return ApplyResult.SOURCE_APPLIED;
+                        return ApplyResult.SOURCE_APPLIED;   
                     }
-
+                    
                     logSourceConflict(rotor, rootKey, prevTarget, write);
                     return ApplyResult.SAFE_DISABLED;
                 }
-                float dirBefore = naturalDir;
-
+                float dirBefore = naturalDir;   
+                
                 if (!ORIGINAL_DIR.containsKey(rootKey)) {
                     ORIGINAL_DIR.put(rootKey, naturalDir);
-                    ORIGINAL_BASE.put(rootKey, observed);
+                    ORIGINAL_BASE.put(rootKey, observed);   
                     ORIGINAL_ROOT_POS.put(rootKey, rootKey);
                     ORIGINAL_ENTITY.put(rootKey, new java.lang.ref.WeakReference<>(rootBe));
                 }
                 try {
                     gen.applyNewSpeed(current, write);
                 } catch (Throwable tw) {
-
+                    
                     Long grant = SOURCE_LAST_TICK.get(rootKey);
                     if (grant != null && grant == tickNow) {
                         SOURCE_LAST_TICK.remove(rootKey, Long.valueOf(tickNow));
@@ -659,7 +913,7 @@ public final class RotorSpeedControl {
                     logSourceWriteFail(rotor, rootKey, tw);
                     return ApplyResult.SAFE_DISABLED;
                 }
-
+                
                 SOURCE_BASE.put(rootKey, srcBase);
                 SOURCE_DIR.put(rootKey, dirBefore);
                 SOURCE_LAST_TARGET.put(rootKey, write);
@@ -669,7 +923,7 @@ public final class RotorSpeedControl {
                 logSourceThrottled(rotor, BlockPos.of(rootKey), gen, srcBase, current, write, coeff, dirBefore, liftSide);
                 return ApplyResult.SOURCE_APPLIED;
             }
-
+            
             ROTOR_SOURCE.put(key, rootKey);
             if (st.reversing) {
                 REVERSE_STATE.put(key, true);
@@ -682,22 +936,39 @@ public final class RotorSpeedControl {
         }
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
     private static void logSourceThrottled(KineticBlockEntity rotor, BlockPos rootPos,
                                            KineticBlockEntity root, float srcBase,
                                            float current, float target, double p, float sourceDirObs,
                                            boolean liftSide) {
         long now = System.currentTimeMillis();
         if (now - lastSourceLogMillis < 1000L) {
-            return;
+            return;   
         }
         float threshold = Math.max(0.5f, Math.abs(srcBase) * 0.02f);
         if (Float.isFinite(lastSourceLogValue)
                 && Math.abs(target - lastSourceLogValue) < threshold) {
-            return;
+            return;   
         }
         lastSourceLogMillis = now;
         lastSourceLogValue = target;
-
+        
+        
+        
+        
         String dirObs = sourceDirObs < 0.0f ? "-" : (sourceDirObs > 0.0f ? "+" : "0");
         String writeSign = target < 0.0f ? "-" : (target > 0.0f ? "+" : "0");
         com.helicopter.firecontrol.HelicopterFireControl.LOGGER.info(
@@ -713,6 +984,10 @@ public final class RotorSpeedControl {
 
     private static long lastSkipTerminalLogMs = 0L;
 
+    
+
+
+
     private static void logSkipTerminalThrottled(KineticBlockEntity rotor, double p) {
         long now = System.currentTimeMillis();
         if (now - lastSkipTerminalLogMs < 3000L) {
@@ -726,6 +1001,17 @@ public final class RotorSpeedControl {
                 String.format(java.util.Locale.ROOT, "%.1f", rotor.getTheoreticalSpeed()));
     }
 
+    
+
+
+
+
+
+    
+
+
+
+
     private static boolean restoreSource(KineticBlockEntity rotor, Object rotorKey) {
         long rootKey = -1L;
         try {
@@ -738,14 +1024,14 @@ public final class RotorSpeedControl {
             if (!(level instanceof net.minecraft.server.level.ServerLevel) || level.isClientSide) {
                 return false;
             }
-
+            
             if (hasOtherControlledRotorOnRoot(rotor, rootKey, rotorKey)) {
                 ROTOR_SOURCE.remove(rotorKey);
                 REVERSE_STATE.remove(rotorKey);
                 logRestoreFail(rotor, rootKey, "同 root 仍有其他受控桨 → 延迟还原（保留 root 缓存；等最后一个桨）");
                 return false;
             }
-
+            
             java.lang.ref.WeakReference<BlockEntity> ref = ORIGINAL_ENTITY.get(rootKey);
             BlockEntity rootBe = ref == null ? null : ref.get();
             if (rootBe == null) {
@@ -777,7 +1063,7 @@ public final class RotorSpeedControl {
             }
             GeneratingKineticBlockEntity gen = (GeneratingKineticBlockEntity) rootBe;
             float current = gen.getTheoreticalSpeed();
-
+            
             if (!Float.isFinite(current)) {
                 logRestoreFail(rotor, rootKey, "当前源头转速读数无效（NaN/Inf）→ 保留缓存待重试");
                 return false;
@@ -792,7 +1078,7 @@ public final class RotorSpeedControl {
                 gen.applyNewSpeed(current, restoreSpeed);
                 wrote = true;
             }
-
+            
             clearSourceGroup(rootKey, rotorKey);
             if (wrote) {
                 com.helicopter.firecontrol.HelicopterFireControl.LOGGER.info(
@@ -809,6 +1095,12 @@ public final class RotorSpeedControl {
         }
     }
 
+    
+
+
+
+
+
     private static boolean hasOtherControlledRotorOnRoot(KineticBlockEntity rotor, long rootKey, Object rotorKey) {
         if (hasOtherRotorOnRoot(rootKey, rotorKey)) {
             return true;
@@ -818,12 +1110,13 @@ public final class RotorSpeedControl {
             if (lvl instanceof net.minecraft.server.level.ServerLevel sl) {
                 return RotorTopology.hasOtherBoundRotorOnRoot(sl, rootKey, rotor.getBlockPos());
             }
-            return true;
+            return true;   
         } catch (Throwable ignored) {
-            return true;
+            return true;   
         }
     }
 
+    
     private static boolean hasOtherRotorOnRoot(long rootKey, Object exceptRotorKey) {
         try {
             for (Map.Entry<Object, Long> e : ROTOR_SOURCE.entrySet()) {
@@ -875,10 +1168,10 @@ public final class RotorSpeedControl {
         try {
             Object key = keyOf(be);
             if (ROTOR_SOURCE.containsKey(key)) {
-                restoreSource(kinetic, key);
+                restoreSource(kinetic, key);   
                 return;
             }
-
+            
             if (kinetic.source != null || kinetic.network != null) {
                 logRestoreFail(kinetic, -1L, "有网络但无源缓存 → 不写终端（fail-closed）");
                 return;
@@ -905,7 +1198,7 @@ public final class RotorSpeedControl {
         try {
             Object key = keyOf(be);
             if (ROTOR_SOURCE.containsKey(key)) {
-
+                
                 if (!restoreSource(kinetic, key)) {
                     return;
                 }
@@ -983,11 +1276,47 @@ public final class RotorSpeedControl {
                 String.format(java.util.Locale.ROOT, "%.2f", coeff));
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     @Nullable
     private static Float resolveBaseline(KineticBlockEntity kinetic) {
-
+        
+        
+        
+        
+        
         float best = -1.0f;
 
+        
         try {
             net.minecraft.core.BlockPos src = kinetic.source;
             if (src != null && kinetic.getLevel() != null) {
@@ -1000,29 +1329,68 @@ public final class RotorSpeedControl {
                 }
             }
         } catch (Throwable ignored) {
-
+            
         }
 
+        
+        
+        
+        
+        
+        
         if (best <= 0.0f && kinetic.source == null) {
-
+            
+            
             try {
                 float own = Math.abs(kinetic.getTheoreticalSpeed());
                 if (Float.isFinite(own) && own > 1.0e-4f) {
                     best = own;
                 }
             } catch (Throwable ignored) {
-
+                
             }
         }
 
         return best > 0.0f ? best : null;
     }
 
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     private static float raiseBaselineIfCleaner(KineticBlockEntity kinetic, Object key,
                                                 float base, boolean allowOwnPeak) {
         float best = base;
         String source = null;
 
+        
         try {
             net.minecraft.core.BlockPos src = kinetic.source;
             if (src != null && kinetic.getLevel() != null) {
@@ -1036,8 +1404,16 @@ public final class RotorSpeedControl {
                 }
             }
         } catch (Throwable ignored) {
-
+            
         }
+
+        
+        
+        
+        
+        
+        
+        
 
         if (source == null) {
             return base;
@@ -1048,6 +1424,7 @@ public final class RotorSpeedControl {
         return best;
     }
 
+    
     private static void logBaselineRaised(KineticBlockEntity kinetic,
                                           float oldBase, float newBase, String source) {
         long now = System.currentTimeMillis();
@@ -1063,19 +1440,23 @@ public final class RotorSpeedControl {
                 kinetic.getClass().getSimpleName());
     }
 
+    
     public static int baselineCount() {
         return BASELINE.size();
     }
 
+    
     @Nullable
     static Float baselineOf(BlockEntity be) {
         return BASELINE.get(keyOf(be));
     }
 
+    
     private static Object keyOf(BlockEntity be) {
         return System.identityHashCode(be);
     }
 
+    
     private static long lastLogMillis = 0L;
 
     private static void logThrottled(float base, float current, float target, double p) {

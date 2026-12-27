@@ -10,12 +10,20 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+
+
+
 public final class BlockEntityRegistry {
     private BlockEntityRegistry() {
     }
 
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, HelicopterFireControl.MOD_ID);
+
+    
+
+
+
 
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FireControlBlockEntity>> FIRE_CONTROL =
@@ -25,6 +33,13 @@ public final class BlockEntityRegistry {
                                     BlockRegistry.FIRE_CONTROL.get())
                             .build(null));
 
+    
+
+
+
+
+
+
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HfcPropellerBearingBlockEntity>>
             HFC_PROPELLER_BEARING =
@@ -33,6 +48,9 @@ public final class BlockEntityRegistry {
                             .<HfcPropellerBearingBlockEntity>of(HfcPropellerBearingBlockEntity::new,
                                     BlockRegistry.HFC_PROPELLER_BEARING.get())
                             .build(null));
+
+    
+
 
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HfcGyroBearingBlockEntity>>

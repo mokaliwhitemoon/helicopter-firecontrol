@@ -1,13 +1,42 @@
 package com.helicopter.firecontrol.control;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 public final class AutoYawHold {
 
     private AutoYawHold() {
     }
 
+    
     public record Result(double ff, double pd, double out) {
         public static final Result ZERO = new Result(0.0, 0.0, 0.0);
     }
+
+    
+
+
+
+
+
+
+
+
+
+
+
 
     public static Result compute(double yawRateDegS, double prevYawRateDegS, double dtSec,
                                  double collective01, double collectiveToYaw,
@@ -19,12 +48,12 @@ public final class AutoYawHold {
         }
         double coll = (Double.isFinite(collective01)) ? Math.max(0.0, Math.min(1.0, collective01)) : 0.0;
         double ffRaw = (Double.isFinite(collectiveToYaw) ? collectiveToYaw : 0.0) * coll;
-        double e = -yawRateDegS;
+        double e = -yawRateDegS;   
         double edot = 0.0;
         if (Double.isFinite(prevYawRateDegS) && Double.isFinite(dtSec) && dtSec > 1.0e-6) {
             double rawDeriv = (yawRateDegS - prevYawRateDegS) / dtSec;
             if (Double.isFinite(rawDeriv)) {
-
+                
                 edot = -(Math.max(-720.0, Math.min(720.0, rawDeriv)));
             }
         }

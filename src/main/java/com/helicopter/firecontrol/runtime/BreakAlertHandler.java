@@ -18,15 +18,65 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Predicate;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @EventBusSubscriber(modid = HelicopterFireControl.MOD_ID)
 public final class BreakAlertHandler {
 
+    
     private static final long COOLDOWN_TICKS = 60L;
 
+    
     private static final int SCAN_CHUNK_RADIUS = 2;
 
+    
     private static final long PURGE_AFTER_TICKS = 20L * 60L;
 
+    
     private static final Map<String, Long> LAST_ALERT = new HashMap<>();
 
     private static final String MSG_FIRE_CONTROL =
@@ -41,12 +91,12 @@ public final class BreakAlertHandler {
 
     @SubscribeEvent
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
-
+        
         if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
         BlockPos pos = event.getPos();
-
+        
         BlockState state = level.getBlockState(pos);
         if (state.isAir()) {
             return;
@@ -57,24 +107,24 @@ public final class BreakAlertHandler {
         FireControlBlockEntity controller;
 
         if (state.getBlock() == BlockRegistry.FIRE_CONTROL.get()) {
-
+            
             type = "fire_control";
             message = MSG_FIRE_CONTROL;
             controller = level.getBlockEntity(pos) instanceof FireControlBlockEntity fc ? fc : null;
         } else if (state.getBlock() == BlockRegistry.NOSE_CONTROL.get()) {
-
+            
             type = "nose_control";
             message = MSG_NOSE;
             controller = findNoseRelatedController(level, pos);
             if (controller == null) {
-
+                
                 controller = scanControllers(level, pos, fc -> fc.pilotSession().hasUser());
             }
         } else {
-
+            
             controller = findNoseRelatedController(level, pos);
             if (controller == null) {
-                return;
+                return;     
             }
             boolean isHead = pos.equals(controller.noseHeadPos());
             boolean isTail = pos.equals(controller.noseTailPos());
@@ -85,7 +135,7 @@ public final class BreakAlertHandler {
                 type = "nose_basis_tail";
                 message = MSG_TAIL;
             } else {
-
+                
                 type = "nose_marker_binding";
                 message = MSG_NOSE;
             }
@@ -96,17 +146,30 @@ public final class BreakAlertHandler {
             return;
         }
 
+        
         ServerPlayer pilot = resolvePilot(level, controller);
         if (pilot != null) {
-            pilot.displayClientMessage(Component.literal(message), true);
+            pilot.displayClientMessage(Component.literal(message), true);   
         }
 
+        
         HelicopterFireControl.LOGGER.warn(
                 "[提醒] 关键方块被拆除 type={} pos={} player={}",
                 type,
                 pos,
                 event.getPlayer() == null ? "?" : event.getPlayer().getName().getString());
     }
+
+    
+
+    
+
+
+
+
+
+
+
 
     private static FireControlBlockEntity findNoseRelatedController(ServerLevel level, BlockPos pos) {
         return scanControllers(level, pos, fc -> {
@@ -121,6 +184,12 @@ public final class BreakAlertHandler {
             return false;
         });
     }
+
+    
+
+
+
+
 
     private static FireControlBlockEntity scanControllers(ServerLevel level, BlockPos pos,
                                                          Predicate<FireControlBlockEntity> filter) {
@@ -143,6 +212,7 @@ public final class BreakAlertHandler {
         return null;
     }
 
+    
     private static ServerPlayer resolvePilot(ServerLevel level, FireControlBlockEntity controller) {
         if (controller == null) {
             return null;
@@ -154,6 +224,9 @@ public final class BreakAlertHandler {
         return level.getServer().getPlayerList().getPlayer(session.user());
     }
 
+    
+
+    
     private static boolean cooldownAllows(ServerLevel level, BlockPos pos, long now) {
         String key = level.dimension().location() + "@" + pos.asLong();
         Long prev = LAST_ALERT.get(key);

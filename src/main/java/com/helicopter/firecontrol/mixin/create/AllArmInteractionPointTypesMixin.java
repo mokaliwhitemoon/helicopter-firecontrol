@@ -7,6 +7,29 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @Mixin(AllArmInteractionPointTypes.class)
 public abstract class AllArmInteractionPointTypesMixin {
     @Inject(method = "init", at = @At("HEAD"), remap = false)

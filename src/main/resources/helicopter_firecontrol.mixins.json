@@ -6,11 +6,16 @@
   "mixins": [
     "GyroTargetMixin",
     "GyroDiscTiltMixin",
+    "LevelStructureShieldMixin",
     "create.AllArmInteractionPointTypesMixin"
   ],
   "client": [
     "DrivingKeyGuardMixin",
-    "client.CameraMixin"
+    "client.CameraMixin",
+    "client.CameraTypeToastSuppressMixin",
+    "client.DrivingBlockBreakGuardMixin",
+    "client.PerspectiveToggleMixin",
+    "client.PropellerBearingContraptionEntityVisualTiltMixin"
   ],
   "injectors": {
     "defaultRequire": 1
